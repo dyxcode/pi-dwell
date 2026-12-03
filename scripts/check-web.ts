@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request as httpsRequest } from "node:https";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { startHost } from "../src/server/http.ts";
 import { createHttpsProxy, type HttpsProxyFixture } from "../tests/fixtures/https-proxy.ts";
 import { createPiEnvironment } from "../tests/fixtures/pi-environment.ts";
@@ -946,6 +947,8 @@ async function assertQuietProcessPresentation(page: BrowserPage, viewport: strin
       activity.append(renderSavedConversation([
         ...manySteps,
         entry("activity-update","assistant","message",[block("text","Visible progress update.")]),
+        entry("activity-compaction","context","compaction",[block("text","Earlier context.")]),
+        entry("activity-branch","context","branch_summary",[block("text","Earlier branch context.")]),
         entry("activity-failure","bashExecution","bashExecution",[
           block("tool_call","npm run check",null,"bash"),block("text","Private noisy test output")
         ],{error:true}),
@@ -1047,6 +1050,40 @@ async function assertQuietProcessPresentation(page: BrowserPage, viewport: strin
         outputVisible: false,
       },
       `${viewport} long activity stays folded without hiding user-facing text or failure status`,
+    );
+    assert.deepEqual(
+      await page.evaluate(`(()=>{
+        const root=document.querySelector("#activity-test-fixture");
+        const activity=root.querySelector(".activity-group > summary");
+        const rows=[...root.querySelectorAll(".history-context > summary")];
+        const activityStyle=getComputedStyle(activity);
+        const marker=getComputedStyle(activity,"::before");
+        return rows.map(row=>{
+          const style=getComputedStyle(row);
+          const wrapper=getComputedStyle(row.parentElement);
+          const chevron=getComputedStyle(row,"::before");
+          const box=row.getBoundingClientRect();
+          return {
+            label:row.textContent,
+            borderless:wrapper.borderTopWidth==="0px" && wrapper.backgroundColor==="rgba(0, 0, 0, 0)",
+            sameTypography:style.font===activityStyle.font && style.color===activityStyle.color,
+            sameChevron:chevron.left===marker.left && chevron.transform===marker.transform && chevron.borderRightWidth===marker.borderRightWidth,
+            sameTextEdge:Math.abs(box.left-activity.getBoundingClientRect().left)<1,
+            sameRowHeight:box.height===activity.getBoundingClientRect().height,
+            fitsContent:box.width<row.parentElement.getBoundingClientRect().width,
+          };
+        });
+      })()`),
+      ["Conversation summary", "Branch summary"].map((label) => ({
+        label,
+        borderless: true,
+        sameTypography: true,
+        sameChevron: true,
+        sameTextEdge: true,
+        sameRowHeight: true,
+        fitsContent: true,
+      })),
+      `${viewport} saved summaries use the same compact disclosure style as the activity rows`,
     );
     assert.deepEqual(
       await page.evaluate(`(async()=>{
@@ -1416,6 +1453,29 @@ async function assertQuietProcessPresentation(page: BrowserPage, viewport: strin
     );
     assert.notEqual(focus.outlineStyle, "none", "keyboard focus has a visible outline");
     assert.notEqual(focus.outlineWidth, "0px", "keyboard focus outline has nonzero width");
+
+    await page.evaluate(
+      'document.querySelector("#activity-test-fixture .activity-group > summary").focus()',
+    );
+    await page.call("Input.dispatchKeyEvent", tab);
+    await page.call("Input.dispatchKeyEvent", { ...tab, type: "keyUp" });
+    assert.equal(
+      await page.evaluate(`(()=>{
+        const summary=document.querySelector('#activity-test-fixture [data-entry-id="activity-compaction"].history-context > summary');
+        return document.activeElement===summary && getComputedStyle(summary).outlineStyle==="dotted";
+      })()`),
+      true,
+      `${viewport} Tab reaches the conversation summary with the shared focus indicator`,
+    );
+    await page.call("Input.dispatchKeyEvent", space);
+    await page.call("Input.dispatchKeyEvent", { ...space, type: "keyUp" });
+    assert.equal(
+      await page.evaluate('document.querySelector("#activity-test-fixture .history-context").open'),
+      true,
+      `${viewport} Space opens the focused conversation summary`,
+    );
+    await page.call("Input.dispatchKeyEvent", space);
+    await page.call("Input.dispatchKeyEvent", { ...space, type: "keyUp" });
 
     const previewStyles = await readFile(
       new URL("../examples/web-preview/style.css", import.meta.url),
@@ -3486,11 +3546,81 @@ for (const mode of modes) {
     assert.equal(refreshedSidebar.connected, true);
     assert.equal(refreshedSidebar.retainedFocus, true);
     console.log(`PASS ${mode} sidebar refresh keeps the focused row`);
+
+    // Seed actual Pi entries while the fixture runtime is closed, never a mocked history response.
+    const { id: summarySessionId, piSessionId } = created;
+    assert.ok(typeof summarySessionId === "string" && typeof piSessionId === "string");
+    await request(`/sessions/${summarySessionId}/close`, {});
+    const sessionTab = `#status-list .status-tab[data-session-id="${summarySessionId}"]`;
+    await first.until(`!document.querySelector(${JSON.stringify(sessionTab)})`);
+    const historyDir = join(dataDir, "sessions", summarySessionId);
+    const historyFile = (await readdir(historyDir)).find((name) =>
+      name.endsWith(`_${piSessionId}.jsonl`),
+    );
+    assert.ok(historyFile, "the offline Pi turn wrote a native session file");
+    const saved = SessionManager.open(join(historyDir, historyFile));
+    const assistant = saved
+      .getBranch()
+      .reverse()
+      .find((entry) => entry.type === "message" && entry.message.role === "assistant");
+    assert.ok(assistant?.type === "message" && assistant.message.role === "assistant");
+    const modifiedFiles = "<modified-files>\nexample.txt\n</modified-files>";
+    const compactionId = saved.appendCompaction(
+      `## Goal\n\nUpdate the example.\n\n${modifiedFiles}\n\nEnd of the conversation summary.`,
+      assistant.id,
+      100,
+    );
+    const branchId = saved.branchWithSummary(compactionId, "Notes from the previous branch.");
+    const reply = "The example is ready for review.";
+    saved.appendMessage({
+      ...assistant.message,
+      content: [{ type: "text", text: reply }],
+      timestamp: Date.now(),
+    });
+    await first.click(`#session-list .name-row[data-session-id="${summarySessionId}"]`);
+    const replyVisible = `[...document.querySelectorAll("#conversation .assistant:not(.live) p")].some(p=>p.textContent===${JSON.stringify(reply)} && !p.closest("details") && p.checkVisibility())`;
+    await first.until(replyVisible);
+    const summarySelector = (id: string) => `#conversation details[data-entry-id="${id}"]`;
+    const summaries = [compactionId, branchId].map(summarySelector);
+    const summaryState = () =>
+      first.evaluate(`
+      ${JSON.stringify(summaries)}.map(selector=>{
+        const details=document.querySelector(selector);
+        return details && {label:details.querySelector(":scope > summary").textContent,open:details.open};
+      })`);
+    const collapsed = [
+      { label: "Conversation summary", open: false },
+      { label: "Branch summary", open: false },
+    ];
+    assert.deepEqual(await summaryState(), collapsed, "both native summaries start collapsed");
+    await first.click(`${summarySelector(compactionId)} > summary`);
+    await first.click(`${summarySelector(branchId)} > summary`);
+    assert.deepEqual(
+      await summaryState(),
+      collapsed.map((summary) => ({ ...summary, open: true })),
+    );
+    assert.equal(
+      await first.evaluate(`(()=>{
+        const body=document.querySelector(${JSON.stringify(`${summarySelector(compactionId)} > .context-content`)});
+        return body.checkVisibility() && body.querySelector("h2")?.textContent==="Goal" &&
+          body.textContent.includes("Update the example.") &&
+          body.textContent.includes(${JSON.stringify(modifiedFiles)}) &&
+          body.textContent.includes("End of the conversation summary.") &&
+          !body.querySelector("modified-files");
+      })()`),
+      true,
+      "expanding reveals the full Markdown summary with literal modified-files tags",
+    );
+    const previousDocument = await first.evaluate("performance.timeOrigin");
     await first.call("Page.reload");
     await first.until(
-      'document.querySelector("#conversation")?.textContent.includes("Hello from the offline Pi fixture.")',
+      `performance.timeOrigin > ${JSON.stringify(previousDocument)} && ${replyVisible}`,
     );
+    assert.deepEqual(await summaryState(), collapsed, "both summaries reset after a full reload");
     await assertNoPartialOrRecoveryRow(first, `${mode} ordinary reload`);
+    console.log(
+      `PASS ${mode} native summaries are collapsed on reopen and reload, with a visible reply`,
+    );
     const second = await page();
     await second.until(
       'document.querySelector("#conversation")?.textContent.includes("Hello from the offline Pi fixture.")',

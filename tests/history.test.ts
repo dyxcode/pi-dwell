@@ -78,6 +78,10 @@ test("retiring one session invalidates its saved-history cursor", async (t) => {
 test("saved branch projection preserves old text, hides private state and explains context edits", async (t) => {
   const source = await fixture(t, 2);
   const stamp = new Date(0).toISOString();
+  const compaction =
+    "## Goal\n\nUpdate the example.\n\n<modified-files>\nexample.txt\n</modified-files>";
+  const branch = "The previous approach did not work.";
+  const reply = "The example is ready for review.";
   const extra = [
     {
       id: "hidden",
@@ -107,12 +111,28 @@ test("saved branch projection preserves old text, hides private state and explai
       parentId: "edit",
       timestamp: stamp,
       type: "compaction",
-      summary: "compact summary",
+      summary: compaction,
       firstKeptEntryId: "entry-1",
+      tokensBefore: 100,
+    },
+    {
+      id: "branch-summary",
+      parentId: "summary",
+      timestamp: stamp,
+      type: "branch_summary",
+      fromId: "other",
+      summary: branch,
+    },
+    {
+      id: "reply",
+      parentId: "branch-summary",
+      timestamp: stamp,
+      type: "message",
+      message: { role: "assistant", content: [{ type: "text", text: reply }] },
     },
     {
       id: "state",
-      parentId: "summary",
+      parentId: "reply",
       timestamp: stamp,
       type: "custom",
       customType: "private",
@@ -139,7 +159,18 @@ test("saved branch projection preserves old text, hides private state and explai
   const page = await new HistoryPages().read(source);
   const text = JSON.stringify(page.entries);
   assert.match(text, /message 0/);
-  assert.match(text, /compact summary/);
+  assert.deepEqual(
+    page.entries.slice(3, 6).map(({ id, role, blocks }) => ({
+      id,
+      role,
+      text: blocks.map((block) => block.text),
+    })),
+    [
+      { id: "summary", role: "context", text: [compaction] },
+      { id: "branch-summary", role: "context", text: [branch] },
+      { id: "reply", role: "assistant", text: [reply] },
+    ],
+  );
   assert.match(text, /visible notice/);
   assert.doesNotMatch(
     text,

@@ -275,10 +275,10 @@
 - [history pages retain their saved revision across appends and paginate without repeats](../../../../tests/history.test.ts#L37)
 - [retiring one session invalidates its saved-history cursor](../../../../tests/history.test.ts#L66)
 - [saved branch projection preserves old text, hides private state and explains context edits](../../../../tests/history.test.ts#L78)
-- [tool references survive projection while images and oversized text remain bounded](../../../../tests/history.test.ts#L156)
-- [history page validation rejects untrusted or inconsistent protocol values](../../../../tests/history.test.ts#L200)
-- [oversized tool metadata is explicitly marked as truncated](../../../../tests/history.test.ts#L229)
-- [deep saved tool input gets a bounded placeholder instead of failing history](../../../../tests/history.test.ts#L239)
+- [tool references survive projection while images and oversized text remain bounded](../../../../tests/history.test.ts#L187)
+- [history page validation rejects untrusted or inconsistent protocol values](../../../../tests/history.test.ts#L231)
+- [oversized tool metadata is explicitly marked as truncated](../../../../tests/history.test.ts#L260)
+- [deep saved tool input gets a bounded placeholder instead of failing history](../../../../tests/history.test.ts#L270)
 
 ## tests/host.test.ts
 

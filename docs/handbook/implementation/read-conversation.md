@@ -10,7 +10,7 @@ English | [简体中文](../../i18n/zh-CN/handbook/implementation/read-conversat
 
 ## Behavior
 
-The conversation view combines Pi's saved active branch with temporary live execution. Saved history is authoritative; live messages and tools appear while work is underway, then yield individually to matching saved entries. Project-instruction snapshots appear in a separate Context panel before messages; history context and branch summaries stay with their response group.
+The conversation view combines Pi's saved active branch with temporary live execution. Saved history is authoritative; live messages and tools appear while work is underway, then yield individually to matching saved entries. Project-instruction snapshots appear in a separate Context panel before messages. Conversation and branch summaries stay with their response group as collapsed, borderless rows that match the activity controls.
 
 The sidebar lists sessions, and open Pi sessions also appear as numbered tabs that keep their slots until close. Each user message begins a turn; its assistant text, thinking, tool calls and results, extension messages, and history context form one response group. Consecutive thinking and tool steps share a borderless, collapsed activity row. While work is in progress, the row names the running tool or current thinking step when available and shows the total step count. A finished row describes what it contains, for example “Thought · 2 tools,” and adds a failure count when needed. A single finished thinking block stays directly expandable. Opening a grouped row reveals indented steps without expanding their output. Assistant prose still appears in order outside the summaries. Older history loads in bounded pages.
 

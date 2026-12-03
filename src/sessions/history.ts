@@ -227,7 +227,7 @@ function project(entry: PiEntry): HistoryEntry | null {
     view.role = "custom";
     content = entry.content;
   } else if (entry.type === "compaction" || entry.type === "branch_summary") {
-    view.role = "assistant";
+    view.role = "context";
     content = entry.summary;
   } else if (entry.type === "context_edit") {
     view.role = "diagnostic";

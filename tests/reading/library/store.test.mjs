@@ -660,6 +660,31 @@ test("busy writes report a storage failure and recover after lock release", asyn
   await store.save(request());
 });
 
+test("a shared adapter serves reads while its writers are queued on a SQLite lock", async (t) => {
+  const { store, path } = await setup(t);
+  const saved = await store.save(request());
+  const db = new DatabaseSync(path);
+  db.exec("BEGIN IMMEDIATE");
+  const controller = new AbortController();
+  let writeInFlight = true;
+  const writers = Promise.allSettled([
+    store.save(request(), controller.signal),
+    store.save(request(), controller.signal),
+  ]).then((result) => {
+    writeInFlight = false;
+    return result;
+  });
+  try {
+    assert.equal((await store.latest()).id, saved.id);
+    assert.ok(writeInFlight, "read completed before the blocked writes drained");
+  } finally {
+    controller.abort();
+    db.exec("ROLLBACK");
+    db.close();
+    await writers;
+  }
+});
+
 test("cancelled reads and closed stores are explicit failures", async (t) => {
   const { store } = await setup(t);
   await assert.rejects(store.search({ query: "AI" }, AbortSignal.abort()), /LIBRARY_CANCELLED/);

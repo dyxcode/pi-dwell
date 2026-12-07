@@ -3158,16 +3158,18 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`sourceError`](../../../../src/reading/sources/prepare.ts#L35) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`isCancellation`](../../../../src/reading/sources/prepare.ts#L39) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`cancel`](../../../../src/reading/sources/prepare.ts#L46) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`entryIssueStrings`](../../../../src/reading/sources/prepare.ts#L50) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`issuesAfterFailure`](../../../../src/reading/sources/prepare.ts#L54) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`previousSnapshotIssue`](../../../../src/reading/sources/prepare.ts#L62) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`partialSnapshotIssues`](../../../../src/reading/sources/prepare.ts#L66) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`saveRequest`](../../../../src/reading/sources/prepare.ts#L74) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`prepareOne`](../../../../src/reading/sources/prepare.ts#L95) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`prepareSources`](../../../../src/reading/sources/prepare.ts#L231) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`sourceError`](../../../../src/reading/sources/prepare.ts#L41) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`isCancellation`](../../../../src/reading/sources/prepare.ts#L45) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`cancel`](../../../../src/reading/sources/prepare.ts#L52) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`entryIssueStrings`](../../../../src/reading/sources/prepare.ts#L56) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`retryDelay`](../../../../src/reading/sources/prepare.ts#L60) | Function | stage | [功能说明](implementation/library.md#domain-processing) |
+| [`feedBackoff`](../../../../src/reading/sources/prepare.ts#L64) | Function | prepared | [功能说明](implementation/library.md#domain-processing) |
+| [`issuesAfterFailure`](../../../../src/reading/sources/prepare.ts#L74) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`previousSnapshotIssue`](../../../../src/reading/sources/prepare.ts#L85) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`partialSnapshotIssues`](../../../../src/reading/sources/prepare.ts#L89) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`saveRequest`](../../../../src/reading/sources/prepare.ts#L97) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`prepareOne`](../../../../src/reading/sources/prepare.ts#L118) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`prepareSources`](../../../../src/reading/sources/prepare.ts#L274) | Function | | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/sources/types.ts
 

@@ -128,6 +128,7 @@ test("preparation saves the full normalized feed and a 304 reuses stored item re
 test("failed refresh keeps the last successful snapshot; 304 and empty 200 responses are successful", async (t) => {
   const f = await setup(t);
   const url = "https://feeds.example.test/refresh.xml";
+  const lastModified = "Tue, 03 Nov 2026 08:00:00 GMT";
   const firstXml = rss([
     "<item><title>Entry without a usable link</title><guid>no-link</guid></item>",
     item({ id: "previous-success", title: "Target previous" }),
@@ -152,7 +153,10 @@ test("failed refresh keeps the last successful snapshot; 304 and empty 200 respo
           if (mode === "empty") {
             return { body: rss([]), headers: { "content-type": feedMime } };
           }
-          return { body: firstXml, headers: { "content-type": feedMime, etag } };
+          return {
+            body: firstXml,
+            headers: { "content-type": feedMime, etag, "last-modified": lastModified },
+          };
         },
       ],
     ]),
@@ -184,7 +188,20 @@ test("failed refresh keeps the last successful snapshot; 304 and empty 200 respo
   assert.equal(header(requests[1].options, "if-none-match"), etag);
 
   mode = "unchanged";
-  const unchanged = await prepareSources(f.library, configured, undefined, start + 2_000);
+  // A new adapter (as in another RPC session) must see the same cooldown.
+  const reopened = new SQLiteContentLibrary(f.root);
+  let skipped;
+  try {
+    skipped = await prepareSources(reopened, configured, undefined, start + 60_999);
+  } finally {
+    await reopened.close();
+  }
+  assert.equal(requests.length, 2, "do not contact the feed before its retry time");
+  assert.equal(skipped.refreshed, 0);
+  assert.equal(skipped.feeds[0].attemptedAt, failed.feeds[0].attemptedAt);
+  assert.equal(skipped.feeds[0].batch.collectedAt, previousSuccessAt);
+  assert.match(skipped.feeds[0].issues.join(" "), /503.*retry/is);
+  const unchanged = await prepareSources(f.library, configured, undefined, start + 61_000);
   assert.equal(unchanged.refreshed, 1);
   assert.equal(unchanged.processed, 0);
   assert.equal(unchanged.feeds[0].batch.id, initial.feeds[0].batch.id);
@@ -192,9 +209,11 @@ test("failed refresh keeps the last successful snapshot; 304 and empty 200 respo
     "The saved feed snapshot contains one or more entry issues.",
   ]);
   assert.equal(requests.length, 3);
+  assert.equal(header(requests[2].options, "if-none-match"), etag);
+  assert.equal(header(requests[2].options, "if-modified-since"), lastModified);
 
   mode = "empty";
-  const emptySuccess = await prepareSources(f.library, configured, undefined, start + 3_000);
+  const emptySuccess = await prepareSources(f.library, configured, undefined, start + 61_001);
   assert.equal(emptySuccess.refreshed, 1);
   assert.equal(emptySuccess.processed, 0);
   assert.deepEqual(emptySuccess.feeds[0].issues, []);
@@ -208,6 +227,54 @@ test("failed refresh keeps the last successful snapshot; 304 and empty 200 respo
     undefined,
     "a 200 response without validators clears the old ETag",
   );
+});
+
+test("failure cooldown doubles to a one-hour cap without holding back a healthy source", async (t) => {
+  const { library } = await setup(t);
+  const bad = "https://feeds.example.test/bad.xml";
+  const good = "https://feeds.example.test/good.xml";
+  let fail = true;
+  const { requests } = feedPages(
+    t,
+    new Map([
+      [
+        bad,
+        () =>
+          fail
+            ? { status: 503, body: "unavailable" }
+            : { body: rss([]), headers: { "content-type": feedMime } },
+      ],
+      [good, rss([item({ id: "healthy" })])],
+    ]),
+  );
+  const badCount = () => requests.filter(({ url }) => url.href === bad).length;
+  let now = Date.parse("2026-11-04T00:00:00.000Z");
+  let attempts = 0;
+  for (const seconds of [60, 120, 240, 480, 960, 1920, 3600, 3600]) {
+    const failed = await prepareSources(library, [source("Bad", bad)], undefined, now);
+    assert.equal(failed.refreshed, 1);
+    assert.equal(badCount(), ++attempts);
+    const due = now + seconds * 1000;
+    const skipped = await prepareSources(
+      library,
+      [source("Bad", bad), source("Good", good)],
+      undefined,
+      due - 1,
+    );
+    assert.equal(skipped.refreshed, 1, "only the healthy source is fetched");
+    assert.equal(skipped.feeds[0].batch, undefined);
+    assert.match(skipped.feeds[0].issues.join(" "), /503/);
+    assert.equal(skipped.feeds[1].batch.items[0].externalId, "healthy");
+    assert.equal(badCount(), attempts);
+    now = due;
+  }
+  fail = false;
+  const recovered = await prepareSources(library, [source("Bad", bad)], undefined, now);
+  assert.deepEqual(recovered.feeds[0].issues, []);
+  fail = true;
+  await prepareSources(library, [source("Bad", bad)], undefined, now + 1);
+  const retry = await prepareSources(library, [source("Bad", bad)], undefined, now + 60_001);
+  assert.equal(retry.refreshed, 1, "a successful 200 resets the failure count");
 });
 
 test("all entry diagnostics can be stored with valid feed items", async (t) => {

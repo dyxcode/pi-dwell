@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { CurrentLibrary } from "../src/integrations/current.ts";
 import {
@@ -255,6 +256,63 @@ test("a Current close failure still closes the host listener", async (t) => {
 
   await assert.rejects(host.close(), /configured Current library is unavailable/i);
   await assert.rejects(fetch(`${host.url}/healthz`), TypeError);
+});
+
+test("Web Library reads a committed v5 snapshot while a feed writer holds a transaction", async (t) => {
+  const environment = await createPiEnvironment();
+  const root = join(environment.root, "library");
+  const library = openContentLibrary({ root });
+  let host: Awaited<ReturnType<typeof startHost>> | undefined;
+  t.after(async () => {
+    try {
+      await host?.close();
+    } finally {
+      await library.close();
+      await environment.cleanup();
+    }
+  });
+  const itemId = await saveVersion(
+    library,
+    "Synthetic article contains an isolation phrase.",
+    "Committed title",
+  );
+  const dataDir = join(environment.root, "dwell");
+  const config = JSON.stringify({
+    version: 1,
+    current: { root, binding: "current-test", module: join(environment.root, "old-entry.js") },
+  });
+  await mkdir(dataDir, { mode: 0o700 });
+  await writeFile(join(dataDir, "integrations.json"), config, { mode: 0o600 });
+  host = await startHost({ port: 0, dataDir });
+  const token = (await readFile(join(dataDir, "auth-token"), "utf8")).trim();
+  const headers = { Authorization: `Bearer ${token}` };
+  const db = new DatabaseSync(join(root, "content.sqlite"), { enableForeignKeyConstraints: true });
+  try {
+    db.exec("BEGIN EXCLUSIVE; DELETE FROM collection_items");
+    const started = performance.now();
+    const [latest, search] = await Promise.all([
+      fetch(`${host.url}/api/v1/library/latest`, { headers }),
+      fetch(`${host.url}/api/v1/library/search`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ query: "isolation phrase" }),
+      }),
+    ]);
+    assert.equal(latest.status, 200);
+    assert.equal(search.status, 200);
+    assert.equal((await latest.json()).items[0]?.title, "Committed title");
+    assert.equal((await search.json()).items[0]?.reference.itemId, itemId);
+    assert.ok(db.isTransaction);
+    t.diagnostic(
+      `Latest and search both completed in ${(performance.now() - started).toFixed(1)} ms with the SQLite writer still open.`,
+    );
+    assert.equal(db.prepare("PRAGMA journal_mode").get()?.journal_mode, "wal");
+    assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 5);
+  } finally {
+    if (db.isTransaction) db.exec("ROLLBACK");
+    db.close();
+  }
+  assert.equal(await readFile(join(dataDir, "integrations.json"), "utf8"), config);
 });
 
 async function writeCurrentConfiguration(

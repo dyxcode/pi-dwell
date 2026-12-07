@@ -16,6 +16,12 @@ import type { ReadingSource } from "../reading/sources.ts";
 import type { SourceFetchResult, SourceInput, SourceIssue } from "./types.ts";
 
 const maxConcurrentFeeds = 3;
+const firstRetryMs = 60_000;
+const maxRetryMs = 3_600_000;
+const maxRetryStage = 7;
+// Current v5 stores issues as strings. The final, locally generated line is
+// both a retry record and a useful diagnostic for older Current builds.
+const retryIssue = /^Next feed retry at (\S+) \(backoff stage ([1-7])\)\.$/u;
 
 export type PreparationResult = {
   feeds: {
@@ -51,8 +57,25 @@ function entryIssueStrings(issues: SourceIssue[]): string[] {
   return issues.map(({ index, message }) => `Entry ${index + 1}: ${message}`);
 }
 
+function retryDelay(stage: number): number {
+  return Math.min(firstRetryMs * 2 ** (stage - 1), maxRetryMs);
+}
+
+function feedBackoff(prepared: PreparedSource): { stage: number; retryAt: number } | undefined {
+  if (prepared.issues.length !== 2) return undefined;
+  const match = retryIssue.exec(prepared.issues[1] ?? "");
+  if (!match?.[1]) return undefined;
+  const stage = Number(match[2]);
+  const retryAt = Date.parse(match[1]);
+  if (retryAt - Date.parse(prepared.attemptedAt) !== retryDelay(stage)) return undefined;
+  return { stage, retryAt };
+}
+
 function issuesAfterFailure(prepared: PreparedSource): string[] {
-  const issues = [...prepared.issues];
+  const backoff = feedBackoff(prepared);
+  const issues = backoff
+    ? [`${prepared.issues[0]} Next feed retry at ${new Date(backoff.retryAt).toISOString()}.`]
+    : [...prepared.issues];
   const successfulAt = prepared.batch?.collectedAt;
   if (successfulAt)
     issues.push(`Using the previous successful feed snapshot from ${successfulAt}.`);
@@ -106,6 +129,20 @@ async function prepareOne(
     const sourceId = sourceIdFor(url);
     previous = await library.prepared(sourceId, signal);
     if (signal?.aborted) throw cancel();
+    const backoff = previous && feedBackoff(previous);
+    const attemptTime = Date.parse(attemptedAt);
+    if (previous && backoff && attemptTime < backoff.retryAt) {
+      return {
+        feed: {
+          source,
+          ...(previous.batch ? { batch: previous.batch } : {}),
+          issues: issuesAfterFailure(previous),
+          attemptedAt: previous.attemptedAt,
+        },
+        attempted: false,
+        processed: 0,
+      };
+    }
 
     const input: SourceInput = {
       url,
@@ -118,8 +155,14 @@ async function prepareOne(
     } catch (error) {
       if (isCancellation(error, signal)) throw cancel(error);
       const message = sourceError(error);
+      const stage = Math.min((backoff?.stage ?? 0) + 1, maxRetryStage);
+      const retryAt = new Date(attemptTime + retryDelay(stage)).toISOString();
+      const retry = `Next feed retry at ${retryAt} (backoff stage ${stage}).`;
       try {
-        const failed = await library.prepare({ sourceId, attemptedAt, issues: [message] }, signal);
+        const failed = await library.prepare(
+          { sourceId, attemptedAt, issues: [message, retry] },
+          signal,
+        );
         if (signal?.aborted) throw cancel();
         const recorded = failed.attemptedAt === attemptedAt;
         return {

@@ -3156,16 +3156,18 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`sourceError`](../../src/reading/sources/prepare.ts#L35) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`isCancellation`](../../src/reading/sources/prepare.ts#L39) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`cancel`](../../src/reading/sources/prepare.ts#L46) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`entryIssueStrings`](../../src/reading/sources/prepare.ts#L50) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`issuesAfterFailure`](../../src/reading/sources/prepare.ts#L54) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`previousSnapshotIssue`](../../src/reading/sources/prepare.ts#L62) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`partialSnapshotIssues`](../../src/reading/sources/prepare.ts#L66) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`saveRequest`](../../src/reading/sources/prepare.ts#L74) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`prepareOne`](../../src/reading/sources/prepare.ts#L95) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`prepareSources`](../../src/reading/sources/prepare.ts#L231) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`sourceError`](../../src/reading/sources/prepare.ts#L41) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`isCancellation`](../../src/reading/sources/prepare.ts#L45) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`cancel`](../../src/reading/sources/prepare.ts#L52) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`entryIssueStrings`](../../src/reading/sources/prepare.ts#L56) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`retryDelay`](../../src/reading/sources/prepare.ts#L60) | Function | stage | [Feature context](implementation/library.md#domain-processing) |
+| [`feedBackoff`](../../src/reading/sources/prepare.ts#L64) | Function | prepared | [Feature context](implementation/library.md#domain-processing) |
+| [`issuesAfterFailure`](../../src/reading/sources/prepare.ts#L74) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`previousSnapshotIssue`](../../src/reading/sources/prepare.ts#L85) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`partialSnapshotIssues`](../../src/reading/sources/prepare.ts#L89) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`saveRequest`](../../src/reading/sources/prepare.ts#L97) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`prepareOne`](../../src/reading/sources/prepare.ts#L118) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`prepareSources`](../../src/reading/sources/prepare.ts#L274) | Function | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/sources/types.ts
 

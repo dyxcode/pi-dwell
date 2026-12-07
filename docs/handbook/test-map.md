@@ -613,12 +613,12 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 [Open source](../../tests/library-http.test.ts)
 
-- [authenticated library routes search and read an exact saved Current version](../../tests/library-http.test.ts#L16)
-- [test-source](../../tests/library-http.test.ts#L37)
-- [authenticated library routes report when the optional library is absent](../../tests/library-http.test.ts#L153)
-- [an unavailable configured Current store leaves Dwell running](../../tests/library-http.test.ts#L179)
-- [malformed integration configuration prevents host startup](../../tests/library-http.test.ts#L205)
-- [a Current close failure still closes the host listener](../../tests/library-http.test.ts#L221)
+- [authenticated library routes search and read an exact saved Current version](../../tests/library-http.test.ts#L17)
+- [authenticated library routes report when the optional library is absent](../../tests/library-http.test.ts#L154)
+- [an unavailable configured Current store leaves Dwell running](../../tests/library-http.test.ts#L180)
+- [malformed integration configuration prevents host startup](../../tests/library-http.test.ts#L206)
+- [a Current close failure still closes the host listener](../../tests/library-http.test.ts#L222)
+- [Web Library reads a committed v5 snapshot while a feed writer holds a transaction](../../tests/library-http.test.ts#L261)
 
 ## tests/library-references.test.ts
 
@@ -676,6 +676,14 @@ Four configurations: standalone, Distill only, Current only, and both. Covers na
 [Open source](../../tests/reading/library/store.test.mjs)
 
 - [ranking signals are a read-only view of v5 history, with one vote per item](../../tests/reading/library/store.test.mjs#L66)
+- [a shared adapter serves reads while its writers are queued on a SQLite lock](../../tests/reading/library/store.test.mjs#L663)
+
+## tests/reading/sources/prepare.test.mjs
+
+[Open source](../../tests/reading/sources/prepare.test.mjs)
+
+- [failed refresh keeps the last successful snapshot](../../tests/reading/sources/prepare.test.mjs#L128)
+- [failure cooldown doubles to a one-hour cap without holding back a healthy source](../../tests/reading/sources/prepare.test.mjs#L232)
 
 ## tests/reading/reading/discover.test.mjs
 

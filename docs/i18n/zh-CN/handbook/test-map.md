@@ -701,12 +701,12 @@
 
 [Open source](../../../../tests/library-http.test.ts)
 
-- [authenticated library routes search and read an exact saved Current version](../../../../tests/library-http.test.ts#L16)
-- [test-source](../../../../tests/library-http.test.ts#L37)
-- [authenticated library routes report when the optional library is absent](../../../../tests/library-http.test.ts#L153)
-- [an unavailable configured Current store leaves Dwell running](../../../../tests/library-http.test.ts#L179)
-- [malformed integration configuration prevents host startup](../../../../tests/library-http.test.ts#L205)
-- [a Current close failure still closes the host listener](../../../../tests/library-http.test.ts#L221)
+- [authenticated library routes search and read an exact saved Current version](../../../../tests/library-http.test.ts#L17)
+- [authenticated library routes report when the optional library is absent](../../../../tests/library-http.test.ts#L154)
+- [an unavailable configured Current store leaves Dwell running](../../../../tests/library-http.test.ts#L180)
+- [malformed integration configuration prevents host startup](../../../../tests/library-http.test.ts#L206)
+- [a Current close failure still closes the host listener](../../../../tests/library-http.test.ts#L222)
+- [Web Library 在写事务打开时仍读取已提交的 v5 快照](../../../../tests/library-http.test.ts#L261)
 
 ## tests/library-references.test.ts
 
@@ -764,6 +764,14 @@
 [查看源码](../../../../tests/reading/library/store.test.mjs)
 
 - [ranking signals are a read-only view of v5 history, with one vote per item](../../../../tests/reading/library/store.test.mjs#L66)
+- [同一 adapter 的写操作等待 SQLite 锁时仍可读取](../../../../tests/reading/library/store.test.mjs#L663)
+
+## tests/reading/sources/prepare.test.mjs
+
+[查看源码](../../../../tests/reading/sources/prepare.test.mjs)
+
+- [刷新失败时保留上次成功快照](../../../../tests/reading/sources/prepare.test.mjs#L128)
+- [失败退避翻倍至一小时，不阻塞健康来源](../../../../tests/reading/sources/prepare.test.mjs#L232)
 
 ## tests/reading/reading/discover.test.mjs
 

@@ -36,12 +36,12 @@ import {
 
 /** Lazy SQLite adapter. Child processes own connections/transactions; the Pi thread never runs SQL.
  * Process isolation lets cancellation stop native SQLite statements, unlike Worker.terminate().
- * Operations serialize per adapter; SQLite's writer reservation coordinates other instances. */
+ * Reads bypass the write queue; SQLite serializes writers across adapters. */
 export class SQLiteContentLibrary implements ContentLibrary {
   private readonly root: string;
-  private tail: Promise<unknown> = Promise.resolve();
+  private readonly reads = { tail: Promise.resolve<unknown>(undefined), queued: 0 };
+  private readonly writes = { tail: Promise.resolve<unknown>(undefined), queued: 0 };
   private closed = false;
-  private queued = 0;
   constructor(root: string) {
     this.root = root;
   }
@@ -107,15 +107,17 @@ export class SQLiteContentLibrary implements ContentLibrary {
   }
   async close(): Promise<void> {
     this.closed = true;
-    await this.tail.catch(() => {});
+    await Promise.allSettled([this.reads.tail, this.writes.tail]);
   }
   private async run<T>(operation: string, request: unknown, signal?: AbortSignal): Promise<T> {
     if (this.closed) throw new Error("LIBRARY_CLOSED");
     if (signal?.aborted) throw new Error("LIBRARY_CANCELLED");
-    if (this.queued >= 16) throw new Error("LIBRARY_BUSY");
-    this.queued++;
+    const writing = isWriteOperation(operation);
+    const lane = writing ? this.writes : this.reads;
+    if (lane.queued >= 16) throw new Error("LIBRARY_BUSY");
     const snapshot = structuredClone(request);
-    const task = this.tail
+    lane.queued++;
+    const task = lane.tail
       .catch(() => {})
       .then(async () => {
         if (this.closed) throw new Error("LIBRARY_CLOSED");
@@ -142,7 +144,6 @@ export class SQLiteContentLibrary implements ContentLibrary {
         try {
           return await new Promise<T>((resolve, reject) => {
             const fail = (reason: string) => reject(new Error(reason));
-            const writing = isWriteOperation(operation);
             abort = () => fail(writing ? "LIBRARY_WRITE_UNCERTAIN" : "LIBRARY_CANCELLED");
             signal?.addEventListener("abort", abort, { once: true });
             const startDeadline = () =>
@@ -189,11 +190,11 @@ export class SQLiteContentLibrary implements ContentLibrary {
           await exited;
         }
       });
-    this.tail = task;
+    lane.tail = task;
     try {
       return await task;
     } finally {
-      this.queued--;
+      lane.queued--;
     }
   }
 }

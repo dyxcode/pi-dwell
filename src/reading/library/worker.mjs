@@ -21,6 +21,8 @@ import {
   sourceId,
 } from "./validation.mjs";
 
+const sqliteBusyTimeoutMs = 1_000;
+
 /** @param {unknown} value */
 function hash(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -522,6 +524,16 @@ function code(error) {
   return "LIBRARY_STORAGE_ERROR";
 }
 
+/** @param {string} path @param {boolean} readOnly */
+function openDatabase(path, readOnly) {
+  return new DatabaseSync(path, {
+    readOnly,
+    timeout: sqliteBusyTimeoutMs,
+    enableForeignKeyConstraints: true,
+    allowExtension: false,
+  });
+}
+
 /** IPC is a private parent/child boundary. Requests are validated before opening SQLite.
  * @param {{ root: string; operation: string; request: unknown }} workerData */
 function execute(workerData) {
@@ -576,26 +588,31 @@ function execute(workerData) {
         if (sidecar && (!sidecar.isFile() || sidecar.isSymbolicLink()))
           throw new Error("LIBRARY_PATH");
       }
-      db = new DatabaseSync(path, {
-        readOnly: signalsOnly || (!writing && !exists(`${path}-journal`)),
-        timeout: 1000,
-        enableForeignKeyConstraints: true,
-        allowExtension: false,
-      });
+      // SQLite can recreate absent WAL sidecars in the writable library directory.
+      // Do not use immutable mode: readers must see commits from other processes.
+      // Legacy rollback journals may need a writable open for hot-journal recovery.
+      const readOnly = signalsOnly || (!writing && !exists(`${path}-journal`));
+      db = openDatabase(path, readOnly);
       const version = db.prepare("PRAGMA user_version").get()?.user_version;
       const migrating = version === 1 || version === 2 || version === 3 || version === 4;
       if (signalsOnly && migrating) throw new Error("LIBRARY_SCHEMA");
       if (migrating) process.send?.({ phase: "migration" });
-      if (migrating && !writing) {
+      if (migrating && readOnly) {
         db.close();
-        db = new DatabaseSync(path, {
-          timeout: 1000,
-          enableForeignKeyConstraints: true,
-          allowExtension: false,
-        });
+        db = openDatabase(path, false);
       }
-      if (writing || migrating) db.exec("PRAGMA synchronous=FULL");
-      db.exec(writing || migrating ? "BEGIN IMMEDIATE" : "BEGIN DEFERRED");
+      if (writing || migrating) {
+        // Changing journal mode needs to happen outside a transaction, and only
+        // for recognized databases or when actually creating a library.
+        if (migrating || version === 5 || (version === 0 && canCreate)) {
+          const mode = db.prepare("PRAGMA journal_mode=WAL").get()?.journal_mode;
+          if (mode !== "wal") throw new Error("LIBRARY_STORAGE_ERROR");
+        }
+        db.exec("PRAGMA synchronous=FULL; BEGIN IMMEDIATE");
+      } else {
+        // Pin one committed snapshot for schema checks and all queries in the read.
+        db.exec("PRAGMA query_only=ON; BEGIN DEFERRED");
+      }
       const ready = initialize(db, canCreate);
       if (migrating) process.send?.({ phase: "operation" });
       if (!ready) {

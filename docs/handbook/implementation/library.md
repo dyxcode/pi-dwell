@@ -20,7 +20,7 @@ An attached reference identifies a library binding, item, and exact version. Cur
 
 Current owns discovery candidates, collected text, metadata, and version history. Dwell opens Current through its local versioned library API and presents a bounded read-only view. Dwell's catalog stores stable session references and the association between each library binding and its canonical local root; Current retains article bodies. A candidate's source URL and discovery metadata do not imply that its article body was collected.
 
-A binding is the local identity of a configured library. The catalog keeps the first canonical root associated with that binding, so opening a different store under the same binding is rejected instead of redirecting existing references. A different store needs its own binding. Dwell can run without Current configured, and a configured Current module that cannot open leaves the session host usable with library reading unavailable.
+A binding is the local identity of a configured library. The catalog keeps the first canonical root associated with that binding, so opening a different store under the same binding is rejected instead of redirecting existing references. A different store needs its own binding. Dwell can run without Current configured, and a configured store that cannot be read leaves the session host usable with library reading unavailable.
 
 <a id="execution"></a>
 
@@ -45,9 +45,17 @@ Browsing and reading use independent requests. A new query replaces the previous
 
 ## Technology
 
-A small adapter over Current's public local API keeps library semantics and storage inside Current while giving Dwell a stable, bounded view. It supports library API versions 1 and 2 and requires the module and opened library to agree on the version. Version 2 can return discovery candidates separately from saved article bodies. Explicit bindings prevent identity drift when a host's local library path changes. Persisting references rather than article text avoids duplicating Current content or letting session history become another content store.
+The host adapter calls the bundled Reading module while leaving library semantics and storage with that module. Its bounded view distinguishes discovery candidates from saved article bodies. Explicit bindings prevent identity drift when a host's local library path changes. Persisting references rather than article text avoids duplicating Current content or letting session history become another content store.
 
 This division keeps Dwell's conversation usable without Current and keeps reference management available during a library outage. Reading saved content depends on the configured Current store; a candidate reference identifies discovered material without implying its body is available. The user chooses which references belong to a session; saved references and candidate references remain independent of Pi input.
+
+<a id="domain-processing"></a>
+
+## Source preparation and the Pi adapter
+
+The in-repository Reading module contains the Current implementation. Source preparation refreshes feeds, discovers entries, and saves results through the library service. Page extraction and SQLite operations run in separate workers. The library service keeps item versions, recommendation feedback, and cached digests with the source data, not in the Dwell session catalog.
+
+Dwell loads the hosted Reading adapter against the same validated root as the Web Library. Local searches return references, and recommendations can return bounded titles without including article bodies. The hosted adapter does not register article interpretation, the terminal reader, or the source menu. The browser reads saved content directly through the Library API; it does not send article bodies to Pi.
 
 <a id="verification"></a>
 

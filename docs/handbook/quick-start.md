@@ -8,7 +8,7 @@ Run a host and send your first message. All terminal commands below run on the m
 
 ## 1. Prepare Pi and Node
 
-Use macOS (launchd), or Linux with systemd, plus Node.js 22.19 or newer, npm, Git, and an installed Pi **1.4.0**. Dwell checks that exact Pi version. Configure a provider and default model in Pi under the same OS user that will run Dwell.
+Use macOS (launchd), or Linux with systemd, plus Node.js 22.19 or newer, npm, Git, and an installed Pi **1.7.0**. Dwell checks that exact Pi version. Configure a provider and default model in Pi under the same OS user that will run Dwell.
 
 ```sh
 node --version

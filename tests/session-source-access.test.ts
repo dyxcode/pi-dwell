@@ -10,14 +10,9 @@ import { test } from "node:test";
 import { openDistill } from "../src/integrations/distill.ts";
 import { SessionSourceAccess } from "../src/sessions/source-access.ts";
 
-const module = process.env.DWELL_TEST_DISTILL_MODULE;
-
-test("source reads hold only a short gate and release it on success and error", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("source reads hold only a short gate and release it on success and error", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-source-access-"));
-  const storage = await openDistill({ module, database: join(root, "memory.sqlite") });
+  const storage = openDistill({ database: join(root, "memory.sqlite") });
   t.after(() => {
     storage.close();
     return rm(root, { recursive: true, force: true });
@@ -59,12 +54,9 @@ test("source reads hold only a short gate and release it on success and error", 
   await access.drain();
 });
 
-test("fresh session use is reserved before spawn and released only after child close", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("fresh session use is reserved before spawn and released only after child close", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-source-opening-"));
-  const storage = await openDistill({ module, database: join(root, "memory.sqlite") });
+  const storage = openDistill({ database: join(root, "memory.sqlite") });
   t.after(() => {
     storage.close();
     return rm(root, { recursive: true, force: true });
@@ -102,10 +94,9 @@ test("fresh session use is reserved before spawn and released only after child c
   assert.deepEqual(storage.listPendingHostUses(), []);
 });
 
-test("only a known unspawned opening is abandoned automatically", { skip: !module }, async (t) => {
-  assert.ok(module);
+test("only a known unspawned opening is abandoned automatically", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-source-recovery-"));
-  const storage = await openDistill({ module, database: join(root, "memory.sqlite") });
+  const storage = openDistill({ database: join(root, "memory.sqlite") });
   t.after(() => {
     storage.close();
     return rm(root, { recursive: true, force: true });
@@ -126,13 +117,10 @@ test("only a known unspawned opening is abandoned automatically", { skip: !modul
   await restored.drain();
 });
 
-test("a refused child release remains available for shutdown retry", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("a refused child release remains available for shutdown retry", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-source-release-retry-"));
   const databasePath = join(root, "memory.sqlite");
-  const storage = await openDistill({ module, database: databasePath });
+  const storage = openDistill({ database: databasePath });
   const access = new SessionSourceAccess(storage);
   const source = { piSessionId: randomUUID(), directory: root, piSessionFile: null };
   const opening = await access.begin(source);
@@ -177,13 +165,10 @@ test("a refused child release remains available for shutdown retry", {
   assert.deepEqual(storage.listPendingHostUses(), []);
 });
 
-test("drain attempts pending host-use releases after a SQLite read-release failure", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("drain attempts pending host-use releases after a SQLite read-release failure", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-source-drain-"));
   const databasePath = join(root, "memory.sqlite");
-  const storage = await openDistill({ module, database: databasePath });
+  const storage = openDistill({ database: databasePath });
   const access = new SessionSourceAccess(storage);
   const source = { piSessionId: randomUUID(), directory: root, piSessionFile: null };
   const opening = await access.begin(source);
@@ -247,13 +232,10 @@ test("drain attempts pending host-use releases after a SQLite read-release failu
   await access.drain();
 });
 
-test("same-file delete contention waits briefly and succeeds once the delete lock releases", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("same-file delete contention waits briefly and succeeds once the delete lock releases", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-source-wait-"));
   const databasePath = join(root, "memory.sqlite");
-  const storage = await openDistill({ module, database: databasePath });
+  const storage = openDistill({ database: databasePath });
   const database = new DatabaseSync(databasePath);
   const access = new SessionSourceAccess(storage);
   t.after(async () => {

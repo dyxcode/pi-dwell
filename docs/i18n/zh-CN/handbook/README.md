@@ -66,7 +66,7 @@
 
 ## 范围与维护
 
-这套文档覆盖 Dwell 当前源码及其面向用户的能力。已实现的兼容要求是 Node.js 22.19+ 和 Pi 1.4.0。Browser conversation client 与管理用 CLI 已可用；Distill Memory 与 source coordination、Current Library 均可按需启用；交互式 Dwell TUI 和 scheduled task 仍属于后续工作。
+这套文档覆盖 Dwell 当前源码及其面向用户的能力。已实现的兼容要求是 Node.js 22.19+ 和 Pi 1.7.0。Browser conversation client 与管理用 CLI 已可用；Distill Memory 与 source coordination、Current Library 均可按需启用；交互式 Dwell TUI 和 scheduled task 仍属于后续工作。
 
 Guide 和 Tutorials 解释如何完成任务；Reference 定义准确接口；Implementation 解释每项功能如何工作。Source atlas 将源码声明连接到对应功能。
 

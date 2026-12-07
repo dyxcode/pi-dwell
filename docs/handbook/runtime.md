@@ -6,7 +6,7 @@ Detailed prose walkthrough: [Implementation](implementation/session-lifecycle.md
 
 [Handbook index](README.md) · [Session ownership, storage, history, and events](sessions-storage.md)
 
-Dwell runs the configured Pi 1.4.0 executable as an RPC subprocess, sends JSON Lines commands, validates the records it relies on, and observes Pi's events. Pi remains responsible for agent execution, providers, model behavior, extensions, native resources, and its session format.
+Dwell runs the configured Pi 1.7.0 executable as an RPC subprocess, sends JSON Lines commands, validates the records it relies on, and observes Pi's events. Pi remains responsible for agent execution, providers, model behavior, extensions, native resources, and its session format.
 
 ## Ownership map
 
@@ -15,7 +15,7 @@ flowchart LR
   Service[SessionService]
   Process[PiProcess\nchild and run lifecycle]
   Rpc[PiRpc\nJSONL transport]
-  Pi[Pi 1.4.0 RPC process]
+  Pi[Pi 1.7.0 RPC process]
   Events[SessionEvents\npassive projection]
   History[Saved JSONL reader]
   Service --> Process --> Rpc --> Pi
@@ -28,7 +28,7 @@ flowchart LR
 
 ## Version-specific Pi contract
 
-`package.json` and `package-lock.json` pin `@earendil-works/pi-coding-agent` to **1.4.0**. Dwell does not import the Pi SDK or copy Pi types into its runtime. It sends a small subset of Pi's `RpcCommand` union using its own `Record<string, unknown>` wire representation, then validates every response field needed by Dwell.
+`package.json` and `package-lock.json` pin `@earendil-works/pi-coding-agent` to **1.7.0**. Dwell does not import the Pi SDK or copy Pi types into its runtime. It sends a small subset of Pi's `RpcCommand` union using its own `Record<string, unknown>` wire representation, then validates every response field needed by Dwell.
 
 The command subset is:
 
@@ -167,7 +167,7 @@ The read result contains the raw `PiEntry[]`, last persisted entry ID, complete-
 
 | Concern | Tests |
 | --- | --- |
-| Real pinned Pi 1.4.0 process, resource loading/trust, native settings, model/thinking selection, session reopen, run/abort, native extension work, UI dialogs, observers, and process exit | [`tests/runtime.test.ts`](../../tests/runtime.test.ts) |
+| Real pinned Pi 1.7.0 process, resource loading/trust, native settings, model/thinking selection, session reopen, run/abort, native extension work, UI dialogs, observers, and process exit | [`tests/runtime.test.ts`](../../tests/runtime.test.ts) |
 | Malformed/oversized/truncated RPC output, response correlation, early settlement, command rejection vs uncertain transport error, deadlines, shutdown escalation, private stderr bounds, pending-request count, and prompt-size rejection | [`tests/runtime-failure.test.ts`](../../tests/runtime-failure.test.ts) |
 | Public model metadata projection and malformed/duplicate/excessive registry results | [`tests/pi-models.test.ts`](../../tests/pi-models.test.ts) |
 | Native JSONL identity, complete vs partial records, pinned revisions, changed files, limits, symlinks, hard links, and unavailable history | [`tests/pi-history.test.ts`](../../tests/pi-history.test.ts) |

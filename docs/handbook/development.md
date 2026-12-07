@@ -47,7 +47,7 @@ The [source atlas](source-map.md) inventories every source file and its named de
 | `npm run check` | All four checks above, sequentially |
 | `npm run format` | Rewrites formatted files; use deliberately |
 | `npm run check:package` | Dry-run package contents against the public-file boundary |
-| `npm run check:pi -- /absolute/path/to/pi` | Offline compatibility against an installed standalone Pi |
+| `npm run check:pi -- /absolute/path/to/pi` | Offline RPC and bundled-adapter compatibility against an installed standalone Pi |
 | `npm run check:pi -- /absolute/path/to/node /absolute/path/to/pi-cli.js` | Same compatibility using a Node entry point |
 | `npm run check:web -- /absolute/path/to/chrome` | Real browser acceptance with synthetic host/Pi fixtures, HTTP and HTTPS |
 
@@ -96,11 +96,7 @@ The source and test atlases are snapshots of current declarations and test names
 
 Run `npm run check:docs` to validate locale file sets and anchors, relative links, source positions and callable-to-feature mappings. Each declaration maps to a feature section containing explanatory prose.
 
-Actual Distill integration tests use `DWELL_TEST_DISTILL_MODULE=/absolute/path/to/pi-distill/dist/host-storage.js npm run check` after building that API. Without this variable the cross-product cases are explicitly skipped; standalone checks still run. Fixtures use temporary synthetic databases and Pi sessions.
-
-Set `DWELL_TEST_CURRENT_MODULE` to the absolute built `pi-current/library` JavaScript entry to run actual Current adapter, HTTP, and reference tests. `npm run check:web -- --http` also uses it for Library browser acceptance. It may be combined with `DWELL_TEST_DISTILL_MODULE`. Tests use temporary synthetic storage.
-
-The retirement fixture also loads the matching Distill checkout's `src/` modules to perform actual cleanup; point `DWELL_TEST_DISTILL_MODULE` at that checkout's built `dist/host-storage.js`. Dwell production loads only the public storage API.
+The default suite exercises the bundled Memory and Library integrations with temporary databases and synthetic Pi sessions. No separate checkouts, built modules, or private data are needed. Browser acceptance also covers both integrations by default. To exercise one integration in isolation, pass `--memory-only` or `--current-library-only` with the Chrome executable path.
 
 <a id="documentation-maintenance"></a>
 

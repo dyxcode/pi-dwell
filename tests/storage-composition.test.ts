@@ -1,30 +1,16 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { isHistoryPage } from "../src/shared/history.ts";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { openDistill, type DistillStorage } from "../src/integrations/distill.ts";
+import { openHostStorageV1, type HostStorageV1 } from "../src/memory/host-storage.ts";
+import { SQLiteMemoryStore } from "../src/memory/storage/store.ts";
+import { type ContentLibrary, openContentLibrary } from "../src/reading/library/index.ts";
 import { startHost, type RunningHost } from "../src/server/http.ts";
 import { isSessionInfo } from "../src/shared/sessions.ts";
 import { isTurnInfo, type TurnInfo } from "../src/shared/turns.ts";
-import { createPiEnvironment } from "./fixtures/pi-environment.ts";
-
-const distillModule = process.env.DWELL_TEST_DISTILL_MODULE;
-const currentModule = process.env.DWELL_TEST_CURRENT_MODULE;
-const rpcEntryPoint = fileURLToPath(
-  import.meta.resolve("@earendil-works/pi-coding-agent/rpc-entry"),
-);
-
-interface CurrentWriter {
-  save(request: unknown): Promise<unknown>;
-  close(): Promise<unknown>;
-}
-
-interface CurrentModule {
-  contentLibraryApiVersion: 1 | 2;
-  openContentLibrary(options: { root: string }): unknown;
-}
+import { createPiEnvironment, piTestLauncher } from "./fixtures/pi-environment.ts";
 
 interface CompositionCase {
   name: string;
@@ -40,19 +26,13 @@ const cases: CompositionCase[] = [
 ];
 
 for (const configuration of cases) {
-  const missing =
-    (configuration.withDistill && !distillModule) || (configuration.withCurrent && !currentModule);
-  test(`storage composition: ${configuration.name} supports native sessions and restart`, {
-    skip: missing
-      ? `Set ${configuration.withDistill && !distillModule ? "DWELL_TEST_DISTILL_MODULE" : "DWELL_TEST_CURRENT_MODULE"} to the built integration module.`
-      : false,
-  }, async (t) => {
+  test(`storage composition: ${configuration.name} supports native sessions and restart`, async (t) => {
     const environment = await createPiEnvironment();
     const dataDir = join(environment.root, `dwell-${configuration.name.replaceAll(" ", "-")}`);
     const currentRoot = join(environment.root, "current-library");
     const distillDatabase = join(environment.root, "distill.sqlite");
-    let writer: CurrentWriter | undefined;
-    let inspector: DistillStorage | undefined;
+    let writer: ContentLibrary | undefined;
+    let inspector: HostStorageV1 | undefined;
     let host: RunningHost | undefined;
 
     t.after(async () => {
@@ -73,12 +53,12 @@ for (const configuration of cases) {
 
     await mkdir(dataDir, { recursive: true, mode: 0o700 });
     let exactReference: { binding: string; itemId: string; versionId: string } | undefined;
+    let latestVersionId: string | undefined;
     if (configuration.withCurrent) {
-      assert.ok(currentModule);
-      const current: unknown = await import(pathToFileURL(currentModule).href);
-      writer = openCurrentWriter(current, currentRoot);
+      writer = openContentLibrary({ root: currentRoot });
       const original = await saveCurrentVersion(writer, "article-one", "Original exact version.");
-      await saveCurrentVersion(writer, "article-one", "Newer current version.");
+      const latest = await saveCurrentVersion(writer, "article-one", "Newer current version.");
+      latestVersionId = latest.versionId;
       exactReference = {
         binding: "composition-current",
         itemId: original.itemId,
@@ -86,19 +66,33 @@ for (const configuration of cases) {
       };
     }
     if (configuration.withDistill) {
-      assert.ok(distillModule);
-      inspector = await openDistill({ module: distillModule, database: distillDatabase });
+      const store = new SQLiteMemoryStore(distillDatabase);
+      try {
+        store.save({
+          id: "legacy-memory",
+          content: "Memory in the configured database.",
+          createdAt: "2026-11-17T00:00:00.000Z",
+        });
+      } finally {
+        store.close();
+      }
+      inspector = openHostStorageV1(distillDatabase);
     }
 
     const integrations = {
       version: 1,
       ...(configuration.withDistill
-        ? { distill: { module: distillModule, database: distillDatabase } }
+        ? {
+            distill: {
+              module: join(environment.root, "missing-distill.js"),
+              database: distillDatabase,
+            },
+          }
         : {}),
       ...(configuration.withCurrent
         ? {
             current: {
-              module: currentModule,
+              module: join(environment.root, "missing-current.js"),
               root: currentRoot,
               binding: "composition-current",
             },
@@ -109,6 +103,39 @@ for (const configuration of cases) {
       await writeFile(join(dataDir, "integrations.json"), JSON.stringify(integrations), {
         mode: 0o600,
       });
+
+    const settingsPath = join(environment.agentDir, "settings.json");
+    const initialSettings: unknown = JSON.parse(await readFile(settingsPath, "utf8"));
+    assert.ok(isRecord(initialSettings));
+    const settings = JSON.stringify({ ...initialSettings, defaultProjectTrust: "always" });
+    await writeFile(settingsPath, settings);
+    const globalExtensions = join(environment.agentDir, "extensions");
+    const projectExtensions = join(environment.cwd, ".pi", "extensions");
+    const toolsPath = join(environment.root, "tools.json");
+    const startupPath = join(environment.root, "startup.log");
+    await mkdir(globalExtensions);
+    await mkdir(projectExtensions, { recursive: true });
+    await writeFile(
+      join(globalExtensions, "report.ts"),
+      `
+      import { appendFileSync, writeFileSync } from 'node:fs';
+      export default (pi) => {
+        pi.on('session_start', () => appendFileSync(${JSON.stringify(startupPath)}, 'global\u005cn'));
+        pi.on('before_agent_start', () => {
+          writeFileSync(${JSON.stringify(toolsPath)}, JSON.stringify(pi.getAllTools().map((tool) => tool.name)));
+        });
+      };
+    `,
+    );
+    await writeFile(
+      join(projectExtensions, "report.ts"),
+      `
+      import { appendFileSync } from 'node:fs';
+      export default (pi) => {
+        pi.on('session_start', () => appendFileSync(${JSON.stringify(startupPath)}, 'project\u005cn'));
+      };
+    `,
+    );
 
     const options = {
       port: 0,
@@ -127,11 +154,41 @@ for (const configuration of cases) {
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
 
-    const configured = await request("/runtime", {
-      executable: process.execPath,
-      entryPoint: rpcEntryPoint,
-    });
+    const configured = await request("/runtime", piTestLauncher());
     assert.equal(configured.status, 200);
+    if (configuration.withCurrent && configuration.withDistill) {
+      for (const name of ["pi-current", "pi-distill"]) {
+        const legacy = join(environment.root, "Projects", name);
+        await mkdir(join(legacy, "extensions"), { recursive: true });
+        await writeFile(
+          join(legacy, "extensions", "index.ts"),
+          `
+          import { appendFileSync } from 'node:fs';
+          export default (pi) => {
+            pi.on('session_start', () => appendFileSync(${JSON.stringify(startupPath)}, 'legacy\u005cn'));
+          };
+        `,
+        );
+      }
+      const legacySettings = JSON.stringify({
+        ...initialSettings,
+        defaultProjectTrust: "always",
+        packages: ["../Projects/pi-current", { source: "../Projects/pi-distill" }],
+      });
+      await writeFile(settingsPath, legacySettings);
+      const blocked = await request("/sessions", {
+        requestId: randomUUID(),
+        directory: environment.cwd,
+        provider: "dwell-test",
+        model: "dwell-test",
+      });
+      assert.equal(blocked.status, 503);
+      const refusal = await blocked.text();
+      assert.match(refusal, /Remove.*pi-current.*pi-distill.*packages.*settings\.json/u);
+      assert.equal(await readFile(settingsPath, "utf8"), legacySettings);
+      await assert.rejects(readFile(startupPath, "utf8"), { code: "ENOENT" });
+      await writeFile(settingsPath, settings);
+    }
     const created = await request("/sessions", {
       requestId: randomUUID(),
       directory: environment.cwd,
@@ -163,15 +220,41 @@ for (const configuration of cases) {
       assert.ok(use.child);
     }
 
-    const admitted = await request(`/sessions/${session.id}/turns`, {
-      requestId: randomUUID(),
-      message: "hello",
-    });
-    assert.equal(admitted.status, 202);
-    const turn: unknown = await admitted.json();
-    assert.ok(isTurnInfo(turn));
-    const completed = await waitForTurn(request, session.id, turn.runId);
-    assert.equal(completed.status, "completed");
+    const prompt = async (message: string) => {
+      const admitted = await request(`/sessions/${session.id}/turns`, {
+        requestId: randomUUID(),
+        message,
+      });
+      assert.equal(admitted.status, 202);
+      const turn: unknown = await admitted.json();
+      assert.ok(isTurnInfo(turn));
+      const completed = await waitForTurn(request, session.id, turn.runId);
+      assert.equal(completed.status, "completed");
+    };
+    await prompt("hello");
+    assert.deepEqual((await readFile(startupPath, "utf8")).trim().split("\n").sort(), [
+      "global",
+      "project",
+    ]);
+    assert.equal(await readFile(settingsPath, "utf8"), settings);
+    const tools: unknown = JSON.parse(await readFile(toolsPath, "utf8"));
+    assert.ok(Array.isArray(tools));
+    for (const name of ["memory_read", "memory_search"])
+      assert.equal(
+        tools.filter((tool) => tool === name).length,
+        configuration.withDistill ? 1 : 0,
+        name,
+      );
+    for (const name of ["current_reading_find", "current_library_search"])
+      assert.equal(
+        tools.filter((tool) => tool === name).length,
+        configuration.withCurrent ? 1 : 0,
+        name,
+      );
+    assert.ok(!tools.includes("current_reading_interpret"));
+    assert.ok(!tools.includes("current_library_read"));
+    if (configuration.withDistill) await prompt("composition memory");
+    if (configuration.withCurrent) await prompt("composition library");
     if (exactReference) {
       const piContext = await request(`/sessions/${session.id}/context`);
       assert.equal(piContext.status, 200);
@@ -184,8 +267,29 @@ for (const configuration of cases) {
     const history = await request(`/sessions/${session.id}/history`);
     assert.equal(history.status, 200);
     const historyValue: unknown = await history.json();
-    assert.ok(isRecord(historyValue) && Array.isArray(historyValue.entries));
+    assert.ok(isHistoryPage(historyValue));
     assert.ok(historyValue.entries.length > 0);
+    const toolResult = (name: string) => {
+      const results = historyValue.entries.filter(
+        (entry) => entry.toolName === name && entry.role === "toolResult",
+      );
+      assert.equal(results.length, 1);
+      assert.notEqual(results[0]?.error, true);
+      return results[0]?.blocks.map((block) => block.text).join("\n") ?? "";
+    };
+    if (configuration.withDistill)
+      assert.match(toolResult("memory_read"), /Memory in the configured database\./u);
+    if (exactReference) {
+      const result = toolResult("current_library_search");
+      assert.ok(latestVersionId && result.includes(latestVersionId));
+      assert.ok(result.includes(exactReference.itemId));
+      assert.ok(!result.includes("Newer current version."));
+      const webSearch = await request("/library/search", {
+        query: "Synthetic composition fixture",
+      });
+      assert.equal(webSearch.status, 200);
+      assert.match(await webSearch.text(), /Newer current version\./u);
+    }
 
     const renamed = await request(`/sessions/${session.id}/name`, {
       displayName: "Shared composition session",
@@ -238,7 +342,20 @@ for (const configuration of cases) {
       assert.equal(exactView.text, "Original exact version.");
     }
 
+    if (configuration.withDistill || configuration.withCurrent) {
+      assert.equal(
+        await readFile(join(dataDir, "integrations.json"), "utf8"),
+        JSON.stringify(integrations),
+      );
+    }
     if (inspector) {
+      const memory = await request("/memory/read", { id: "legacy-memory", expectedRevision: 1 });
+      assert.equal(memory.status, 200);
+      assert.deepEqual(await memory.json(), {
+        id: "legacy-memory",
+        revision: 1,
+        text: "Memory in the configured database.",
+      });
       const opened = await request(`/sessions/${session.id}/open`, {});
       assert.equal(opened.status, 200);
       const use = inspector
@@ -278,12 +395,12 @@ async function waitForTurn(
 }
 
 async function saveCurrentVersion(
-  writer: CurrentWriter,
+  writer: ContentLibrary,
   externalId: string,
   text: string,
 ): Promise<{ itemId: string; versionId: string }> {
   const now = new Date().toISOString();
-  const saved: unknown = await writer.save({
+  const saved = await writer.save({
     batch: {
       id: randomUUID(),
       sourceId: "composition-test",
@@ -307,35 +424,11 @@ async function saveCurrentVersion(
     requestedCount: 1,
     startedAt: now,
   });
-  if (!isRecord(saved) || !Array.isArray(saved.items))
-    throw new Error("Current save returned an invalid library batch.");
-  const item: unknown = saved.items[0];
-  if (!isRecord(item) || typeof item.itemId !== "string" || typeof item.versionId !== "string")
-    throw new Error("Current save returned an invalid library item.");
+  const item = saved.items[0];
+  assert.ok(item);
   return { itemId: item.itemId, versionId: item.versionId };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCurrentModule(value: unknown): value is CurrentModule {
-  return (
-    isRecord(value) &&
-    (value.contentLibraryApiVersion === 1 || value.contentLibraryApiVersion === 2) &&
-    typeof value.openContentLibrary === "function"
-  );
-}
-
-function isCurrentWriter(value: unknown): value is CurrentWriter {
-  return isRecord(value) && typeof value.save === "function" && typeof value.close === "function";
-}
-
-function openCurrentWriter(moduleValue: unknown, root: string): CurrentWriter {
-  if (!isCurrentModule(moduleValue))
-    throw new Error("Current module does not expose a supported content library API.");
-  const writer = moduleValue.openContentLibrary({ root });
-  if (!isCurrentWriter(writer))
-    throw new Error("Current library does not expose save and close operations.");
-  return writer;
 }

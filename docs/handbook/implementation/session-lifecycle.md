@@ -36,7 +36,7 @@ Pi owns the agent loop, provider calls, tools, extensions, effective prompt cont
 
 ## Mechanisms
 
-Pi configuration uses an absolute executable and optional absolute Node entry point. Dwell resolves both and verifies Pi 1.4.0 before saving. Changing the executable configuration requires all hosted Pi runtimes to be closed and all active turns to finish. Executable and version are checked again on every process launch.
+Pi configuration uses an absolute executable and optional absolute Node entry point. Dwell resolves both and verifies Pi 1.7.0 before saving. Changing the executable configuration requires all hosted Pi runtimes to be closed and all active turns to finish. Executable and version are checked again on every process launch.
 
 The catalog has a versioned schema. Startup verifies it, applies migrations inside one SQLite immediate transaction, then checks the resulting schema and foreign-key relationships. Failure rolls back. Corrupt, unsupported, or unsafe catalog files stop startup and remain intact. Transactions protect related catalog writes and uniqueness constraints, but do not include Pi JSONL writes.
 
@@ -46,13 +46,15 @@ Session changes run through a host admission queue. Catalog constraints make a r
 
 On each start or reopen, Pi loads native resources from the host user's profile and selected project, applying its context rules, trust decisions, exclusions, extensions, skills, prompt templates, themes, and MCP settings. Reopening refreshes the files loaded at runtime startup. Hosted execution uses the host's configured provider access. The Host observes execution passively. With no interactive consumer, Dwell’s Pi adapter answers extension dialogs with cancellation; the browser has no terminal-dialog interface.
 
+The host adds explicit `--extension` paths for configured Memory and Reading adapters without disabling native discovery. It passes each store path to the child through its environment. Before opening a child with bundled adapters, Dwell checks the active profile's `settings.json` for the old checkout entries in `packages`. It rejects a conflicting launch without changing Pi settings.
+
 <a id="technology"></a>
 
 ## Technology
 
 Node's built-in SQLite stores host-owned identity and lifecycle state; Pi JSONL remains the authoritative conversation history. This keeps Dwell metadata durable without maintaining a competing transcript. Their separate files mean a crash can leave native history ahead of Dwell's turn record, so uncertain work remains interrupted.
 
-Dwell supervises the full Pi coding-agent runtime as a stdio JSONL RPC child. Responses are correlated separately from asynchronous Pi events. Malformed, oversized, unmatched, or timed-out records fail the owned runtime. Process isolation retains Pi's native resource and extension loading; Dwell owns shutdown, state validation, and recovery. The boundary is pinned to Pi 1.4.0, and terminal-specific extension interaction is cancelled without an interactive RPC consumer.
+Dwell supervises the full Pi coding-agent runtime as a stdio JSONL RPC child. Responses are correlated separately from asynchronous Pi events. Malformed, oversized, unmatched, or timed-out records fail the owned runtime. Process isolation retains Pi's native resource and extension loading; Dwell owns shutdown, state validation, and recovery. The boundary is pinned to Pi 1.7.0, and terminal-specific extension interaction is cancelled without an interactive RPC consumer.
 
 <a id="verification"></a>
 

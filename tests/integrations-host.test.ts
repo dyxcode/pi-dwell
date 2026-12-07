@@ -9,21 +9,16 @@ import { prepareDataDirectory } from "../src/local/files.ts";
 import { startHost } from "../src/server/http.ts";
 import { createPiEnvironment } from "./fixtures/pi-environment.ts";
 
-const module = process.env.DWELL_TEST_DISTILL_MODULE;
-
-test("host loads configured Distill and closes children before its adapter", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("host loads configured Distill and closes children before its adapter", async (t) => {
   const env = await createPiEnvironment();
   const dataDir = await prepareDataDirectory(join(env.root, "dwell"));
-  const configuration = { module, database: join(env.root, "memories.sqlite") };
+  const configuration = { database: join(env.root, "memories.sqlite") };
   await writeFile(
     join(dataDir, "integrations.json"),
-    JSON.stringify({ version: 1, distill: configuration }),
+    JSON.stringify({ version: 2, distill: configuration }),
     { mode: 0o600 },
   );
-  const inspector = await openDistill(configuration);
+  const inspector = openDistill(configuration);
   const host = await startHost({
     port: 0,
     dataDir,
@@ -66,26 +61,23 @@ test("host loads configured Distill and closes children before its adapter", {
   assert.deepEqual(inspector.listPendingHostUses(), []);
 });
 
-test("invalid configured integration fails host startup explicitly", async (t) => {
+test("a corrupt configured Distill store fails host startup explicitly", async (t) => {
   const env = await createPiEnvironment();
   t.after(() => env.cleanup());
   const dataDir = await prepareDataDirectory(join(env.root, "dwell"));
+  const database = join(env.root, "memories.sqlite");
+  await writeFile(database, "not a database", { mode: 0o600 });
   await writeFile(
     join(dataDir, "integrations.json"),
-    JSON.stringify({
-      version: 1,
-      distill: {
-        module: join(env.root, "missing.js"),
-        database: join(env.root, "memories.sqlite"),
-      },
-    }),
+    JSON.stringify({ version: 2, distill: { database } }),
     { mode: 0o600 },
   );
   let unexpected: Awaited<ReturnType<typeof startHost>> | undefined;
   try {
     await assert.rejects(async () => {
       unexpected = await startHost({ port: 0, dataDir });
-    }, /missing\.js/);
+    }, /not a database/);
+    assert.equal(await readFile(database, "utf8"), "not a database");
   } finally {
     await unexpected?.close();
   }

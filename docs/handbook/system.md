@@ -42,7 +42,7 @@ flowchart LR
 
 Dwell uses RPC to preserve Pi's tools, model behavior, and session format. Pi remains responsible for the agent loop; Dwell adds process supervision, request admission, persistent outcome tracking, history projection, and client coordination.
 
-The optional Distill reader and source-access coordination use the explicitly configured local Distill module and store. They are separate capabilities: a Memory reader failure can leave source coordination and the Dwell Host available. The Current Library is a separate integration. Dwell can show a discovery candidate's metadata and store an exact reference, while Current retains the article body and decides when it is saved.
+The optional Distill reader and source-access coordination use the bundled Memory module and the explicitly configured local store. They are separate capabilities: a Memory reader failure can leave source coordination and the Dwell Host available. The Current Library is a separate integration. Dwell can show a discovery candidate's metadata and store an exact reference, while Current retains the article body and decides when it is saved.
 
 ## Startup: claim the listener before touching state
 

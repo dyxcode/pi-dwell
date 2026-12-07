@@ -45,9 +45,17 @@ Current 拥有 discovery candidate、采集到的正文、元数据和版本历�
 
 ## 技术选择
 
-围绕 Current 公开的本地 API 的小型适配层将内容语义和存储留在 Current 中，同时为 Dwell 提供稳定且有界的视图。它支持 library API version 1 和 2，并要求 module 与打开的 library 声明相同版本。Version 2 可分别返回 discovery candidate 和已保存 article body。绑定将引用固定到指定的本地内容库。Current 保存文章正文，Dwell 保存关联到会话的引用。
+Host adapter 直接调用内置 Reading 模块，同时把内容语义和存储留在该模块。Host 提供有界的视图，区分只有发现信息的候选条目和已保存正文的条目。绑定将引用固定到指定的本地内容库。Current 保存文章正文，Dwell 保存关联到会话的引用。
 
 这种边界让没有 Current 的 Dwell 仍可运行，并使内容库中断时的引用管理继续可用。读取已保存内容仍依赖配置的 Current store；candidate reference 只能标识发现到的材料，并不表示正文可用。用户选择哪些引用关联到会话；已保存和 candidate references 都与 Pi input 相互独立。
+
+<a id="domain-processing"></a>
+
+## 来源准备与 Pi adapter
+
+仓库内的 Reading 模块包含 Current 实现。来源准备负责刷新 feed、发现条目，再通过 Library 服务保存结果。页面提取和 SQLite 操作分别由独立 worker 执行。文章版本、推荐反馈和 digest 缓存与来源数据一起保存，不进入 Dwell 的 session catalog。
+
+Dwell 为托管 Reading adapter 和 Web Library 使用同一个经过验证的存储根目录。本地搜索返回引用，推荐可返回长度受限的标题，不传送文章正文。托管 adapter 不注册文章解读、终端阅读器或来源菜单。浏览器通过 Library API 直接读取已保存的内容，不将正文交给 Pi。
 
 <a id="verification"></a>
 

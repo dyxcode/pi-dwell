@@ -103,44 +103,46 @@ Assistant 文本使用 Markdown。Tool call 及其结果可以展开；失败的
 
 ## 配置 Distill Memory 与 source coordination
 
-在 Distill checkout 中运行 `npm run build:package`，构建 public Node API。然后在 Dwell data directory 创建 owner-only `0600` 的 `integrations.json`：
+Dwell 内置 Distill 存储适配器，不需要单独构建。首次配置时，在 Dwell 的数据目录创建仅所有者可读写（`0600`）的 `integrations.json`：
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "distill": {
-    "module": "/absolute/path/to/pi-distill/dist/host-storage.js",
     "database": "/absolute/path/to/your/distill.sqlite"
   }
 }
 ```
 
-`database` 指向管理这些 Pi sessions 的 Distill store，然后 restart Dwell。该显式 host configuration 会启用 source coordination，以及由该 Distill module 提供的 Memory reader；仅安装或注册 Pi extension 不会为 Dwell 完成集成配置。Dwell 会让文件读取和 hosted Pi processes 参与 store 的 cleanup coordination。省略 Distill entry 时，不启用 source coordination 与 Memory。请使用支持列出最近记忆的 Distill build。
+把 `database` 指向管理这些 Pi 会话的 Distill 数据库，再重启 Dwell。Web Memory、托管聊天中的 `memory_search` 和 `memory_read`，以及来源清理协调都使用这个数据库。省略 `distill` 就不会启用这些功能。
 
-Source-access configuration 或 module opening 出错仍会导致 startup 失败。Memory reader 初始化是 optional：reader 不存在或无法打开时，Dwell 会在 source coordination 可用的情况下正常启动，并在 sidebar 显示 Memory 不可用及 **Retry**。详见 [Memory](implementation/memory.md) 和 [access lifecycle](implementation/history-retirement.md#behavior)。
+如果无法打开配置的数据库以协调来源访问，Host 会停止启动，而不是跳过保护。如果只有 Memory reader 无法打开，Host 仍可用，侧栏会提示重试（**Retry**）。详见 [Memory](implementation/memory.md) 和 [来源访问流程](implementation/history-retirement.md#behavior)。
 
 <a id="current-library"></a>
 
 ## 使用 Current library
 
-在 Current checkout 中运行 `npm run build:library`，然后在 Dwell 私有 `integrations.json` 中加入 `current` object。`module` 必须是已安装 JavaScript library entry 的 absolute filesystem path；`root` 是 Current 使用的本地 data-directory path。`binding` 是该 root 的稳定本地 label，最多 64 个 letters、digits、dots、underscores 或 hyphens。
+Dwell 内置 Current 内容库适配器。在 `integrations.json` 中，`root` 是 Current 数据目录的绝对路径。`binding` 是该目录的稳定标识，最长 64 个字符，可用英文字母、数字、点、下划线或连字符。
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "current": {
-    "module": "/absolute/path/to/pi-current/dist/library-api/library/index.js",
     "root": "/absolute/path/to/current-data",
     "binding": "personal-current"
   }
 }
 ```
 
-请将两个 path 替换为本机 absolute path。同一个 canonical root 应持续使用相同 binding；Current 打开后，若该 binding 指向不同 root，Dwell 会拒绝启动。配置文件从 Dwell data directory 读取，并需满足现有 private-file permission checks。省略 `current` 时 session host 仍可用，library routes 会返回 `library_unavailable`。
+对同一个实际目录，请继续使用相同的 `binding`。如果已有的 `binding` 指向另一个目录，Dwell 会拒绝配置，避免旧链接跳到不同的内容库。省略 `current` 时，会话服务仍可用，Library 接口会返回 `library_unavailable`。
 
 在侧栏浏览或搜索 **Library**，选中条目后在主阅读栏读取其精确版本。候选条目显示 **Article text has not been saved.** 和发现日期。用 **Source ↗** 打开原始页面。选中会话后，用 **Attach** 保存条目的精确版本引用（也支持已确认的候选条目）；用 **Attached** 移除引用。该操作不会改变 Pi prompt，也不会获取 candidate text。已配置的 Current 暂不可用时，仍可查看和移除已保存的引用。
 
-`current` 和 `distill` 可放在同一个 version 1 configuration 中。详见 [Library](implementation/library.md) 与 [历史清理](implementation/history-retirement.md)。
+托管聊天使用同一个 Library 执行本地搜索、来源发现和推荐反馈。阅读已保存的文章请用 Web Library；托管聊天不提供终端 reader、`/source` 菜单或文章解读。
+
+`current` 和 `distill` 可以放在同一个 version 2 配置文件里。**已有的 version 1 配置不用手改：** Dwell 会沿用数据路径和 `binding`，忽略原来的 `module` 路径，也不会改写文件。详见 [Library](implementation/library.md) 与[历史清理](implementation/history-retirement.md)。
+
+从旧独立项目升级时，从 Pi profile 的 `settings.json`（通常是 `~/.pi/agent/settings.json`）里的 `packages` 移除 `pi-current` 和 `pi-distill` 的 checkout 路径。Dwell 会自行加载已配置的 adapters；如果旧条目仍存在，Dwell 会拒绝启动托管会话。继续用原有的 Pi profile，保留其他包、登录态和资源。
 
 <a id="retired-history"></a>
 

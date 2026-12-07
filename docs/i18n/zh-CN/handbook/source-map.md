@@ -891,24 +891,24 @@ Local dependencies： [local/files.ts](../../../../src/local/files.ts), [local/p
 
 功能背景：[Run and manage the Host](implementation/host-service.md)
 
-[查看源码](../../../../src/server/http.ts) · 823 行
+[查看源码](../../../../src/server/http.ts) · 826 行
 
-Local dependencies： [clients/web/page.ts](../../../../src/clients/web/page.ts), [clients/web/script.ts](../../../../src/clients/web/script.ts), [local/files.ts](../../../../src/local/files.ts), [local/paths.ts](../../../../src/local/paths.ts), [sessions/service.ts](../../../../src/sessions/service.ts), [shared/protocol.ts](../../../../src/shared/protocol.ts), [shared/sessions.ts](../../../../src/shared/sessions.ts), [shared/thinking.ts](../../../../src/shared/thinking.ts), [shared/turns.ts](../../../../src/shared/turns.ts), [server/access.ts](../../../../src/server/access.ts), [server/auth.ts](../../../../src/server/auth.ts), [server/sse.ts](../../../../src/server/sse.ts).
+Local dependencies: [src/clients/web/page.ts](../../../../src/clients/web/page.ts), [src/clients/web/script.ts](../../../../src/clients/web/script.ts), [src/integrations/configuration.ts](../../../../src/integrations/configuration.ts), [src/integrations/current.ts](../../../../src/integrations/current.ts), [src/integrations/distill.ts](../../../../src/integrations/distill.ts), [src/integrations/memory.ts](../../../../src/integrations/memory.ts), [src/local/files.ts](../../../../src/local/files.ts), [src/local/paths.ts](../../../../src/local/paths.ts), [src/sessions/service.ts](../../../../src/sessions/service.ts), [src/shared/library.ts](../../../../src/shared/library.ts), [src/shared/memory.ts](../../../../src/shared/memory.ts), [src/shared/protocol.ts](../../../../src/shared/protocol.ts), [src/shared/sessions.ts](../../../../src/shared/sessions.ts), [src/shared/thinking.ts](../../../../src/shared/thinking.ts), [src/shared/turns.ts](../../../../src/shared/turns.ts), [src/server/access.ts](../../../../src/server/access.ts), [src/server/auth.ts](../../../../src/server/auth.ts), [src/server/sse.ts](../../../../src/server/sse.ts).
 
 | Symbol | 类型 | Parameter 或 type | 文字解释 |
 | --- | --- | --- | --- |
 | [`HostOptions`](../../../../src/server/http.ts#L31) | Interface |  | [文字解释](implementation/host-service.md#behavior) |
-| [`RunningHost`](../../../../src/server/http.ts#L41) | Interface |  | [文字解释](implementation/host-service.md#behavior) |
-| [`fail`](../../../../src/server/http.ts#L46) | Function | status, code, message | [文字解释](implementation/browser-access.md#mechanisms) |
-| [`browserRequest`](../../../../src/server/http.ts#L49) | Function | request, origin | [文字解释](implementation/browser-access.md#mechanisms) |
-| [`readJson`](../../../../src/server/http.ts#L59) | Function | request, limit | [文字解释](implementation/browser-access.md#mechanisms) |
-| [`HTTP_DIAGNOSTIC_CODES`](../../../../src/server/http.ts#L96) | Module value | Inferred from initializer | [文字解释](implementation/host-service.md#mechanisms) |
-| [`send`](../../../../src/server/http.ts#L119) | Function | response, status, body | [文字解释](implementation/browser-access.md#mechanisms) |
-| [`parseHistoryCursor`](../../../../src/server/http.ts#L134) | Function | query | [文字解释](implementation/browser-access.md#mechanisms) |
-| [`startHost`](../../../../src/server/http.ts#L165) | Function | {   port = DEFAULT_PORT,   mode = "production",   dataDir = dataDirectory(mode),   now = Date.now,   sessions: sessionOptions,   eventHeartbeatMs, } | [文字解释](implementation/host-service.md#mechanisms) |
-| [`startHost.openEventStream`](../../../../src/server/http.ts#L198) | Nested function | response, sessionId, cursor | [文字解释](implementation/host-service.md#mechanisms) |
-| [`startHost.handle`](../../../../src/server/http.ts#L224) | Nested function | request, response | [文字解释](implementation/host-service.md#execution) |
-| [`parseLibraryLatestQuery`](../../../../src/server/http.ts#L148) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`RunningHost`](../../../../src/server/http.ts#L46) | Interface |  | [文字解释](implementation/host-service.md#behavior) |
+| [`fail`](../../../../src/server/http.ts#L51) | Function | status, code, message | [文字解释](implementation/browser-access.md#mechanisms) |
+| [`browserRequest`](../../../../src/server/http.ts#L54) | Function | request, origin | [文字解释](implementation/browser-access.md#mechanisms) |
+| [`readJson`](../../../../src/server/http.ts#L64) | Function | request, limit | [文字解释](implementation/browser-access.md#mechanisms) |
+| [`HTTP_DIAGNOSTIC_CODES`](../../../../src/server/http.ts#L101) | Module value | Inferred from initializer | [文字解释](implementation/host-service.md#mechanisms) |
+| [`send`](../../../../src/server/http.ts#L125) | Function | response, status, body | [文字解释](implementation/browser-access.md#mechanisms) |
+| [`parseHistoryCursor`](../../../../src/server/http.ts#L140) | Function | query | [文字解释](implementation/browser-access.md#mechanisms) |
+| [`startHost`](../../../../src/server/http.ts#L171) | Function | {   port = DEFAULT_PORT,   mode = "production",   dataDir = dataDirectory(mode),   now = Date.now,   sessions: sessionOptions,   eventHeartbeatMs, } | [文字解释](implementation/host-service.md#mechanisms) |
+| [`startHost.openEventStream`](../../../../src/server/http.ts#L205) | Nested function | response, sessionId, cursor | [文字解释](implementation/host-service.md#mechanisms) |
+| [`startHost.handle`](../../../../src/server/http.ts#L231) | Nested function | request, response | [文字解释](implementation/host-service.md#execution) |
+| [`parseLibraryLatestQuery`](../../../../src/server/http.ts#L154) | Function | | [阅读说明](implementation/library.md#mechanisms) |
 Feature context: [Search and read Memory](implementation/host-service.md)
   port = DEFAULT_PORT,
   mode = "production",
@@ -944,19 +944,19 @@ Local dependencies： [runtime/pi-process.ts](../../../../src/runtime/pi-process
 | [`SessionDiscoveryError.constructor`](../../../../src/server/session-discovery.ts#L47) | Constructor | status, code, message | [文字解释](implementation/models.md#mechanisms) |
 | [`errnoCode`](../../../../src/server/session-discovery.ts#L54) | Function | error | [文字解释](implementation/models.md#mechanisms) |
 | [`hostHomeDirectory`](../../../../src/server/session-discovery.ts#L60) | Function | env | [文字解释](implementation/models.md#mechanisms) |
-| [`canonicalPathForPiAgentDirectory`](../../../../src/server/session-discovery.ts#L72) | Function | env, home | [文字解释](implementation/models.md#mechanisms) |
-| [`directoryError`](../../../../src/server/session-discovery.ts#L90) | Function | error | [文字解释](implementation/models.md#mechanisms) |
-| [`listHostDirectories`](../../../../src/server/session-discovery.ts#L112) | Function | requestedPath, homeDirectory | [文字解释](implementation/models.md#mechanisms) |
-| [`DiscoveryWorkspace`](../../../../src/server/session-discovery.ts#L179) | Interface |  | [文字解释](implementation/models.md#behavior) |
-| [`createDiscoveryWorkspace`](../../../../src/server/session-discovery.ts#L187) | Function |  | [文字解释](implementation/models.md#mechanisms) |
-| [`isolatedEnvironment`](../../../../src/server/session-discovery.ts#L226) | Function | env, workspace | [文字解释](implementation/models.md#mechanisms) |
-| [`discoveryEnvironment`](../../../../src/server/session-discovery.ts#L243) | Function | env, workspace | [文字解释](implementation/models.md#mechanisms) |
-| [`copyPiConfiguration`](../../../../src/server/session-discovery.ts#L250) | Function | sourceDirectory, targetDirectory | [文字解释](implementation/models.md#mechanisms) |
-| [`runModelList`](../../../../src/server/session-discovery.ts#L293) | Function | configuration, cwd, env | [文字解释](implementation/models.md#mechanisms) |
-| [`modelColumnPositions`](../../../../src/server/session-discovery.ts#L331) | Function | line | [文字解释](implementation/models.md#mechanisms) |
-| [`modelColumns`](../../../../src/server/session-discovery.ts#L343) | Function | line, positions | [文字解释](implementation/models.md#mechanisms) |
-| [`parseModelList`](../../../../src/server/session-discovery.ts#L356) | Function | output | [文字解释](implementation/models.md#mechanisms) |
-| [`discoverPiModels`](../../../../src/server/session-discovery.ts#L434) | Function | configuration, env | [文字解释](implementation/models.md#mechanisms) |
+| [`resolvePiAgentDirectory`](../../../../src/server/session-discovery.ts#L72) | Function | env | [文字解释](implementation/models.md#mechanisms) |
+| [`directoryError`](../../../../src/server/session-discovery.ts#L91) | Function | error | [文字解释](implementation/models.md#mechanisms) |
+| [`listHostDirectories`](../../../../src/server/session-discovery.ts#L113) | Function | requestedPath, homeDirectory | [文字解释](implementation/models.md#mechanisms) |
+| [`DiscoveryWorkspace`](../../../../src/server/session-discovery.ts#L180) | Interface |  | [文字解释](implementation/models.md#behavior) |
+| [`createDiscoveryWorkspace`](../../../../src/server/session-discovery.ts#L188) | Function |  | [文字解释](implementation/models.md#mechanisms) |
+| [`isolatedEnvironment`](../../../../src/server/session-discovery.ts#L227) | Function | env, workspace | [文字解释](implementation/models.md#mechanisms) |
+| [`discoveryEnvironment`](../../../../src/server/session-discovery.ts#L244) | Function | env, workspace | [文字解释](implementation/models.md#mechanisms) |
+| [`copyPiConfiguration`](../../../../src/server/session-discovery.ts#L251) | Function | sourceDirectory, targetDirectory | [文字解释](implementation/models.md#mechanisms) |
+| [`runModelList`](../../../../src/server/session-discovery.ts#L294) | Function | configuration, cwd, env | [文字解释](implementation/models.md#mechanisms) |
+| [`modelColumnPositions`](../../../../src/server/session-discovery.ts#L332) | Function | line | [文字解释](implementation/models.md#mechanisms) |
+| [`modelColumns`](../../../../src/server/session-discovery.ts#L344) | Function | line, positions | [文字解释](implementation/models.md#mechanisms) |
+| [`parseModelList`](../../../../src/server/session-discovery.ts#L357) | Function | output | [文字解释](implementation/models.md#mechanisms) |
+| [`discoverPiModels`](../../../../src/server/session-discovery.ts#L435) | Function | configuration, env | [文字解释](implementation/models.md#mechanisms) |
 | [`discoverPiModelCapabilities`](../../../../src/server/session-discovery.ts#L503) | Function | configuration, env, request | [文字解释](implementation/models.md#mechanisms) |
 
 
@@ -1245,120 +1245,120 @@ Local dependencies： [local/files.ts](../../../../src/local/files.ts), [local/p
 
 | Symbol | 类型 | Parameter 或 type | 文字解释 |
 | --- | --- | --- | --- |
-| [`SessionError`](../../../../src/sessions/service.ts#L72) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.status`](../../../../src/sessions/service.ts#L68) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.code`](../../../../src/sessions/service.ts#L69) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.constructor`](../../../../src/sessions/service.ts#L75) | Constructor | status, code, message | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionServiceOptions`](../../../../src/sessions/service.ts#L82) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError`](../../../../src/sessions/service.ts#L78) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.status`](../../../../src/sessions/service.ts#L79) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.code`](../../../../src/sessions/service.ts#L80) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.constructor`](../../../../src/sessions/service.ts#L81) | Constructor | status, code, message | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionServiceOptions`](../../../../src/sessions/service.ts#L88) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
 | [`HISTORY_UNAVAILABLE`](../../../../src/sessions/service.ts#L99) | Module value | 由 initializer 推断 | [文字解释](implementation/session-lifecycle.md#behavior) |
 | [`MAX_OPEN_SESSIONS`](../../../../src/sessions/service.ts#L100) | Module value | 由 initializer 推断 | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`idleTimeout`](../../../../src/sessions/service.ts#L102) | Function | value | [文字解释](implementation/session-lifecycle.md#mechanisms) |
-| [`turnPayloadIdentity`](../../../../src/sessions/service.ts#L110) | Function | message, images | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`validateStored`](../../../../src/sessions/service.ts#L122) | Function | stored | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`ActiveTurn`](../../../../src/sessions/service.ts#L138) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`HistoryIdentity`](../../../../src/sessions/service.ts#L154) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`NativeExecutionRecord`](../../../../src/sessions/service.ts#L159) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`NativeStateRefreshRequest`](../../../../src/sessions/service.ts#L170) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`NativeStateRefresh`](../../../../src/sessions/service.ts#L175) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`isMessageAfterBaseline`](../../../../src/sessions/service.ts#L180) | Function | key, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`messageKeysAfterBaseline`](../../../../src/sessions/service.ts#L192) | Function | entries, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`messageKeyDelta`](../../../../src/sessions/service.ts#L202) | Function | baseline, finalCounts | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`turnView`](../../../../src/sessions/service.ts#L216) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`active`](../../../../src/sessions/service.ts#L221) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`truncateUtf8`](../../../../src/sessions/service.ts#L225) | Function | value, maxBytes | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService`](../../../../src/sessions/service.ts#L238) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#catalog`](../../../../src/sessions/service.ts#L226) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#dataDir`](../../../../src/sessions/service.ts#L228) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#env`](../../../../src/sessions/service.ts#L229) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#extensions`](../../../../src/sessions/service.ts#L230) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#now`](../../../../src/sessions/service.ts#L231) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#runtimes`](../../../../src/sessions/service.ts#L232) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#runtimeObservers`](../../../../src/sessions/service.ts#L233) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#historyIdentity`](../../../../src/sessions/service.ts#L234) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeExecutions`](../../../../src/sessions/service.ts#L235) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeStateRefreshes`](../../../../src/sessions/service.ts#L236) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#turns`](../../../../src/sessions/service.ts#L237) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#storageFaults`](../../../../src/sessions/service.ts#L238) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#events`](../../../../src/sessions/service.ts#L239) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#historyPages`](../../../../src/sessions/service.ts#L240) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#reads`](../../../../src/sessions/service.ts#L244) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeRefreshes`](../../../../src/sessions/service.ts#L245) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#shutdownController`](../../../../src/sessions/service.ts#L246) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#modelDiscovery`](../../../../src/sessions/service.ts#L247) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#modelCapabilityDiscoveries`](../../../../src/sessions/service.ts#L248) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#sessionModelReads`](../../../../src/sessions/service.ts#L249) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#checkpoint`](../../../../src/sessions/service.ts#L250) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#queue`](../../../../src/sessions/service.ts#L252) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#stopping`](../../../../src/sessions/service.ts#L253) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#shutdown`](../../../../src/sessions/service.ts#L254) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.constructor`](../../../../src/sessions/service.ts#L273) | Constructor | catalog, dataDir, options | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.create`](../../../../src/sessions/service.ts#L295) | Method | options | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.runtimeCount`](../../../../src/sessions/service.ts#L328) | GetAccessor |  | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.configure`](../../../../src/sessions/service.ts#L332) | Method | configuration | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.listSessions`](../../../../src/sessions/service.ts#L355) | Method |  | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.getSession`](../../../../src/sessions/service.ts#L360) | Method | id | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.listDirectories`](../../../../src/sessions/service.ts#L436) | Method | path | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.listAvailableModels`](../../../../src/sessions/service.ts#L459) | Method |  | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.listSessionModels`](../../../../src/sessions/service.ts#L484) | Method | id | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.getSessionModelCapabilities`](../../../../src/sessions/service.ts#L539) | Method | id, request | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.getModelCapabilities`](../../../../src/sessions/service.ts#L559) | Method | request | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.subscribeEvents`](../../../../src/sessions/service.ts#L598) | Method | id, cursor, listener | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.#publishState`](../../../../src/sessions/service.ts#L629) | Method | id, withTurn | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.#storageFault`](../../../../src/sessions/service.ts#L652) | Method | id | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.createSession`](../../../../src/sessions/service.ts#L669) | Method | request | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.setSessionModel`](../../../../src/sessions/service.ts#L755) | Method | id, request | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.openSession`](../../../../src/sessions/service.ts#L863) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.closeSession`](../../../../src/sessions/service.ts#L867) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#finishWorkspaceClose`](../../../../src/sessions/service.ts#L930) | Method | close | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.getContext`](../../../../src/sessions/service.ts#L939) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.getHistory`](../../../../src/sessions/service.ts#L952) | Method | id, cursor | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.getHistoryImage`](../../../../src/sessions/service.ts#L1070) | Method | id, entryId, imageIndex | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.submitTurn`](../../../../src/sessions/service.ts#L1098) | Method | id, request | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.getTurn`](../../../../src/sessions/service.ts#L1175) | Method | id, runId | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.getTurnResult`](../../../../src/sessions/service.ts#L1181) | Method | id, runId | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.abortTurn`](../../../../src/sessions/service.ts#L1233) | Method | id, runId | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.abortNativeExecution`](../../../../src/sessions/service.ts#L1268) | Method | id, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#storedTurn`](../../../../src/sessions/service.ts#L1312) | Method | id, runId | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#checkStorage`](../../../../src/sessions/service.ts#L1320) | Method | id | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#writeTurn`](../../../../src/sessions/service.ts#L1329) | Method | turn | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#abortRuntime`](../../../../src/sessions/service.ts#L1368) | Method | slot | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#executeTurn`](../../../../src/sessions/service.ts#L1383) | Method | slot, message, images | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.#completeHandledTurn`](../../../../src/sessions/service.ts#L1577) | Method | sessionId, runId, runtime, before, historyWasExpected | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.shutdown`](../../../../src/sessions/service.ts#L1640) | Method |  | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#configuration`](../../../../src/sessions/service.ts#L1714) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#admit`](../../../../src/sessions/service.ts#L1725) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#mutate`](../../../../src/sessions/service.ts#L1730) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#read`](../../../../src/sessions/service.ts#L1744) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#stored`](../../../../src/sessions/service.ts#L1774) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#view`](../../../../src/sessions/service.ts#L1782) | Method | stored | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#directory`](../../../../src/sessions/service.ts#L1836) | Method | path | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#stopRuntime`](../../../../src/sessions/service.ts#L1852) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#prune`](../../../../src/sessions/service.ts#L1860) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#markActivity`](../../../../src/sessions/service.ts#L1866) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#idleSince`](../../../../src/sessions/service.ts#L1871) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#scheduleIdleCheck`](../../../../src/sessions/service.ts#L1879) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#checkHistory`](../../../../src/sessions/service.ts#L1903) | Method | stored | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#savedHistory`](../../../../src/sessions/service.ts#L2161) | Method | stored, options | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#identityForEntries`](../../../../src/sessions/service.ts#L2179) | Method | entries | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#identityForHistory`](../../../../src/sessions/service.ts#L2184) | Method | history | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#observeRuntime`](../../../../src/sessions/service.ts#L2190) | Method | sessionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#nativeExecutionEvent`](../../../../src/sessions/service.ts#L2225) | Method | sessionId, event, startedLate | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#refreshNativeHistory`](../../../../src/sessions/service.ts#L2312) | Method | sessionId, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#scheduleNativeStateRefresh`](../../../../src/sessions/service.ts#L2343) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#refreshNativeSessionState`](../../../../src/sessions/service.ts#L2373) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#holdWorkspace`](../../../../src/sessions/service.ts#L2424) | Method | stored, signal | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#open`](../../../../src/sessions/service.ts#L2434) | Method | stored, options | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#rememberHistory`](../../../../src/sessions/service.ts#L2601) | Method | stored, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#recordHistoryCheck`](../../../../src/sessions/service.ts#L2022) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#historyCheckState`](../../../../src/sessions/service.ts#L2150) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.renameSession`](../../../../src/sessions/service.ts#L365) | Method |  | [Feature context](implementation/session-names.md#mechanisms) |
-| [`SessionService.listLibraryReferences`](../../../../src/sessions/service.ts#L406) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`SessionService.addLibraryReference`](../../../../src/sessions/service.ts#L412) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`SessionService.removeLibraryReference`](../../../../src/sessions/service.ts#L427) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`SessionService.#recordMissingHistory`](../../../../src/sessions/service.ts#L2057) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#retiredHistoryError`](../../../../src/sessions/service.ts#L2138) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#invalidateRetiredHistory`](../../../../src/sessions/service.ts#L2142) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#staleMissingHistory`](../../../../src/sessions/service.ts#L2118) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
+| [`idleTimeout`](../../../../src/sessions/service.ts#L109) | Function | value | [文字解释](implementation/session-lifecycle.md#mechanisms) |
+| [`turnPayloadIdentity`](../../../../src/sessions/service.ts#L117) | Function | message, images | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`validateStored`](../../../../src/sessions/service.ts#L129) | Function | stored | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`ActiveTurn`](../../../../src/sessions/service.ts#L145) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`HistoryIdentity`](../../../../src/sessions/service.ts#L161) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`NativeExecutionRecord`](../../../../src/sessions/service.ts#L166) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`NativeStateRefreshRequest`](../../../../src/sessions/service.ts#L177) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`NativeStateRefresh`](../../../../src/sessions/service.ts#L182) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`isMessageAfterBaseline`](../../../../src/sessions/service.ts#L187) | Function | key, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`messageKeysAfterBaseline`](../../../../src/sessions/service.ts#L199) | Function | entries, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`messageKeyDelta`](../../../../src/sessions/service.ts#L209) | Function | baseline, finalCounts | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`turnView`](../../../../src/sessions/service.ts#L223) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`active`](../../../../src/sessions/service.ts#L228) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`truncateUtf8`](../../../../src/sessions/service.ts#L232) | Function | value, maxBytes | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService`](../../../../src/sessions/service.ts#L245) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#catalog`](../../../../src/sessions/service.ts#L246) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#dataDir`](../../../../src/sessions/service.ts#L248) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#env`](../../../../src/sessions/service.ts#L249) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#extensions`](../../../../src/sessions/service.ts#L250) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#now`](../../../../src/sessions/service.ts#L252) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#runtimes`](../../../../src/sessions/service.ts#L253) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#runtimeObservers`](../../../../src/sessions/service.ts#L257) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyIdentity`](../../../../src/sessions/service.ts#L258) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeExecutions`](../../../../src/sessions/service.ts#L259) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeStateRefreshes`](../../../../src/sessions/service.ts#L260) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#turns`](../../../../src/sessions/service.ts#L261) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#storageFaults`](../../../../src/sessions/service.ts#L262) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#events`](../../../../src/sessions/service.ts#L263) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyPages`](../../../../src/sessions/service.ts#L264) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#reads`](../../../../src/sessions/service.ts#L269) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeRefreshes`](../../../../src/sessions/service.ts#L270) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#shutdownController`](../../../../src/sessions/service.ts#L271) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#modelDiscovery`](../../../../src/sessions/service.ts#L272) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#modelCapabilityDiscoveries`](../../../../src/sessions/service.ts#L273) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#sessionModelReads`](../../../../src/sessions/service.ts#L274) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#checkpoint`](../../../../src/sessions/service.ts#L275) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#queue`](../../../../src/sessions/service.ts#L277) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#stopping`](../../../../src/sessions/service.ts#L278) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#shutdown`](../../../../src/sessions/service.ts#L279) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.constructor`](../../../../src/sessions/service.ts#L281) | Constructor | catalog, dataDir, options | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.create`](../../../../src/sessions/service.ts#L304) | Method | options | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.runtimeCount`](../../../../src/sessions/service.ts#L337) | GetAccessor |  | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.configure`](../../../../src/sessions/service.ts#L341) | Method | configuration | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.listSessions`](../../../../src/sessions/service.ts#L364) | Method |  | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.getSession`](../../../../src/sessions/service.ts#L369) | Method | id | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.listDirectories`](../../../../src/sessions/service.ts#L445) | Method | path | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.listAvailableModels`](../../../../src/sessions/service.ts#L468) | Method |  | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.listSessionModels`](../../../../src/sessions/service.ts#L493) | Method | id | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.getSessionModelCapabilities`](../../../../src/sessions/service.ts#L548) | Method | id, request | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.getModelCapabilities`](../../../../src/sessions/service.ts#L568) | Method | request | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.subscribeEvents`](../../../../src/sessions/service.ts#L607) | Method | id, cursor, listener | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.#publishState`](../../../../src/sessions/service.ts#L638) | Method | id, withTurn | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.#storageFault`](../../../../src/sessions/service.ts#L661) | Method | id | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.createSession`](../../../../src/sessions/service.ts#L678) | Method | request | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.setSessionModel`](../../../../src/sessions/service.ts#L764) | Method | id, request | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.openSession`](../../../../src/sessions/service.ts#L872) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.closeSession`](../../../../src/sessions/service.ts#L876) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#finishWorkspaceClose`](../../../../src/sessions/service.ts#L939) | Method | close | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.getContext`](../../../../src/sessions/service.ts#L948) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.getHistory`](../../../../src/sessions/service.ts#L961) | Method | id, cursor | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.getHistoryImage`](../../../../src/sessions/service.ts#L1079) | Method | id, entryId, imageIndex | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.submitTurn`](../../../../src/sessions/service.ts#L1107) | Method | id, request | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.getTurn`](../../../../src/sessions/service.ts#L1184) | Method | id, runId | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.getTurnResult`](../../../../src/sessions/service.ts#L1190) | Method | id, runId | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.abortTurn`](../../../../src/sessions/service.ts#L1242) | Method | id, runId | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.abortNativeExecution`](../../../../src/sessions/service.ts#L1277) | Method | id, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#storedTurn`](../../../../src/sessions/service.ts#L1321) | Method | id, runId | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#checkStorage`](../../../../src/sessions/service.ts#L1329) | Method | id | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#writeTurn`](../../../../src/sessions/service.ts#L1338) | Method | turn | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#abortRuntime`](../../../../src/sessions/service.ts#L1377) | Method | slot | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#executeTurn`](../../../../src/sessions/service.ts#L1392) | Method | slot, message, images | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.#completeHandledTurn`](../../../../src/sessions/service.ts#L1586) | Method | sessionId, runId, runtime, before, historyWasExpected | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.shutdown`](../../../../src/sessions/service.ts#L1649) | Method |  | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#configuration`](../../../../src/sessions/service.ts#L1723) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#admit`](../../../../src/sessions/service.ts#L1734) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#mutate`](../../../../src/sessions/service.ts#L1739) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#read`](../../../../src/sessions/service.ts#L1753) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#stored`](../../../../src/sessions/service.ts#L1783) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#view`](../../../../src/sessions/service.ts#L1791) | Method | stored | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#directory`](../../../../src/sessions/service.ts#L1845) | Method | path | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#stopRuntime`](../../../../src/sessions/service.ts#L1861) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#prune`](../../../../src/sessions/service.ts#L1869) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#markActivity`](../../../../src/sessions/service.ts#L1875) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#idleSince`](../../../../src/sessions/service.ts#L1880) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#scheduleIdleCheck`](../../../../src/sessions/service.ts#L1888) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#checkHistory`](../../../../src/sessions/service.ts#L1912) | Method | stored | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#savedHistory`](../../../../src/sessions/service.ts#L2170) | Method | stored, options | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#identityForEntries`](../../../../src/sessions/service.ts#L2188) | Method | entries | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#identityForHistory`](../../../../src/sessions/service.ts#L2193) | Method | history | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#observeRuntime`](../../../../src/sessions/service.ts#L2199) | Method | sessionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#nativeExecutionEvent`](../../../../src/sessions/service.ts#L2234) | Method | sessionId, event, startedLate | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#refreshNativeHistory`](../../../../src/sessions/service.ts#L2321) | Method | sessionId, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#scheduleNativeStateRefresh`](../../../../src/sessions/service.ts#L2352) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#refreshNativeSessionState`](../../../../src/sessions/service.ts#L2382) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#holdWorkspace`](../../../../src/sessions/service.ts#L2433) | Method | stored, signal | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#open`](../../../../src/sessions/service.ts#L2443) | Method | stored, options | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#rememberHistory`](../../../../src/sessions/service.ts#L2621) | Method | stored, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#recordHistoryCheck`](../../../../src/sessions/service.ts#L2031) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#historyCheckState`](../../../../src/sessions/service.ts#L2159) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.renameSession`](../../../../src/sessions/service.ts#L374) | Method |  | [Feature context](implementation/session-names.md#mechanisms) |
+| [`SessionService.listLibraryReferences`](../../../../src/sessions/service.ts#L415) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`SessionService.addLibraryReference`](../../../../src/sessions/service.ts#L421) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`SessionService.removeLibraryReference`](../../../../src/sessions/service.ts#L436) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`SessionService.#recordMissingHistory`](../../../../src/sessions/service.ts#L2066) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
+| [`SessionService.#retiredHistoryError`](../../../../src/sessions/service.ts#L2147) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
+| [`SessionService.#invalidateRetiredHistory`](../../../../src/sessions/service.ts#L2151) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
+| [`SessionService.#staleMissingHistory`](../../../../src/sessions/service.ts#L2127) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
 
 
 ## src/shared/discovery.ts
@@ -1677,39 +1677,38 @@ Local dependencies： [local/files.ts](../../../../src/local/files.ts), [local/p
 
 文字解释: [storage integrations](implementation/history-retirement.md#ownership)
 
-[查看源码](../../../../src/integrations/configuration.ts) · 70 行
+[查看源码](../../../../src/integrations/configuration.ts) · 72 行
 
-Local dependencies: [src/local/files.ts](../../../../src/local/files.ts), [src/local/paths.ts](../../../../src/local/paths.ts), [src/runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts).
+Local dependencies: [src/local/files.ts](../../../../src/local/files.ts), [src/local/paths.ts](../../../../src/local/paths.ts), [src/runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts), [src/shared/library.ts](../../../../src/shared/library.ts), [src/integrations/current.ts](../../../../src/integrations/current.ts), [src/integrations/distill.ts](../../../../src/integrations/distill.ts).
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`IntegrationsConfiguration`](../../../../src/integrations/configuration.ts#L7) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`absolutePath`](../../../../src/integrations/configuration.ts#L13) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`readIntegrations`](../../../../src/integrations/configuration.ts#L17) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`IntegrationsConfiguration`](../../../../src/integrations/configuration.ts#L9) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`absolutePath`](../../../../src/integrations/configuration.ts#L14) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`readIntegrations`](../../../../src/integrations/configuration.ts#L18) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
 
 ## src/integrations/distill.ts
 
 文字解释: [storage integrations](implementation/history-retirement.md#ownership)
 
-[查看源码](../../../../src/integrations/distill.ts) · 99 行
+[查看源码](../../../../src/integrations/distill.ts) · 101 行
 
-Local dependencies: [src/runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts).
+Local dependencies: [src/memory/host-storage.ts](../../../../src/memory/host-storage.ts).
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`DistillModuleConfiguration`](../../../../src/integrations/distill.ts#L4) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillSource`](../../../../src/integrations/distill.ts#L9) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillChild`](../../../../src/integrations/distill.ts#L16) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillUseSource`](../../../../src/integrations/distill.ts#L21) | Type alias | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillUseRecord`](../../../../src/integrations/distill.ts#L27) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillRecovery`](../../../../src/integrations/distill.ts#L39) | Type alias | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillDeletionReceipt`](../../../../src/integrations/distill.ts#L43) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillRead`](../../../../src/integrations/distill.ts#L52) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillUse`](../../../../src/integrations/distill.ts#L57) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`DistillStorage`](../../../../src/integrations/distill.ts#L81) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`supportsWorkspaceHolds`](../../../../src/integrations/distill.ts#L91) | Function | storage | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`isDistillStorage`](../../../../src/integrations/distill.ts#L101) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
-| [`openDistill`](../../../../src/integrations/distill.ts#L122) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillConfiguration`](../../../../src/integrations/distill.ts#L3) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillSource`](../../../../src/integrations/distill.ts#L7) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillChild`](../../../../src/integrations/distill.ts#L14) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillUseSource`](../../../../src/integrations/distill.ts#L19) | Type alias | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillUseRecord`](../../../../src/integrations/distill.ts#L25) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillRecovery`](../../../../src/integrations/distill.ts#L37) | Type alias | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillDeletionReceipt`](../../../../src/integrations/distill.ts#L41) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillRead`](../../../../src/integrations/distill.ts#L50) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillUse`](../../../../src/integrations/distill.ts#L55) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`DistillStorage`](../../../../src/integrations/distill.ts#L79) | Interface | | [Feature context](implementation/history-retirement.md#ownership) |
+| [`supportsWorkspaceHolds`](../../../../src/integrations/distill.ts#L89) | Function | storage | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`openDistill`](../../../../src/integrations/distill.ts#L99) | Function | | [Feature context](implementation/history-retirement.md#ownership) |
 
 ## src/sessions/source-access.ts
 
@@ -1755,65 +1754,84 @@ Local dependencies: [src/integrations/distill.ts](../../../../src/integrations/d
 
 Feature context: [Read external content in Current’s library](implementation/library.md)
 
-[Open source](../../../../src/integrations/current.ts) · 264 行
+[Open source](../../../../src/integrations/current.ts) · 219 行
 
-Local dependencies: [local/paths.ts](../../../../src/local/paths.ts), [shared/library.ts](../../../../src/shared/library.ts).
+Local dependencies: [src/reading/library/index.ts](../../../../src/reading/library/index.ts), [src/shared/library.ts](../../../../src/shared/library.ts), [src/local/paths.ts](../../../../src/local/paths.ts).
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`record`](../../../../src/integrations/current.ts#L52) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`isLibraryModule`](../../../../src/integrations/current.ts#L56) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`isContentLibrary`](../../../../src/integrations/current.ts#L66) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`clip`](../../../../src/integrations/current.ts#L77) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`unavailable`](../../../../src/integrations/current.ts#L86) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibraryError.constructor`](../../../../src/integrations/current.ts#L93) | Constructor | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.constructor`](../../../../src/integrations/current.ts#L106) | Constructor | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.open`](../../../../src/integrations/current.ts#L112) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.search`](../../../../src/integrations/current.ts#L141) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.latest`](../../../../src/integrations/current.ts#L156) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.read`](../../../../src/integrations/current.ts#L170) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.close`](../../../../src/integrations/current.ts#L192) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.#call`](../../../../src/integrations/current.ts#L200) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.#project`](../../../../src/integrations/current.ts#L210) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`record`](../../../../src/integrations/current.ts#L45) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`clip`](../../../../src/integrations/current.ts#L49) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`unavailable`](../../../../src/integrations/current.ts#L58) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibraryError.constructor`](../../../../src/integrations/current.ts#L65) | Constructor | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.constructor`](../../../../src/integrations/current.ts#L78) | Constructor | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.open`](../../../../src/integrations/current.ts#L84) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.search`](../../../../src/integrations/current.ts#L97) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.latest`](../../../../src/integrations/current.ts#L112) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.read`](../../../../src/integrations/current.ts#L126) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.close`](../../../../src/integrations/current.ts#L148) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.#call`](../../../../src/integrations/current.ts#L156) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.#project`](../../../../src/integrations/current.ts#L166) | Method | | [阅读说明](implementation/library.md#mechanisms) |
 | [`CurrentLibraryConfig`](../../../../src/integrations/current.ts#L19) | Interface | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibraryModule`](../../../../src/integrations/current.ts#L25) | Interface | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentContentLibrary`](../../../../src/integrations/current.ts#L31) | Interface | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentContentItem`](../../../../src/integrations/current.ts#L43) | Interface | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibraryBatch`](../../../../src/integrations/current.ts#L58) | Interface | | [Feature context](implementation/library.md#mechanisms) |
-| [`ERROR_MESSAGES`](../../../../src/integrations/current.ts#L45) | Module value | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibraryError`](../../../../src/integrations/current.ts#L90) | Class | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibraryError.code`](../../../../src/integrations/current.ts#L91) | Property | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibrary`](../../../../src/integrations/current.ts#L101) | Class | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.binding`](../../../../src/integrations/current.ts#L102) | Property | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.root`](../../../../src/integrations/current.ts#L103) | Property | | [Feature context](implementation/library.md#mechanisms) |
-| [`CurrentLibrary.#api`](../../../../src/integrations/current.ts#L104) | Property | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentContentLibrary`](../../../../src/integrations/current.ts#L25) | Interface | | [Feature context](implementation/library.md#mechanisms) |
+| [`ERROR_MESSAGES`](../../../../src/integrations/current.ts#L38) | Module value | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentLibraryError`](../../../../src/integrations/current.ts#L62) | Class | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentLibraryError.code`](../../../../src/integrations/current.ts#L63) | Property | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentLibrary`](../../../../src/integrations/current.ts#L73) | Class | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.binding`](../../../../src/integrations/current.ts#L74) | Property | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.root`](../../../../src/integrations/current.ts#L75) | Property | | [Feature context](implementation/library.md#mechanisms) |
+| [`CurrentLibrary.#api`](../../../../src/integrations/current.ts#L76) | Property | | [Feature context](implementation/library.md#mechanisms) |
 
 ## src/integrations/memory.ts
 
 Feature context: [Search and read Memory](implementation/memory.md)
 
-[Open source](../../../../src/integrations/memory.ts) · 143 lines
+[Open source](../../../../src/integrations/memory.ts) · 110 lines
 
-Local dependencies: [integrations/distill.ts](../../../../src/integrations/distill.ts), [runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts), [shared/memory.ts](../../../../src/shared/memory.ts).
+Local dependencies: [src/memory/host-storage.ts](../../../../src/memory/host-storage.ts), [src/runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts), [src/shared/memory.ts](../../../../src/shared/memory.ts), [src/integrations/distill.ts](../../../../src/integrations/distill.ts).
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`DistillMemoryReaderV1`](../../../../src/integrations/memory.ts#L18) | Interface |  | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReaderError`](../../../../src/integrations/memory.ts#L26) | Class |  | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReaderError.code`](../../../../src/integrations/memory.ts#L27) | Property |  | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReaderError.constructor`](../../../../src/integrations/memory.ts#L29) | Constructor | code | [Feature context](implementation/memory.md#mechanisms) |
-| [`memoryErrorMessage`](../../../../src/integrations/memory.ts#L36) | Function | code | [Feature context](implementation/memory.md#mechanisms) |
-| [`isDistillMemoryReaderV1`](../../../../src/integrations/memory.ts#L51) | Function | value | [Feature context](implementation/memory.md#mechanisms) |
-| [`closeUnknownReader`](../../../../src/integrations/memory.ts#L62) | Function | value | [Feature context](implementation/memory.md#mechanisms) |
-| [`asMemoryReaderError`](../../../../src/integrations/memory.ts#L71) | Function | error | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReader`](../../../../src/integrations/memory.ts#L77) | Class |  | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReader.#reader`](../../../../src/integrations/memory.ts#L78) | Property |  | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReader.constructor`](../../../../src/integrations/memory.ts#L80) | Constructor | reader | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReader.search`](../../../../src/integrations/memory.ts#L95) | Method | request | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReader.list`](../../../../src/integrations/memory.ts#L84) | Method | request | [Feature context](implementation/memory.md#execution) |
-| [`MemoryReader.read`](../../../../src/integrations/memory.ts#L107) | Method | request | [Feature context](implementation/memory.md#mechanisms) |
-| [`MemoryReader.close`](../../../../src/integrations/memory.ts#L120) | Method |  | [Feature context](implementation/memory.md#mechanisms) |
-| [`openMemoryReader`](../../../../src/integrations/memory.ts#L129) | Function | configuration | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryStorageReader`](../../../../src/integrations/memory.ts#L18) | Interface |  | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReaderError`](../../../../src/integrations/memory.ts#L25) | Class |  | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReaderError.code`](../../../../src/integrations/memory.ts#L26) | Property |  | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReaderError.constructor`](../../../../src/integrations/memory.ts#L28) | Constructor | code | [Feature context](implementation/memory.md#mechanisms) |
+| [`memoryErrorMessage`](../../../../src/integrations/memory.ts#L35) | Function | code | [Feature context](implementation/memory.md#mechanisms) |
+| [`asMemoryReaderError`](../../../../src/integrations/memory.ts#L50) | Function | error | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReader`](../../../../src/integrations/memory.ts#L56) | Class |  | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReader.#reader`](../../../../src/integrations/memory.ts#L57) | Property |  | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReader.constructor`](../../../../src/integrations/memory.ts#L59) | Constructor | reader | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReader.search`](../../../../src/integrations/memory.ts#L74) | Method | request | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReader.list`](../../../../src/integrations/memory.ts#L63) | Method | request | [Feature context](implementation/memory.md#execution) |
+| [`MemoryReader.read`](../../../../src/integrations/memory.ts#L86) | Method | request | [Feature context](implementation/memory.md#mechanisms) |
+| [`MemoryReader.close`](../../../../src/integrations/memory.ts#L99) | Method |  | [Feature context](implementation/memory.md#mechanisms) |
+| [`openMemoryReader`](../../../../src/integrations/memory.ts#L108) | Function | configuration | [Feature context](implementation/memory.md#mechanisms) |
+
+## src/integrations/rpc-extensions.ts
+
+[打开源码](../../../../src/integrations/rpc-extensions.ts)
+
+| 符号 | 类型 | 参数或类型 | 说明 |
+| --- | --- | --- | --- |
+| [`rpcExtensions`](../../../../src/integrations/rpc-extensions.ts#L22) | Function | stores | [文字解释](implementation/session-lifecycle.md#mechanisms) |
+| [`rpcStorePath`](../../../../src/integrations/rpc-extensions.ts#L34) | Function | name | [文字解释](implementation/session-lifecycle.md#mechanisms) |
+| [`requireLegacyPackagesRemoved`](../../../../src/integrations/rpc-extensions.ts#L42) | Function | agentDirectory | [文字解释](implementation/session-lifecycle.md#mechanisms) |
+
+## src/integrations/rpc-memory.ts
+
+[打开源码](../../../../src/integrations/rpc-memory.ts)
+
+| 符号 | 类型 | 参数或类型 | 说明 |
+| --- | --- | --- | --- |
+| [`hostedMemory`](../../../../src/integrations/rpc-memory.ts#L5) | Function | pi | [文字解释](implementation/memory.md#domain-processing) |
+
+## src/integrations/rpc-reading.ts
+
+[打开源码](../../../../src/integrations/rpc-reading.ts)
+
+| 符号 | 类型 | 参数或类型 | 说明 |
+| --- | --- | --- | --- |
+| [`hostedReading`](../../../../src/integrations/rpc-reading.ts#L5) | Function | pi | [文字解释](implementation/library.md#domain-processing) |
 
 ## src/shared/library.ts
 
@@ -1909,3 +1927,1362 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | [`isClientCapabilities`](../../../../src/shared/memory.ts#L233) | Function | value | [Feature context](implementation/memory.md#mechanisms) |
 
 已索引 **52 个 source files** 和 **738 个 callable explanations**。
+
+## src/memory/diagnostics/recorder.ts
+
+[src/memory/diagnostics/recorder.ts](../../../../src/memory/diagnostics/recorder.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`version`](../../../../src/memory/diagnostics/recorder.ts#L30) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`member`](../../../../src/memory/diagnostics/recorder.ts#L33) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`field`](../../../../src/memory/diagnostics/recorder.ts#L36) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`errorClass`](../../../../src/memory/diagnostics/recorder.ts#L44) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`errorFields`](../../../../src/memory/diagnostics/recorder.ts#L66) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`LocalDiagnostics.constructor`](../../../../src/memory/diagnostics/recorder.ts#L102) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`LocalDiagnostics.#open`](../../../../src/memory/diagnostics/recorder.ts#L106) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`LocalDiagnostics.#expire`](../../../../src/memory/diagnostics/recorder.ts#L161) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`LocalDiagnostics.record`](../../../../src/memory/diagnostics/recorder.ts#L178) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`LocalDiagnostics.close`](../../../../src/memory/diagnostics/recorder.ts#L333) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/diagnostics/types.ts
+
+[src/memory/diagnostics/types.ts](../../../../src/memory/diagnostics/types.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`diagnose`](../../../../src/memory/diagnostics/types.ts#L52) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/coordinator.ts
+
+[src/memory/distill/coordinator.ts](../../../../src/memory/distill/coordinator.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`ConsolidationCoordinator.constructor`](../../../../src/memory/distill/coordinator.ts#L98) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.start`](../../../../src/memory/distill/coordinator.ts#L102) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.observe`](../../../../src/memory/distill/coordinator.ts#L120) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.beforeCompact`](../../../../src/memory/distill/coordinator.ts#L141) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.afterCompact`](../../../../src/memory/distill/coordinator.ts#L169) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.compactFailed`](../../../../src/memory/distill/coordinator.ts#L197) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.setForegroundBusy`](../../../../src/memory/distill/coordinator.ts#L218) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.whenIdle`](../../../../src/memory/distill/coordinator.ts#L225) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.shutdown`](../../../../src/memory/distill/coordinator.ts#L235) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#now`](../../../../src/memory/distill/coordinator.ts#L294) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#retryContext`](../../../../src/memory/distill/coordinator.ts#L298) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#database`](../../../../src/memory/distill/coordinator.ts#L307) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#sourceReference`](../../../../src/memory/distill/coordinator.ts#L312) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#triggerInput`](../../../../src/memory/distill/coordinator.ts#L323) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#load`](../../../../src/memory/distill/coordinator.ts#L331) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#compaction`](../../../../src/memory/distill/coordinator.ts#L367) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#kick`](../../../../src/memory/distill/coordinator.ts#L425) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#canRun`](../../../../src/memory/distill/coordinator.ts#L464) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#notifyIdleWaiters`](../../../../src/memory/distill/coordinator.ts#L475) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#waitUntilIdle`](../../../../src/memory/distill/coordinator.ts#L479) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#startClaim`](../../../../src/memory/distill/coordinator.ts#L513) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#finishClaim`](../../../../src/memory/distill/coordinator.ts#L535) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#retryIfNeeded`](../../../../src/memory/distill/coordinator.ts#L541) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#hasQueuedWork`](../../../../src/memory/distill/coordinator.ts#L552) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#hasPendingTriggers`](../../../../src/memory/distill/coordinator.ts#L565) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#retry`](../../../../src/memory/distill/coordinator.ts#L587) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#retryWhenIdle`](../../../../src/memory/distill/coordinator.ts#L604) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#deferKick`](../../../../src/memory/distill/coordinator.ts#L615) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#runPass`](../../../../src/memory/distill/coordinator.ts#L633) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#recover`](../../../../src/memory/distill/coordinator.ts#L728) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#prepareTrigger`](../../../../src/memory/distill/coordinator.ts#L794) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#prepareIndexed`](../../../../src/memory/distill/coordinator.ts#L836) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#prepareJobs`](../../../../src/memory/distill/coordinator.ts#L926) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#processJob`](../../../../src/memory/distill/coordinator.ts#L994) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#releaseClaim`](../../../../src/memory/distill/coordinator.ts#L1195) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCoordinator.#notifyProgress`](../../../../src/memory/distill/coordinator.ts#L1236) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`closeTriggerId`](../../../../src/memory/distill/coordinator.ts#L1245) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`assertSnapshotMatches`](../../../../src/memory/distill/coordinator.ts#L1258) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`triggerLineageSessionIds`](../../../../src/memory/distill/coordinator.ts#L1289) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sourceBoundary`](../../../../src/memory/distill/coordinator.ts#L1299) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`anchor`](../../../../src/memory/distill/coordinator.ts#L1340) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`abortable`](../../../../src/memory/distill/coordinator.ts#L1353) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validSnapshot`](../../../../src/memory/distill/coordinator.ts#L1375) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/failure.ts
+
+[src/memory/distill/failure.ts](../../../../src/memory/distill/failure.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`DistillFailure.constructor`](../../../../src/memory/distill/failure.ts#L22) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/model-selection.ts
+
+[src/memory/distill/model-selection.ts](../../../../src/memory/distill/model-selection.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`unavailable`](../../../../src/memory/distill/model-selection.ts#L12) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validIdentifier`](../../../../src/memory/distill/model-selection.ts#L16) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`selectConsolidationModel`](../../../../src/memory/distill/model-selection.ts#L21) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/model.ts
+
+[src/memory/distill/model.ts](../../../../src/memory/distill/model.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`ConsolidationError.constructor`](../../../../src/memory/distill/model.ts#L106) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isRecord`](../../../../src/memory/distill/model.ts#L132) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`exactRecord`](../../../../src/memory/distill/model.ts#L136) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validUnicode`](../../../../src/memory/distill/model.ts#L155) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`text`](../../../../src/memory/distill/model.ts#L159) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isJsonValue`](../../../../src/memory/distill/model.ts#L181) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isJsonObject`](../../../../src/memory/distill/model.ts#L200) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isStopReason`](../../../../src/memory/distill/model.ts#L204) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isUsage`](../../../../src/memory/distill/model.ts#L211) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateBatch`](../../../../src/memory/distill/model.ts#L235) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateConsolidationModel`](../../../../src/memory/distill/model.ts#L316) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`serializeRequest`](../../../../src/memory/distill/model.ts#L340) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`prepareConsolidationRequest`](../../../../src/memory/distill/model.ts#L348) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fitsConsolidationRequest`](../../../../src/memory/distill/model.ts#L403) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseToolCall`](../../../../src/memory/distill/model.ts#L432) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`replaySignature`](../../../../src/memory/distill/model.ts#L462) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateAssistantMessage`](../../../../src/memory/distill/model.ts#L470) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`hasToolCalls`](../../../../src/memory/distill/model.ts#L532) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`toolCalls`](../../../../src/memory/distill/model.ts#L536) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`responseText`](../../../../src/memory/distill/model.ts#L540) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`toolResultMessage`](../../../../src/memory/distill/model.ts#L547) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`resultBody`](../../../../src/memory/distill/model.ts#L559) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`retrievalFailureReason`](../../../../src/memory/distill/model.ts#L566) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`resultWithDetails`](../../../../src/memory/distill/model.ts#L579) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isSiblingBranch`](../../../../src/memory/distill/model.ts#L591) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`positiveRevision`](../../../../src/memory/distill/model.ts#L606) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSourceKeys`](../../../../src/memory/distill/model.ts#L610) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseOperations`](../../../../src/memory/distill/model.ts#L630) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`toChanges`](../../../../src/memory/distill/model.ts#L738) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`raceAbort`](../../../../src/memory/distill/model.ts#L760) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`boundedDelayMs`](../../../../src/memory/distill/model.ts#L782) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`delayFromHeader`](../../../../src/memory/distill/model.ts#L788) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`providerHeader`](../../../../src/memory/distill/model.ts#L805) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`retryAfterFromHeaders`](../../../../src/memory/distill/model.ts#L816) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`structuredRetryAfterMs`](../../../../src/memory/distill/model.ts#L824) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`callerAbortReason`](../../../../src/memory/distill/model.ts#L844) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`consolidateWithModel`](../../../../src/memory/distill/model.ts#L852) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/preparation.ts
+
+[src/memory/distill/preparation.ts](../../../../src/memory/distill/preparation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`planSources`](../../../../src/memory/distill/preparation.ts#L33) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sourcePartsForEntry`](../../../../src/memory/distill/preparation.ts#L134) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`splitText`](../../../../src/memory/distill/preparation.ts#L172) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`selectContext`](../../../../src/memory/distill/preparation.ts#L207) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`serializedBytes`](../../../../src/memory/distill/preparation.ts#L223) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/retry-context.ts
+
+[src/memory/distill/retry-context.ts](../../../../src/memory/distill/retry-context.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`distillRetryContext`](../../../../src/memory/distill/retry-context.ts#L18) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sourceVersion`](../../../../src/memory/distill/retry-context.ts#L30) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`invalidSessionPath`](../../../../src/memory/distill/retry-context.ts#L91) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`modelKey`](../../../../src/memory/distill/retry-context.ts#L99) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`modelText`](../../../../src/memory/distill/retry-context.ts#L118) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`modelLimit`](../../../../src/memory/distill/retry-context.ts#L128) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fingerprint`](../../../../src/memory/distill/retry-context.ts#L132) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/retry.ts
+
+[src/memory/distill/retry.ts](../../../../src/memory/distill/retry.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`isRecord`](../../../../src/memory/distill/retry.ts#L39) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`record`](../../../../src/memory/distill/retry.ts#L43) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`exactFields`](../../../../src/memory/distill/retry.ts#L50) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`identity`](../../../../src/memory/distill/retry.ts#L65) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseDistillRetryContext`](../../../../src/memory/distill/retry.ts#L78) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseDistillFailureInput`](../../../../src/memory/distill/retry.ts#L91) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseDistillTaskKind`](../../../../src/memory/distill/retry.ts#L131) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseDistillFailureRecord`](../../../../src/memory/distill/retry.ts#L136) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sameDistillFailureContext`](../../../../src/memory/distill/retry.ts#L163) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`canRetryDistillFailure`](../../../../src/memory/distill/retry.ts#L185) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sameFailureFamily`](../../../../src/memory/distill/retry.ts#L198) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`makeDistillFailureRecord`](../../../../src/memory/distill/retry.ts#L208) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/distill/runtime.ts
+
+[src/memory/distill/runtime.ts](../../../../src/memory/distill/runtime.ts)
+
+## src/memory/distill/tasks.ts
+
+[src/memory/distill/tasks.ts](../../../../src/memory/distill/tasks.ts)
+
+## src/memory/distill/types.ts
+
+[src/memory/distill/types.ts](../../../../src/memory/distill/types.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`ConsolidationConflictError.constructor`](../../../../src/memory/distill/types.ts#L61) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/host-storage.ts
+
+[src/memory/host-storage.ts](../../../../src/memory/host-storage.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`HostStorage.constructor`](../../../../src/memory/host-storage.ts#L107) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.acquireSourceRead`](../../../../src/memory/host-storage.ts#L111) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.beginHostUse`](../../../../src/memory/host-storage.ts#L140) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.listPendingHostUses`](../../../../src/memory/host-storage.ts#L157) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.recoverHostUse`](../../../../src/memory/host-storage.ts#L162) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.getCompletedDeletion`](../../../../src/memory/host-storage.ts#L167) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.holdWorkspaceSession`](../../../../src/memory/host-storage.ts#L172) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.releaseWorkspaceHold`](../../../../src/memory/host-storage.ts#L177) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.listWorkspaceHolds`](../../../../src/memory/host-storage.ts#L185) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.close`](../../../../src/memory/host-storage.ts#L190) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostStorage.#ensureOpen`](../../../../src/memory/host-storage.ts#L198) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`openHostStorageV1`](../../../../src/memory/host-storage.ts#L204) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/index.ts
+
+[src/memory/index.ts](../../../../src/memory/index.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`piDistill`](../../../../src/memory/index.ts#L13) | Function | pi | [功能说明](implementation/memory.md#domain-processing) |
+| [`registerDistill`](../../../../src/memory/index.ts#L17) | Function | pi, database | [功能说明](implementation/memory.md#domain-processing) |
+| [`extensionVersion`](../../../../src/memory/index.ts#L47) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/memory/host-reader.ts
+
+[src/memory/memory/host-reader.ts](../../../../src/memory/memory/host-reader.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`HostMemoryError.constructor`](../../../../src/memory/memory/host-reader.ts#L57) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fail`](../../../../src/memory/memory/host-reader.ts#L63) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`object`](../../../../src/memory/memory/host-reader.ts#L66) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`text`](../../../../src/memory/memory/host-reader.ts#L76) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`revision`](../../../../src/memory/memory/host-reader.ts#L87) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`optionalCursor`](../../../../src/memory/memory/host-reader.ts#L91) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.constructor`](../../../../src/memory/memory/host-reader.ts#L102) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.#execute`](../../../../src/memory/memory/host-reader.ts#L119) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.#encode`](../../../../src/memory/memory/host-reader.ts#L128) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.#decode`](../../../../src/memory/memory/host-reader.ts#L132) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.list`](../../../../src/memory/memory/host-reader.ts#L149) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.search`](../../../../src/memory/memory/host-reader.ts#L178) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.read`](../../../../src/memory/memory/host-reader.ts#L231) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`HostMemoryReader.close`](../../../../src/memory/memory/host-reader.ts#L274) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`openMemoryReaderV1`](../../../../src/memory/memory/host-reader.ts#L280) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/memory/retrieval.ts
+
+[src/memory/memory/retrieval.ts](../../../../src/memory/memory/retrieval.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`record`](../../../../src/memory/memory/retrieval.ts#L53) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`text`](../../../../src/memory/memory/retrieval.ts#L64) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`integer`](../../../../src/memory/memory/retrieval.ts#L70) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fold`](../../../../src/memory/memory/retrieval.ts#L76) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`searchRequest`](../../../../src/memory/memory/retrieval.ts#L79) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`readRequest`](../../../../src/memory/memory/retrieval.ts#L104) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`envelope`](../../../../src/memory/memory/retrieval.ts#L113) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`size`](../../../../src/memory/memory/retrieval.ts#L121) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`boundary`](../../../../src/memory/memory/retrieval.ts#L124) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`matchPosition`](../../../../src/memory/memory/retrieval.ts#L128) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`preview`](../../../../src/memory/memory/retrieval.ts#L142) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.constructor`](../../../../src/memory/memory/retrieval.ts#L165) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.reset`](../../../../src/memory/memory/retrieval.ts#L170) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.close`](../../../../src/memory/memory/retrieval.ts#L178) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.search`](../../../../src/memory/memory/retrieval.ts#L184) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.read`](../../../../src/memory/memory/retrieval.ts#L197) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#enqueue`](../../../../src/memory/memory/retrieval.ts#L210) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#database`](../../../../src/memory/memory/retrieval.ts#L291) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#response`](../../../../src/memory/memory/retrieval.ts#L296) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#exhausted`](../../../../src/memory/memory/retrieval.ts#L313) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#fits`](../../../../src/memory/memory/retrieval.ts#L322) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#tooLarge`](../../../../src/memory/memory/retrieval.ts#L327) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#encode`](../../../../src/memory/memory/retrieval.ts#L332) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#decode`](../../../../src/memory/memory/retrieval.ts#L338) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#query`](../../../../src/memory/memory/retrieval.ts#L359) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#search`](../../../../src/memory/memory/retrieval.ts#L363) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryTools.#read`](../../../../src/memory/memory/retrieval.ts#L452) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/memory/types.ts
+
+[src/memory/memory/types.ts](../../../../src/memory/memory/types.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`MemoryConflictError.constructor`](../../../../src/memory/memory/types.ts#L47) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MemoryNotFoundError.constructor`](../../../../src/memory/memory/types.ts#L57) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/pi/lifecycle.ts
+
+[src/memory/pi/lifecycle.ts](../../../../src/memory/pi/lifecycle.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`registerLifecycle`](../../../../src/memory/pi/lifecycle.ts#L9) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/pi/rendering.ts
+
+[src/memory/pi/rendering.ts](../../../../src/memory/pi/rendering.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`fields`](../../../../src/memory/pi/rendering.ts#L12) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`strings`](../../../../src/memory/pi/rendering.ts#L17) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`literal`](../../../../src/memory/pi/rendering.ts#L24) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`words`](../../../../src/memory/pi/rendering.ts#L32) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`body`](../../../../src/memory/pi/rendering.ts#L36) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`candidates`](../../../../src/memory/pi/rendering.ts#L51) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`failure`](../../../../src/memory/pi/rendering.ts#L75) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`updated`](../../../../src/memory/pi/rendering.ts#L96) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`searchView`](../../../../src/memory/pi/rendering.ts#L110) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`readView`](../../../../src/memory/pi/rendering.ts#L131) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`renderers`](../../../../src/memory/pi/rendering.ts#L145) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`renderers.renderCall`](../../../../src/memory/pi/rendering.ts#L150) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`renderers.renderResult`](../../../../src/memory/pi/rendering.ts#L153) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/pi/tools.ts
+
+[src/memory/pi/tools.ts](../../../../src/memory/pi/tools.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`registerMemoryTools`](../../../../src/memory/pi/tools.ts#L48) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`registerMemoryTools.execute`](../../../../src/memory/pi/tools.ts#L59) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`registerMemoryTools.execute (2)`](../../../../src/memory/pi/tools.ts#L79) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/retention/coordinator.ts
+
+[src/memory/retention/coordinator.ts](../../../../src/memory/retention/coordinator.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`CleanupCoordinator.constructor`](../../../../src/memory/retention/coordinator.ts#L57) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.wake`](../../../../src/memory/retention/coordinator.ts#L62) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.whenIdle`](../../../../src/memory/retention/coordinator.ts#L73) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.close`](../../../../src/memory/retention/coordinator.ts#L77) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.#run`](../../../../src/memory/retention/coordinator.ts#L97) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.#pass`](../../../../src/memory/retention/coordinator.ts#L152) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.#discoverHeaders`](../../../../src/memory/retention/coordinator.ts#L252) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.#processTask`](../../../../src/memory/retention/coordinator.ts#L297) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`CleanupCoordinator.#sourceScope`](../../../../src/memory/retention/coordinator.ts#L470) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isContention`](../../../../src/memory/retention/coordinator.ts#L511) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`missing`](../../../../src/memory/retention/coordinator.ts#L526) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fileVersionAt`](../../../../src/memory/retention/coordinator.ts#L535) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`syncParent`](../../../../src/memory/retention/coordinator.ts#L541) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/retention/types.ts
+
+[src/memory/retention/types.ts](../../../../src/memory/retention/types.ts)
+
+## src/memory/retention/usage.ts
+
+[src/memory/retention/usage.ts](../../../../src/memory/retention/usage.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`createUsageProcessState`](../../../../src/memory/retention/usage.ts#L43) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isProcessState`](../../../../src/memory/retention/usage.ts#L54) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sharedProcessState`](../../../../src/memory/retention/usage.ts#L73) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.constructor`](../../../../src/memory/retention/usage.ts#L96) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.withStore`](../../../../src/memory/retention/usage.ts#L101) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.save`](../../../../src/memory/retention/usage.ts#L106) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.register`](../../../../src/memory/retention/usage.ts#L111) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.start`](../../../../src/memory/retention/usage.ts#L148) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.observe`](../../../../src/memory/retention/usage.ts#L199) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionUsageCoordinator.shutdown`](../../../../src/memory/retention/usage.ts#L225) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/access.ts
+
+[src/memory/sources/access.ts](../../../../src/memory/sources/access.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`withSourceAccess`](../../../../src/memory/sources/access.ts#L5) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/budget.ts
+
+[src/memory/sources/budget.ts](../../../../src/memory/sources/budget.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`consumeAggregateBudget`](../../../../src/memory/sources/budget.ts#L8) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`consumeEntryBudget`](../../../../src/memory/sources/budget.ts#L23) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`consumeRawByteBudget`](../../../../src/memory/sources/budget.ts#L34) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`boundedJsonBytes`](../../../../src/memory/sources/budget.ts#L45) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`jsonStringBytes`](../../../../src/memory/sources/budget.ts#L132) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/content.ts
+
+[src/memory/sources/content.ts](../../../../src/memory/sources/content.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`sourceContentForEntry`](../../../../src/memory/sources/content.ts#L4) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`contentTextSegments`](../../../../src/memory/sources/content.ts#L26) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/format.ts
+
+[src/memory/sources/format.ts](../../../../src/memory/sources/format.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`invalidSource`](../../../../src/memory/sources/format.ts#L8) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateContextEdits`](../../../../src/memory/sources/format.ts#L12) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isEditableEntry`](../../../../src/memory/sources/format.ts#L36) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isContent`](../../../../src/memory/sources/format.ts#L47) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isContextEditableContent`](../../../../src/memory/sources/format.ts#L59) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateSessionHeader`](../../../../src/memory/sources/format.ts#L72) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateEntryShape`](../../../../src/memory/sources/format.ts#L94) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateSessionEntries`](../../../../src/memory/sources/format.ts#L176) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateBranch`](../../../../src/memory/sources/format.ts#L210) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`branchForLeaf`](../../../../src/memory/sources/format.ts#L247) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validNonEmptyString`](../../../../src/memory/sources/format.ts#L267) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isKnownMessageRole`](../../../../src/memory/sources/format.ts#L271) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validStoredMessage`](../../../../src/memory/sources/format.ts#L284) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validTimestamp`](../../../../src/memory/sources/format.ts#L340) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isSystemContent`](../../../../src/memory/sources/format.ts#L344) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isSystemSections`](../../../../src/memory/sources/format.ts#L349) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isUserContent`](../../../../src/memory/sources/format.ts#L356) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isAssistantContent`](../../../../src/memory/sources/format.ts#L360) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isImageTextContentArray`](../../../../src/memory/sources/format.ts#L370) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isTextContentBlock`](../../../../src/memory/sources/format.ts#L377) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isThinkingContentBlock`](../../../../src/memory/sources/format.ts#L381) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isImageContentBlock`](../../../../src/memory/sources/format.ts#L385) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isToolCallBlock`](../../../../src/memory/sources/format.ts#L394) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isRecordArray`](../../../../src/memory/sources/format.ts#L404) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isRecord`](../../../../src/memory/sources/format.ts#L408) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/header.ts
+
+[src/memory/sources/header.ts](../../../../src/memory/sources/header.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`readSessionHeader`](../../../../src/memory/sources/header.ts#L26) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`versionOf`](../../../../src/memory/sources/header.ts#L110) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isRecord`](../../../../src/memory/sources/header.ts#L120) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validNonEmptyString`](../../../../src/memory/sources/header.ts#L124) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validTimestamp`](../../../../src/memory/sources/header.ts#L133) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/identity.ts
+
+[src/memory/sources/identity.ts](../../../../src/memory/sources/identity.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`sourceKey`](../../../../src/memory/sources/identity.ts#L6) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`originFor`](../../../../src/memory/sources/identity.ts#L26) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`lineageFingerprints`](../../../../src/memory/sources/identity.ts#L32) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sourceEntryIdentity`](../../../../src/memory/sources/identity.ts#L55) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`hash`](../../../../src/memory/sources/identity.ts#L96) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`stableJson`](../../../../src/memory/sources/identity.ts#L100) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/projection.ts
+
+[src/memory/sources/projection.ts](../../../../src/memory/sources/projection.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`getProjection`](../../../../src/memory/sources/projection.ts#L5) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`projectionContentByEntry`](../../../../src/memory/sources/projection.ts#L9) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`applyContextEdits`](../../../../src/memory/sources/projection.ts#L20) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/reader.ts
+
+[src/memory/sources/reader.ts](../../../../src/memory/sources/reader.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`readBoundedUtf8`](../../../../src/memory/sources/reader.ts#L25) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`readBoundedUtf8Sync`](../../../../src/memory/sources/reader.ts#L54) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSessionText`](../../../../src/memory/sources/reader.ts#L80) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`syncAncestry`](../../../../src/memory/sources/reader.ts#L130) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`loadSessionGraph`](../../../../src/memory/sources/reader.ts#L172) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`loadSessionGraphSync`](../../../../src/memory/sources/reader.ts#L227) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`entryMaps`](../../../../src/memory/sources/reader.ts#L282) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/snapshot.ts
+
+[src/memory/sources/snapshot.ts](../../../../src/memory/sources/snapshot.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`snapshotSession`](../../../../src/memory/sources/snapshot.ts#L23) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`loadSnapshot`](../../../../src/memory/sources/snapshot.ts#L86) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`findCompactionRecord`](../../../../src/memory/sources/snapshot.ts#L99) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`snapshotFromGraph`](../../../../src/memory/sources/snapshot.ts#L130) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isValidSourceSnapshot`](../../../../src/memory/sources/snapshot.ts#L189) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`pendingSnapshot`](../../../../src/memory/sources/snapshot.ts#L217) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/sources/types.ts
+
+[src/memory/sources/types.ts](../../../../src/memory/sources/types.ts)
+
+## src/memory/storage/columns.ts
+
+[src/memory/storage/columns.ts](../../../../src/memory/storage/columns.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`textColumn`](../../../../src/memory/storage/columns.ts#L3) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/commits.ts
+
+[src/memory/storage/commits.ts](../../../../src/memory/storage/commits.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`ConsolidationCommits.constructor`](../../../../src/memory/storage/commits.ts#L67) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCommits.memoryOrigin`](../../../../src/memory/storage/commits.ts#L72) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCommits.processedSources`](../../../../src/memory/storage/commits.ts#L202) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCommits.readConsolidationStatus`](../../../../src/memory/storage/commits.ts#L220) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCommits.commitConsolidation`](../../../../src/memory/storage/commits.ts#L271) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`ConsolidationCommits.persistMemoryEvidence`](../../../../src/memory/storage/commits.ts#L471) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/connection.ts
+
+[src/memory/storage/connection.ts](../../../../src/memory/storage/connection.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`StorageConnection.constructor`](../../../../src/memory/storage/connection.ts#L8) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`StorageConnection.close`](../../../../src/memory/storage/connection.ts#L23) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`StorageConnection.decodeRow`](../../../../src/memory/storage/connection.ts#L27) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`StorageConnection.transaction`](../../../../src/memory/storage/connection.ts#L34) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`StorageConnection.ensureOpen`](../../../../src/memory/storage/connection.ts#L56) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/coverage.ts
+
+[src/memory/storage/coverage.ts](../../../../src/memory/storage/coverage.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`invalid`](../../../../src/memory/storage/coverage.ts#L101) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`integer`](../../../../src/memory/storage/coverage.ts#L104) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`decode`](../../../../src/memory/storage/coverage.ts#L107) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`state`](../../../../src/memory/storage/coverage.ts#L115) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceCoverage.constructor`](../../../../src/memory/storage/coverage.ts#L153) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceCoverage.current`](../../../../src/memory/storage/coverage.ts#L160) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceCoverage.advance`](../../../../src/memory/storage/coverage.ts#L166) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`derivedSourceBoundaries`](../../../../src/memory/storage/coverage.ts#L299) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`collectDerivedSources`](../../../../src/memory/storage/coverage.ts#L308) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/distill.ts
+
+[src/memory/storage/distill.ts](../../../../src/memory/storage/distill.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`DistillQueue.constructor`](../../../../src/memory/storage/distill.ts#L60) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.enqueueDistillTrigger`](../../../../src/memory/storage/distill.ts#L65) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.enqueueDistillTriggerInTransaction`](../../../../src/memory/storage/distill.ts#L70) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.confirmCompactionTrigger`](../../../../src/memory/storage/distill.ts#L104) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.cancelCompactionTrigger`](../../../../src/memory/storage/distill.ts#L139) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.listDistillTriggers`](../../../../src/memory/storage/distill.ts#L157) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.readDistillTrigger`](../../../../src/memory/storage/distill.ts#L183) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.readDistillFailure`](../../../../src/memory/storage/distill.ts#L193) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.canAttemptDistill`](../../../../src/memory/storage/distill.ts#L201) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.schedule`](../../../../src/memory/storage/distill.ts#L234) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.listScheduledDistill`](../../../../src/memory/storage/distill.ts#L239) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.readyDistillWork`](../../../../src/memory/storage/distill.ts#L247) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.distillWakeDelay`](../../../../src/memory/storage/distill.ts#L253) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.claimScheduledDistill`](../../../../src/memory/storage/distill.ts#L259) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.schedulePosition`](../../../../src/memory/storage/distill.ts#L312) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.deferScheduled`](../../../../src/memory/storage/distill.ts#L318) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.settleScheduledDistill`](../../../../src/memory/storage/distill.ts#L336) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.claimDistillTrigger`](../../../../src/memory/storage/distill.ts#L354) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.claimTriggerInTransaction`](../../../../src/memory/storage/distill.ts#L360) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.readSourcePreparation`](../../../../src/memory/storage/distill.ts#L427) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.pendingTriggerJob`](../../../../src/memory/storage/distill.ts#L440) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.pendingJobForSource`](../../../../src/memory/storage/distill.ts#L456) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.prepareDistillPage`](../../../../src/memory/storage/distill.ts#L467) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.prepareDistillTrigger`](../../../../src/memory/storage/distill.ts#L575) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.claimDistillJob`](../../../../src/memory/storage/distill.ts#L671) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.renewDistillClaim`](../../../../src/memory/storage/distill.ts#L692) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.releaseDistillClaim`](../../../../src/memory/storage/distill.ts#L726) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.enqueueConsolidation`](../../../../src/memory/storage/distill.ts#L823) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.listConsolidationJobs`](../../../../src/memory/storage/distill.ts#L829) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.listPendingConsolidationJobs`](../../../../src/memory/storage/distill.ts#L839) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.claimConsolidation`](../../../../src/memory/storage/distill.ts#L868) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.releaseConsolidation`](../../../../src/memory/storage/distill.ts#L879) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.parseTriggerRow`](../../../../src/memory/storage/distill.ts#L904) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.lookupDistillFailure`](../../../../src/memory/storage/distill.ts#L911) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.parseDistillFailureRow`](../../../../src/memory/storage/distill.ts#L924) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.taskSweepThroughCursor`](../../../../src/memory/storage/distill.ts#L951) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.distillTaskCanAttempt`](../../../../src/memory/storage/distill.ts#L965) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.persistDistillFailure`](../../../../src/memory/storage/distill.ts#L977) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.clearDistillFailure`](../../../../src/memory/storage/distill.ts#L1001) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.distillTriggerItem`](../../../../src/memory/storage/distill.ts#L1007) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.triggerJobIds`](../../../../src/memory/storage/distill.ts#L1018) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.jobTriggerIds`](../../../../src/memory/storage/distill.ts#L1057) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.readDistillLease`](../../../../src/memory/storage/distill.ts#L1080) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.acquireDistillSlot`](../../../../src/memory/storage/distill.ts#L1137) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.assertCurrentDistillLease`](../../../../src/memory/storage/distill.ts#L1193) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.clearDistillLease`](../../../../src/memory/storage/distill.ts#L1213) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.claimConsolidationJob`](../../../../src/memory/storage/distill.ts#L1241) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.enqueueConsolidationInTransaction`](../../../../src/memory/storage/distill.ts#L1287) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.assertExistingJobPayload`](../../../../src/memory/storage/distill.ts#L1315) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.completeReadyTriggers`](../../../../src/memory/storage/distill.ts#L1327) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillQueue.finishConsolidationJob`](../../../../src/memory/storage/distill.ts#L1361) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/evidence-validation.ts
+
+[src/memory/storage/evidence-validation.ts](../../../../src/memory/storage/evidence-validation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`parseConsolidationJob`](../../../../src/memory/storage/evidence-validation.ts#L21) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseConsolidationCommit`](../../../../src/memory/storage/evidence-validation.ts#L74) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePersistedJobRow`](../../../../src/memory/storage/evidence-validation.ts#L159) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseMemoryOriginRow`](../../../../src/memory/storage/evidence-validation.ts#L203) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseMemoryOriginRowV6`](../../../../src/memory/storage/evidence-validation.ts#L215) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseProgressRow`](../../../../src/memory/storage/evidence-validation.ts#L227) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseProgressRowV6`](../../../../src/memory/storage/evidence-validation.ts#L237) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseEvidenceRow`](../../../../src/memory/storage/evidence-validation.ts#L253) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/host-use-validation.ts
+
+[src/memory/storage/host-use-validation.ts](../../../../src/memory/storage/host-use-validation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`parseHostSourceRef`](../../../../src/memory/storage/host-use-validation.ts#L16) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseHostUseSourceRef`](../../../../src/memory/storage/host-use-validation.ts#L48) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseHostChildIdentity`](../../../../src/memory/storage/host-use-validation.ts#L69) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseHostUseRecovery`](../../../../src/memory/storage/host-use-validation.ts#L79) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseStoredHostUse`](../../../../src/memory/storage/host-use-validation.ts#L95) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseStoredHostWorkspaceHold`](../../../../src/memory/storage/host-use-validation.ts#L154) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseReleaseWorkspaceHoldOptions`](../../../../src/memory/storage/host-use-validation.ts#L177) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/limits.ts
+
+[src/memory/storage/limits.ts](../../../../src/memory/storage/limits.ts)
+
+## src/memory/storage/maintenance.ts
+
+[src/memory/storage/maintenance.ts](../../../../src/memory/storage/maintenance.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`MetadataMaintenance.constructor`](../../../../src/memory/storage/maintenance.ts#L36) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.backfillSources`](../../../../src/memory/storage/maintenance.ts#L44) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.collectMetadata`](../../../../src/memory/storage/maintenance.ts#L51) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.collectOperationalMetadata`](../../../../src/memory/storage/maintenance.ts#L119) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.metadataGcRows`](../../../../src/memory/storage/maintenance.ts#L186) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.collectMetadataRow`](../../../../src/memory/storage/maintenance.ts#L207) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.metadataPayload`](../../../../src/memory/storage/maintenance.ts#L349) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.metadataSourceEligible`](../../../../src/memory/storage/maintenance.ts#L354) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.hasLiveSourceReferences`](../../../../src/memory/storage/maintenance.ts#L379) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.hasOperationalSourceMetadata`](../../../../src/memory/storage/maintenance.ts#L400) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`MetadataMaintenance.backfillInTransaction`](../../../../src/memory/storage/maintenance.ts#L430) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/memories.ts
+
+[src/memory/storage/memories.ts](../../../../src/memory/storage/memories.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`Memories.constructor`](../../../../src/memory/storage/memories.ts#L26) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.selectStatement`](../../../../src/memory/storage/memories.ts#L30) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.insertStatement`](../../../../src/memory/storage/memories.ts#L37) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.updateStatement`](../../../../src/memory/storage/memories.ts#L45) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.deleteStatement`](../../../../src/memory/storage/memories.ts#L52) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.upsertOriginStatement`](../../../../src/memory/storage/memories.ts#L57) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.deleteOriginStatement`](../../../../src/memory/storage/memories.ts#L65) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.save`](../../../../src/memory/storage/memories.ts#L71) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.update`](../../../../src/memory/storage/memories.ts#L84) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.forget`](../../../../src/memory/storage/memories.ts#L118) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.get`](../../../../src/memory/storage/memories.ts#L135) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.listRecent`](../../../../src/memory/storage/memories.ts#L142) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`Memories.searchBatch`](../../../../src/memory/storage/memories.ts#L156) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/memory-validation.ts
+
+[src/memory/storage/memory-validation.ts](../../../../src/memory/storage/memory-validation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`parseInput`](../../../../src/memory/storage/memory-validation.ts#L17) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseMemory`](../../../../src/memory/storage/memory-validation.ts#L25) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseUpdate`](../../../../src/memory/storage/memory-validation.ts#L39) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseForget`](../../../../src/memory/storage/memory-validation.ts#L53) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateSearchTerm`](../../../../src/memory/storage/memory-validation.ts#L60) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSearchRequest`](../../../../src/memory/storage/memory-validation.ts#L72) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/path.ts
+
+[src/memory/storage/path.ts](../../../../src/memory/storage/path.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`inside`](../../../../src/memory/storage/path.ts#L8) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`canonicalPath`](../../../../src/memory/storage/path.ts#L18) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`hasMarker`](../../../../src/memory/storage/path.ts#L52) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`hasProtectedAncestor`](../../../../src/memory/storage/path.ts#L63) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`resolveDatabasePath`](../../../../src/memory/storage/path.ts#L74) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`openMemoryStore`](../../../../src/memory/storage/path.ts#L91) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`resolveMemoryDatabasePath`](../../../../src/memory/storage/path.ts#L101) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`resolveDiagnosticsDatabasePath`](../../../../src/memory/storage/path.ts#L105) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/records.ts
+
+[src/memory/storage/records.ts](../../../../src/memory/storage/records.ts)
+
+## src/memory/storage/retention.ts
+
+[src/memory/storage/retention.ts](../../../../src/memory/storage/retention.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`RetentionTasks.constructor`](../../../../src/memory/storage/retention.ts#L73) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.enqueueCleanTask`](../../../../src/memory/storage/retention.ts#L78) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.maintenanceBoundary`](../../../../src/memory/storage/retention.ts#L84) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.listCleanTasks`](../../../../src/memory/storage/retention.ts#L96) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.claimCleanTask`](../../../../src/memory/storage/retention.ts#L139) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.releaseCleanTask`](../../../../src/memory/storage/retention.ts#L164) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.recordCleanAssessment`](../../../../src/memory/storage/retention.ts#L179) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.reconcileLegacyCleanTasks`](../../../../src/memory/storage/retention.ts#L217) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.hasUncapturedObservation`](../../../../src/memory/storage/retention.ts#L282) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.hasSessionSourceWork`](../../../../src/memory/storage/retention.ts#L294) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.acquireSourceAccess`](../../../../src/memory/storage/retention.ts#L309) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.hasLiveSourceAccess`](../../../../src/memory/storage/retention.ts#L343) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.releaseSourceAccess`](../../../../src/memory/storage/retention.ts#L357) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.beginHostUse`](../../../../src/memory/storage/retention.ts#L367) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.attachHostUseChild`](../../../../src/memory/storage/retention.ts#L426) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.releaseHostUseAfterClose`](../../../../src/memory/storage/retention.ts#L444) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.holdHostWorkspaceSession`](../../../../src/memory/storage/retention.ts#L458) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.releaseHostWorkspaceHold`](../../../../src/memory/storage/retention.ts#L544) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.listHostWorkspaceHolds`](../../../../src/memory/storage/retention.ts#L602) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.hasHostWorkspaceHold`](../../../../src/memory/storage/retention.ts#L615) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.listPendingHostUses`](../../../../src/memory/storage/retention.ts#L635) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.hostSourceGeneration`](../../../../src/memory/storage/retention.ts#L646) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.recoverHostUse`](../../../../src/memory/storage/retention.ts#L662) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.parseSourceAccessRow`](../../../../src/memory/storage/retention.ts#L685) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.hasDeleteAccess`](../../../../src/memory/storage/retention.ts#L702) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.sourceAccess`](../../../../src/memory/storage/retention.ts#L717) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.scopeFilter`](../../../../src/memory/storage/retention.ts#L745) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.sourceRetentionState`](../../../../src/memory/storage/retention.ts#L779) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.retentionVersion`](../../../../src/memory/storage/retention.ts#L816) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.reconcileExitedSessionOwners`](../../../../src/memory/storage/retention.ts#L837) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.getDeletion`](../../../../src/memory/storage/retention.ts#L857) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.getCompletedDeletionFor`](../../../../src/memory/storage/retention.ts#L880) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.parseDeletionRow`](../../../../src/memory/storage/retention.ts#L908) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.deletionTask`](../../../../src/memory/storage/retention.ts#L939) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.prepareDeletion`](../../../../src/memory/storage/retention.ts#L962) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.finishDeletion`](../../../../src/memory/storage/retention.ts#L998) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.enqueueCleanTaskInTransaction`](../../../../src/memory/storage/retention.ts#L1032) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.cleanTaskItem`](../../../../src/memory/storage/retention.ts#L1074) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/schedule.ts
+
+[src/memory/storage/schedule.ts](../../../../src/memory/storage/schedule.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`integer`](../../../../src/memory/storage/schedule.ts#L32) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`decode`](../../../../src/memory/storage/schedule.ts#L35) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`text`](../../../../src/memory/storage/schedule.ts#L39) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.constructor`](../../../../src/memory/storage/schedule.ts#L49) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.position`](../../../../src/memory/storage/schedule.ts#L52) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.front`](../../../../src/memory/storage/schedule.ts#L60) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.enqueue`](../../../../src/memory/storage/schedule.ts#L81) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.turn`](../../../../src/memory/storage/schedule.ts#L85) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.defer`](../../../../src/memory/storage/schedule.ts#L101) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.page`](../../../../src/memory/storage/schedule.ts#L109) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.hasReady`](../../../../src/memory/storage/schedule.ts#L163) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.delay`](../../../../src/memory/storage/schedule.ts#L173) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`DistillSchedule.backfill`](../../../../src/memory/storage/schedule.ts#L182) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/schema-definitions.ts
+
+[src/memory/storage/schema-definitions.ts](../../../../src/memory/storage/schema-definitions.ts)
+
+## src/memory/storage/schema.ts
+
+[src/memory/storage/schema.ts](../../../../src/memory/storage/schema.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SchemaManager.constructor`](../../../../src/memory/storage/schema.ts#L105) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.initializeSchema`](../../../../src/memory/storage/schema.ts#L110) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.migrateV14ToV15`](../../../../src/memory/storage/schema.ts#L248) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.migrateV15ToV16`](../../../../src/memory/storage/schema.ts#L263) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.migrateV13ToV14`](../../../../src/memory/storage/schema.ts#L290) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.migrateV6ToV7`](../../../../src/memory/storage/schema.ts#L314) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.migrateV7ToV8`](../../../../src/memory/storage/schema.ts#L444) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.migrateV3ToV4`](../../../../src/memory/storage/schema.ts#L454) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.createAuxiliaryTables`](../../../../src/memory/storage/schema.ts#L472) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.createTaskTables`](../../../../src/memory/storage/schema.ts#L480) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateLatestSchema`](../../../../src/memory/storage/schema.ts#L493) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateSchema`](../../../../src/memory/storage/schema.ts#L497) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateTable`](../../../../src/memory/storage/schema.ts#L766) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateMemoryRows`](../../../../src/memory/storage/schema.ts#L805) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateAllRows`](../../../../src/memory/storage/schema.ts#L812) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/session-validation.ts
+
+[src/memory/storage/session-validation.ts](../../../../src/memory/storage/session-validation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`processHasExited`](../../../../src/memory/storage/session-validation.ts#L5) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSessionObservation`](../../../../src/memory/storage/session-validation.ts#L14) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSessionUsage`](../../../../src/memory/storage/session-validation.ts#L32) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseStoredSessionObservation`](../../../../src/memory/storage/session-validation.ts#L55) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseStoredSessionUsage`](../../../../src/memory/storage/session-validation.ts#L82) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`sameSessionUsageIdentity`](../../../../src/memory/storage/session-validation.ts#L99) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/sessions.ts
+
+[src/memory/storage/sessions.ts](../../../../src/memory/storage/sessions.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SessionRecords.constructor`](../../../../src/memory/storage/sessions.ts#L34) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.observeSession`](../../../../src/memory/storage/sessions.ts#L39) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.saveSessionUsage`](../../../../src/memory/storage/sessions.ts#L65) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.acknowledgeObservation`](../../../../src/memory/storage/sessions.ts#L144) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.acknowledgeObservationInTransaction`](../../../../src/memory/storage/sessions.ts#L149) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.observedSessions`](../../../../src/memory/storage/sessions.ts#L164) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.listObservedSessions`](../../../../src/memory/storage/sessions.ts#L176) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.listUnobservedSessionUsages`](../../../../src/memory/storage/sessions.ts#L206) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.listSessionUsages`](../../../../src/memory/storage/sessions.ts#L231) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.listKnownSessionFiles`](../../../../src/memory/storage/sessions.ts#L240) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.registerSource`](../../../../src/memory/storage/sessions.ts#L269) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.assertSourceEnqueueAllowed`](../../../../src/memory/storage/sessions.ts#L273) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SessionRecords.reserveSessionSource`](../../../../src/memory/storage/sessions.ts#L286) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/source-index.ts
+
+[src/memory/storage/source-index.ts](../../../../src/memory/storage/source-index.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`invalid`](../../../../src/memory/storage/source-index.ts#L54) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`conflict`](../../../../src/memory/storage/source-index.ts#L57) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`object`](../../../../src/memory/storage/source-index.ts#L63) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`integer`](../../../../src/memory/storage/source-index.ts#L66) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`string`](../../../../src/memory/storage/source-index.ts#L69) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsed`](../../../../src/memory/storage/source-index.ts#L72) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseIndexState`](../../../../src/memory/storage/source-index.ts#L80) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`entryMetadata`](../../../../src/memory/storage/source-index.ts#L133) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`digest`](../../../../src/memory/storage/source-index.ts#L169) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceIndex.constructor`](../../../../src/memory/storage/source-index.ts#L176) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceIndex.current`](../../../../src/memory/storage/source-index.ts#L179) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceIndex.begin`](../../../../src/memory/storage/source-index.ts#L188) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceIndex.entry`](../../../../src/memory/storage/source-index.ts#L208) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceIndex.entries`](../../../../src/memory/storage/source-index.ts#L217) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceIndex.commitPage`](../../../../src/memory/storage/source-index.ts#L227) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`indexedFileVersion`](../../../../src/memory/storage/source-index.ts#L273) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`scanSourcePage`](../../../../src/memory/storage/source-index.ts#L282) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`readIndexedEntry`](../../../../src/memory/storage/source-index.ts#L398) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/source-registry.ts
+
+[src/memory/storage/source-registry.ts](../../../../src/memory/storage/source-registry.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`textColumn`](../../../../src/memory/storage/source-registry.ts#L149) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`initializeSourceRegistry`](../../../../src/memory/storage/source-registry.ts#L170) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.constructor`](../../../../src/memory/storage/source-registry.ts#L197) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.register`](../../../../src/memory/storage/source-registry.ts#L217) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.recordHeader`](../../../../src/memory/storage/source-registry.ts#L249) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.markUnknown`](../../../../src/memory/storage/source-registry.ts#L314) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.setReserved`](../../../../src/memory/storage/source-registry.ts#L323) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.get`](../../../../src/memory/storage/source-registry.ts#L345) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.highWater`](../../../../src/memory/storage/source-registry.ts#L367) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.listPage`](../../../../src/memory/storage/source-registry.ts#L374) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.reverseDependencies`](../../../../src/memory/storage/source-registry.ts#L389) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.hasDependents`](../../../../src/memory/storage/source-registry.ts#L442) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.isTopologyComplete`](../../../../src/memory/storage/source-registry.ts#L484) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.topologyVersion`](../../../../src/memory/storage/source-registry.ts#L504) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.setBackfillComplete`](../../../../src/memory/storage/source-registry.ts#L516) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.readCursor`](../../../../src/memory/storage/source-registry.ts#L534) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.writeCursor`](../../../../src/memory/storage/source-registry.ts#L544) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.markDeleted`](../../../../src/memory/storage/source-registry.ts#L556) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#find`](../../../../src/memory/storage/source-registry.ts#L569) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#getByRowId`](../../../../src/memory/storage/source-registry.ts#L588) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#getByGeneration`](../../../../src/memory/storage/source-registry.ts#L597) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#readSource`](../../../../src/memory/storage/source-registry.ts#L605) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#decodeRow`](../../../../src/memory/storage/source-registry.ts#L609) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#markUnknownRow`](../../../../src/memory/storage/source-registry.ts#L616) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#bumpTopologyVersion`](../../../../src/memory/storage/source-registry.ts#L627) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#atomic`](../../../../src/memory/storage/source-registry.ts#L638) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseRegistration`](../../../../src/memory/storage/source-registry.ts#L656) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseHeaderRecord`](../../../../src/memory/storage/source-registry.ts#L666) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseParentSession`](../../../../src/memory/storage/source-registry.ts#L678) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseUnknownRecord`](../../../../src/memory/storage/source-registry.ts#L684) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePageOptions`](../../../../src/memory/storage/source-registry.ts#L693) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSource`](../../../../src/memory/storage/source-registry.ts#L719) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseState`](../../../../src/memory/storage/source-registry.ts#L763) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseCursorName`](../../../../src/memory/storage/source-registry.ts#L776) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isCursorName`](../../../../src/memory/storage/source-registry.ts#L783) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSessionFile`](../../../../src/memory/storage/source-registry.ts#L787) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseAbsolutePath`](../../../../src/memory/storage/source-registry.ts#L793) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateSessionId`](../../../../src/memory/storage/source-registry.ts#L800) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseFileVersion`](../../../../src/memory/storage/source-registry.ts#L806) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`physicalIdentity`](../../../../src/memory/storage/source-registry.ts#L816) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePhysicalIdentity`](../../../../src/memory/storage/source-registry.ts#L822) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseNullableText`](../../../../src/memory/storage/source-registry.ts#L828) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseText`](../../../../src/memory/storage/source-registry.ts#L834) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePathText`](../../../../src/memory/storage/source-registry.ts#L841) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`assertExactKeys`](../../../../src/memory/storage/source-registry.ts#L847) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isRecord`](../../../../src/memory/storage/source-registry.ts#L854) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseBoolean`](../../../../src/memory/storage/source-registry.ts#L858) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePositiveInteger`](../../../../src/memory/storage/source-registry.ts#L864) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseNonnegativeInteger`](../../../../src/memory/storage/source-registry.ts#L870) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateNonnegativeInteger`](../../../../src/memory/storage/source-registry.ts#L876) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSafeInteger`](../../../../src/memory/storage/source-registry.ts#L880) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/source-view.ts
+
+[src/memory/storage/source-view.ts](../../../../src/memory/storage/source-view.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SourceWorkPending.constructor`](../../../../src/memory/storage/source-view.ts#L51) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fail`](../../../../src/memory/storage/source-view.ts#L78) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`hash`](../../../../src/memory/storage/source-view.ts#L81) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`record`](../../../../src/memory/storage/source-view.ts#L84) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`number`](../../../../src/memory/storage/source-view.ts#L87) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`text`](../../../../src/memory/storage/source-view.ts#L90) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`json`](../../../../src/memory/storage/source-view.ts#L93) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`stringJson`](../../../../src/memory/storage/source-view.ts#L101) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`assertState`](../../../../src/memory/storage/source-view.ts#L106) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`viewEntry`](../../../../src/memory/storage/source-view.ts#L129) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`iso`](../../../../src/memory/storage/source-view.ts#L146) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.constructor`](../../../../src/memory/storage/source-view.ts#L155) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.state`](../../../../src/memory/storage/source-view.ts#L159) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.entry`](../../../../src/memory/storage/source-view.ts#L165) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.byId`](../../../../src/memory/storage/source-view.ts#L172) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.unchanged`](../../../../src/memory/storage/source-view.ts#L179) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.advance`](../../../../src/memory/storage/source-view.ts#L184) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.inContext`](../../../../src/memory/storage/source-view.ts#L404) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.edit`](../../../../src/memory/storage/source-view.ts#L411) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceViews.materialize`](../../../../src/memory/storage/source-view.ts#L428) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.constructor`](../../../../src/memory/storage/source-view.ts#L474) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.state`](../../../../src/memory/storage/source-view.ts#L478) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.source`](../../../../src/memory/storage/source-view.ts#L483) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.lineageSessionIds`](../../../../src/memory/storage/source-view.ts#L488) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.unchanged`](../../../../src/memory/storage/source-view.ts#L501) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.position`](../../../../src/memory/storage/source-view.ts#L504) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.page`](../../../../src/memory/storage/source-view.ts#L512) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.readKeys`](../../../../src/memory/storage/source-view.ts#L556) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.boundary`](../../../../src/memory/storage/source-view.ts#L567) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`PagedSourceView.isSibling`](../../../../src/memory/storage/source-view.ts#L597) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/store.ts
+
+[src/memory/storage/store.ts](../../../../src/memory/storage/store.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SQLiteMemoryStore.sources`](../../../../src/memory/storage/store.ts#L31) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.sourceIndex`](../../../../src/memory/storage/store.ts#L36) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.sourceViews`](../../../../src/memory/storage/store.ts#L41) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.sourceCoverage`](../../../../src/memory/storage/store.ts#L45) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor`](../../../../src/memory/storage/store.ts#L124) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.retention`](../../../../src/memory/storage/store.ts#L131) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.distill`](../../../../src/memory/storage/store.ts#L134) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.memories`](../../../../src/memory/storage/store.ts#L137) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sessions`](../../../../src/memory/storage/store.ts#L140) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sources`](../../../../src/memory/storage/store.ts#L143) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sessions (2)`](../../../../src/memory/storage/store.ts#L148) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.retention (2)`](../../../../src/memory/storage/store.ts#L151) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sources (2)`](../../../../src/memory/storage/store.ts#L156) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.distill (2)`](../../../../src/memory/storage/store.ts#L159) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.retention (3)`](../../../../src/memory/storage/store.ts#L162) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.distill (3)`](../../../../src/memory/storage/store.ts#L167) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sources (3)`](../../../../src/memory/storage/store.ts#L170) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sessions (3)`](../../../../src/memory/storage/store.ts#L173) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sourceViews`](../../../../src/memory/storage/store.ts#L178) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sourceIndex`](../../../../src/memory/storage/store.ts#L181) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.retention (4)`](../../../../src/memory/storage/store.ts#L184) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sources (4)`](../../../../src/memory/storage/store.ts#L187) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.distill (4)`](../../../../src/memory/storage/store.ts#L190) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.retention (5)`](../../../../src/memory/storage/store.ts#L195) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.maintenance`](../../../../src/memory/storage/store.ts#L198) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.commits`](../../../../src/memory/storage/store.ts#L201) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.sources (5)`](../../../../src/memory/storage/store.ts#L204) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.constructor.distill (5)`](../../../../src/memory/storage/store.ts#L207) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.close`](../../../../src/memory/storage/store.ts#L292) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/task-validation.ts
+
+[src/memory/storage/task-validation.ts](../../../../src/memory/storage/task-validation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`parseDistillTriggerInput`](../../../../src/memory/storage/task-validation.ts#L27) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePersistedDistillTrigger`](../../../../src/memory/storage/task-validation.ts#L47) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseCleanTaskInput`](../../../../src/memory/storage/task-validation.ts#L104) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`cleanTaskId`](../../../../src/memory/storage/task-validation.ts#L124) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePersistedCleanTask`](../../../../src/memory/storage/task-validation.ts#L128) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseTaskPageOptions`](../../../../src/memory/storage/task-validation.ts#L188) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseTaskSweepPageOptions`](../../../../src/memory/storage/task-validation.ts#L236) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseDistillClaimInput`](../../../../src/memory/storage/task-validation.ts#L270) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseDistillTriggerClaimInput`](../../../../src/memory/storage/task-validation.ts#L299) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseRetryRequest`](../../../../src/memory/storage/task-validation.ts#L334) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseReleaseDistillClaimInput`](../../../../src/memory/storage/task-validation.ts#L342) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePrepareDistillTriggerInput`](../../../../src/memory/storage/task-validation.ts#L364) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/memory/storage/validation.ts
+
+[src/memory/storage/validation.ts](../../../../src/memory/storage/validation.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`isRecord`](../../../../src/memory/storage/validation.ts#L3) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`fields`](../../../../src/memory/storage/validation.ts#L7) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateText`](../../../../src/memory/storage/validation.ts#L18) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateTimestamp`](../../../../src/memory/storage/validation.ts#L28) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateRevision`](../../../../src/memory/storage/validation.ts#L38) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateAbsolutePath`](../../../../src/memory/storage/validation.ts#L44) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseNullableText`](../../../../src/memory/storage/validation.ts#L51) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSourceKeys`](../../../../src/memory/storage/validation.ts#L57) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateNow`](../../../../src/memory/storage/validation.ts#L77) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseRetryCategory`](../../../../src/memory/storage/validation.ts#L83) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseRetryFields`](../../../../src/memory/storage/validation.ts#L91) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateTaskCursor`](../../../../src/memory/storage/validation.ts#L108) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateLeaseDuration`](../../../../src/memory/storage/validation.ts#L116) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+
+## src/reading/index.ts
+
+[src/reading/index.ts](../../../../src/reading/index.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`piCurrent`](../../../../src/reading/index.ts#L6) | Function | pi | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReading`](../../../../src/reading/index.ts#L10) | Function | pi, options | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/library/index.ts
+
+[src/reading/library/index.ts](../../../../src/reading/library/index.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`openContentLibrary`](../../../../src/reading/library/index.ts#L10) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/library/store.ts
+
+[src/reading/library/store.ts](../../../../src/reading/library/store.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SQLiteContentLibrary.constructor`](../../../../src/reading/library/store.ts#L42) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.save`](../../../../src/reading/library/store.ts#L45) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.prepare`](../../../../src/reading/library/store.ts#L49) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.prepared`](../../../../src/reading/library/store.ts#L53) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.latest`](../../../../src/reading/library/store.ts#L57) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.search`](../../../../src/reading/library/store.ts#L60) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.read`](../../../../src/reading/library/store.ts#L64) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.remove`](../../../../src/reading/library/store.ts#L68) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readChosenReading`](../../../../src/reading/library/store.ts#L72) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readDigest`](../../../../src/reading/library/store.ts#L79) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.saveDigest`](../../../../src/reading/library/store.ts#L83) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.recordReadingDecision`](../../../../src/reading/library/store.ts#L87) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.recordReadingResponse`](../../../../src/reading/library/store.ts#L91) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.close`](../../../../src/reading/library/store.ts#L98) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.run`](../../../../src/reading/library/store.ts#L102) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/library/types.ts
+
+[src/reading/library/types.ts](../../../../src/reading/library/types.ts)
+
+## src/reading/pi/cards.ts
+
+[src/reading/pi/cards.ts](../../../../src/reading/pi/cards.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`cleanDisplayText`](../../../../src/reading/pi/cards.ts#L54) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`shortExcerpt`](../../../../src/reading/pi/cards.ts#L63) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`receipt`](../../../../src/reading/pi/cards.ts#L72) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerLocalCards`](../../../../src/reading/pi/cards.ts#L113) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/pi/interpreter.ts
+
+[src/reading/pi/interpreter.ts](../../../../src/reading/pi/interpreter.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`response`](../../../../src/reading/pi/interpreter.ts#L19) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`allowedModel`](../../../../src/reading/pi/interpreter.ts#L28) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`modelIdentity`](../../../../src/reading/pi/interpreter.ts#L39) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`chatIdentity`](../../../../src/reading/pi/interpreter.ts#L43) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`alreadyShared`](../../../../src/reading/pi/interpreter.ts#L47) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`approvedChat`](../../../../src/reading/pi/interpreter.ts#L56) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`wouldReplayDigest`](../../../../src/reading/pi/interpreter.ts#L68) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`notifyBlocked`](../../../../src/reading/pi/interpreter.ts#L73) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerInterpreter`](../../../../src/reading/pi/interpreter.ts#L81) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerInterpreter.execute`](../../../../src/reading/pi/interpreter.ts#L135) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/pi/reader.ts
+
+[src/reading/pi/reader.ts](../../../../src/reading/pi/reader.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`openLocalReader`](../../../../src/reading/pi/reader.ts#L8) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`openLocalReader.render`](../../../../src/reading/pi/reader.ts#L35) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`openLocalReader.handleInput`](../../../../src/reading/pi/reader.ts#L46) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`openLocalReader.invalidate`](../../../../src/reading/pi/reader.ts#L67) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`openLocalReader.dispose`](../../../../src/reading/pi/reader.ts#L70) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/pi/reading-mode.ts
+
+[src/reading/pi/reading-mode.ts](../../../../src/reading/pi/reading-mode.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`readingState`](../../../../src/reading/pi/reading-mode.ts#L13) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`markReadingEvidence`](../../../../src/reading/pi/reading-mode.ts#L34) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingMode`](../../../../src/reading/pi/reading-mode.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingMode.handler`](../../../../src/reading/pi/reading-mode.ts#L44) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/pi/source-menu.ts
+
+[src/reading/pi/source-menu.ts](../../../../src/reading/pi/source-menu.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`displayName`](../../../../src/reading/pi/source-menu.ts#L8) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`sourceLabel`](../../../../src/reading/pi/source-menu.ts#L12) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`displayError`](../../../../src/reading/pi/source-menu.ts#L17) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSourceMenu`](../../../../src/reading/pi/source-menu.ts#L23) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/pi/sources.ts
+
+[src/reading/pi/sources.ts](../../../../src/reading/pi/sources.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`savedReferences`](../../../../src/reading/pi/sources.ts#L28) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources`](../../../../src/reading/pi/sources.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources.execute`](../../../../src/reading/pi/sources.ts#L130) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources.execute (2)`](../../../../src/reading/pi/sources.ts#L189) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources.execute (3)`](../../../../src/reading/pi/sources.ts#L281) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources.execute (4)`](../../../../src/reading/pi/sources.ts#L328) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources.execute (5)`](../../../../src/reading/pi/sources.ts#L371) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerSources.execute (6)`](../../../../src/reading/pi/sources.ts#L435) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`safeError`](../../../../src/reading/pi/sources.ts#L451) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/pi/web-tools.ts
+
+[src/reading/pi/web-tools.ts](../../../../src/reading/pi/web-tools.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`registerWebTools`](../../../../src/reading/pi/web-tools.ts#L9) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute`](../../../../src/reading/pi/web-tools.ts#L64) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute (2)`](../../../../src/reading/pi/web-tools.ts#L131) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/reading/discover.ts
+
+[src/reading/reading/discover.ts](../../../../src/reading/reading/discover.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`normalizedText`](../../../../src/reading/reading/discover.ts#L30) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`searchTerms`](../../../../src/reading/reading/discover.ts#L34) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`discoveryLimit`](../../../../src/reading/reading/discover.ts#L43) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`loadedFeeds`](../../../../src/reading/reading/discover.ts#L51) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`matchesFor`](../../../../src/reading/reading/discover.ts#L65) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`publishedTime`](../../../../src/reading/reading/discover.ts#L81) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`comparePublishedAt`](../../../../src/reading/reading/discover.ts#L88) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`articleKey`](../../../../src/reading/reading/discover.ts#L96) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`selectForTerms`](../../../../src/reading/reading/discover.ts#L102) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`selectMixed`](../../../../src/reading/reading/discover.ts#L135) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`selectPreparedReading`](../../../../src/reading/reading/discover.ts#L165) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`discoverReading`](../../../../src/reading/reading/discover.ts#L187) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/reading/runtime.ts
+
+[src/reading/reading/runtime.ts](../../../../src/reading/reading/runtime.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`PreparationRuntime.constructor`](../../../../src/reading/reading/runtime.ts#L15) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
+| [`PreparationRuntime.start`](../../../../src/reading/reading/runtime.ts#L27) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`PreparationRuntime.stop`](../../../../src/reading/reading/runtime.ts#L32) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`PreparationRuntime.sourcesChanged`](../../../../src/reading/reading/runtime.ts#L38) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`PreparationRuntime.ensure`](../../../../src/reading/reading/runtime.ts#L45) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`PreparationRuntime.prepare`](../../../../src/reading/reading/runtime.ts#L72) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`PreparationRuntime.background`](../../../../src/reading/reading/runtime.ts#L80) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/reading/sources.ts
+
+[src/reading/reading/sources.ts](../../../../src/reading/reading/sources.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`isRecord`](../../../../src/reading/reading/sources.ts#L22) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`sourceList`](../../../../src/reading/reading/sources.ts#L26) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`freshDefaults`](../../../../src/reading/reading/sources.ts#L68) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`readSources`](../../../../src/reading/reading/sources.ts#L73) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`writeSources`](../../../../src/reading/reading/sources.ts#L93) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`updateSources`](../../../../src/reading/reading/sources.ts#L118) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`addSource`](../../../../src/reading/reading/sources.ts#L145) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/sources/feed-discovery.ts
+
+[src/reading/sources/feed-discovery.ts](../../../../src/reading/sources/feed-discovery.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`mediaType`](../../../../src/reading/sources/feed-discovery.ts#L13) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`decodePage`](../../../../src/reading/sources/feed-discovery.ts#L17) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`usableUrl`](../../../../src/reading/sources/feed-discovery.ts#L29) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`pageBase`](../../../../src/reading/sources/feed-discovery.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`discoverHtmlCandidates`](../../../../src/reading/sources/feed-discovery.ts#L48) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`discoverFeed`](../../../../src/reading/sources/feed-discovery.ts#L83) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/sources/feed.ts
+
+[src/reading/sources/feed.ts](../../../../src/reading/sources/feed.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`error`](../../../../src/reading/sources/feed.ts#L46) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`elements`](../../../../src/reading/sources/feed.ts#L50) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`firstElement`](../../../../src/reading/sources/feed.ts#L57) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`fieldText`](../../../../src/reading/sources/feed.ts#L61) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`xmlBase`](../../../../src/reading/sources/feed.ts#L66) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`baseFor`](../../../../src/reading/sources/feed.ts#L72) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`usableUrl`](../../../../src/reading/sources/feed.ts#L90) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`rssArticleUrl`](../../../../src/reading/sources/feed.ts#L111) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`atomArticleUrl`](../../../../src/reading/sources/feed.ts#L121) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`plainHtml`](../../../../src/reading/sources/feed.ts#L142) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`xmlMarkup`](../../../../src/reading/sources/feed.ts#L187) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`atomText`](../../../../src/reading/sources/feed.ts#L195) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`rssText`](../../../../src/reading/sources/feed.ts#L215) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`boundedId`](../../../../src/reading/sources/feed.ts#L221) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`validDate`](../../../../src/reading/sources/feed.ts#L227) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`rssPublishedAt`](../../../../src/reading/sources/feed.ts#L233) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`atomPublishedAt`](../../../../src/reading/sources/feed.ts#L239) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`rssAuthor`](../../../../src/reading/sources/feed.ts#L246) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`atomAuthor`](../../../../src/reading/sources/feed.ts#L250) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`withinTextLimit`](../../../../src/reading/sources/feed.ts#L266) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`sourceEntry`](../../../../src/reading/sources/feed.ts#L283) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`parseEntry`](../../../../src/reading/sources/feed.ts#L315) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`feedEntries`](../../../../src/reading/sources/feed.ts#L388) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`parseDownloadedFeed`](../../../../src/reading/sources/feed.ts#L408) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`fetchFeed`](../../../../src/reading/sources/feed.ts#L496) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/sources/import.ts
+
+[src/reading/sources/import.ts](../../../../src/reading/sources/import.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`normalizeFeedUrl`](../../../../src/reading/sources/import.ts#L13) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`sourceIdFor`](../../../../src/reading/sources/import.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`withFeedIdentity`](../../../../src/reading/sources/import.ts#L43) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`prepareFeedEntries`](../../../../src/reading/sources/import.ts#L61) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`fetchFeedWithDeadline`](../../../../src/reading/sources/import.ts#L94) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/sources/paths.ts
+
+[src/reading/sources/paths.ts](../../../../src/reading/sources/paths.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`dataRoot`](../../../../src/reading/sources/paths.ts#L4) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`safeRoot`](../../../../src/reading/sources/paths.ts#L9) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/sources/prepare.ts
+
+[src/reading/sources/prepare.ts](../../../../src/reading/sources/prepare.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`sourceError`](../../../../src/reading/sources/prepare.ts#L35) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`isCancellation`](../../../../src/reading/sources/prepare.ts#L39) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`cancel`](../../../../src/reading/sources/prepare.ts#L46) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`entryIssueStrings`](../../../../src/reading/sources/prepare.ts#L50) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`issuesAfterFailure`](../../../../src/reading/sources/prepare.ts#L54) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`previousSnapshotIssue`](../../../../src/reading/sources/prepare.ts#L62) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`partialSnapshotIssues`](../../../../src/reading/sources/prepare.ts#L66) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`saveRequest`](../../../../src/reading/sources/prepare.ts#L74) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`prepareOne`](../../../../src/reading/sources/prepare.ts#L95) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`prepareSources`](../../../../src/reading/sources/prepare.ts#L231) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/sources/types.ts
+
+[src/reading/sources/types.ts](../../../../src/reading/sources/types.ts)
+
+## src/reading/web/exa.ts
+
+[src/reading/web/exa.ts](../../../../src/reading/web/exa.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`classifyError`](../../../../src/reading/web/exa.ts#L15) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`httpError`](../../../../src/reading/web/exa.ts#L33) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`searchWeb`](../../../../src/reading/web/exa.ts#L56) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`searchWeb.pull`](../../../../src/reading/web/exa.ts#L138) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`searchWeb.cancel`](../../../../src/reading/web/exa.ts#L171) | Method | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/web/extract.ts
+
+[src/reading/web/extract.ts](../../../../src/reading/web/extract.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`parseResult`](../../../../src/reading/web/extract.ts#L11) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`extractDocument`](../../../../src/reading/web/extract.ts#L42) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/web/http-page.ts
+
+[src/reading/web/http-page.ts](../../../../src/reading/web/http-page.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`responseValidator`](../../../../src/reading/web/http-page.ts#L25) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`publicAddress`](../../../../src/reading/web/http-page.ts#L30) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`assertPublicUrl`](../../../../src/reading/web/http-page.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`resolvePublic`](../../../../src/reading/web/http-page.ts#L61) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`requestPage`](../../../../src/reading/web/http-page.ts#L90) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`fetchPublicPage`](../../../../src/reading/web/http-page.ts#L271) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/web/mcp-transport.ts
+
+[src/reading/web/mcp-transport.ts](../../../../src/reading/web/mcp-transport.ts)
+
+## src/reading/web/read-types.ts
+
+[src/reading/web/read-types.ts](../../../../src/reading/web/read-types.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`ReadError.constructor`](../../../../src/reading/web/read-types.ts#L24) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
+| [`validateReadInput`](../../../../src/reading/web/read-types.ts#L49) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`abortFailure`](../../../../src/reading/web/read-types.ts#L88) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`abortable`](../../../../src/reading/web/read-types.ts#L95) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/web/read.ts
+
+[src/reading/web/read.ts](../../../../src/reading/web/read.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`readPage`](../../../../src/reading/web/read.ts#L11) | Function | | [功能说明](implementation/library.md#domain-processing) |
+
+## src/reading/web/search.ts
+
+[src/reading/web/search.ts](../../../../src/reading/web/search.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SearchError.constructor`](../../../../src/reading/web/search.ts#L21) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
+| [`validateSearchInput`](../../../../src/reading/web/search.ts#L41) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`searchResult`](../../../../src/reading/web/search.ts#L63) | Function | | [功能说明](implementation/library.md#domain-processing) |

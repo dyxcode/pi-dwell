@@ -49,9 +49,17 @@ Search and reading advance independently. A new query replaces the browse result
 
 ## Technology
 
-Dwell connects to Distill through its local versioned Node API and the explicitly configured Distill store. Distill keeps Memory records and their revisions in its existing SQLite database. The reader opens that store read-only, so Dwell adds no second Memory database and revision checks compare against the same saved records Distill updates. The adapter calls Distill's public API instead of reaching into the database. Memory reader availability is independent of Distill's source-access coordination: failure to open the reader leaves the Dwell Host available.
+Dwell calls the bundled Memory module's storage API using the explicitly configured database. Distill keeps Memory records and their revisions in its existing SQLite database. The reader opens that store read-only, so Dwell adds no second Memory database and revision checks compare against the same saved records Distill updates. The host adapter calls the Memory module instead of reaching into its tables. Memory reader availability is independent of Distill's source-access coordination: failure to open the reader leaves the Dwell Host available.
 
 The browser uses Dwell's authenticated HTTP boundary for browsing, search, and reading. This keeps Distill matching, revision and cursor rules in Distill; Dwell handles transport and validation, and the client handles navigation and presentation.
+
+<a id="domain-processing"></a>
+
+## Memory processing and source access
+
+The in-repository Memory module contains the Distill implementation. Its Pi adapter registers recall tools and lifecycle handlers. Recall only reads the selected store; the consolidation coordinator separately claims eligible source work, builds bounded evidence from saved Pi entries, and uses the configured model to propose changes. A proposal does not write on its own: the store validates source identity, evidence and record revisions before committing changes.
+
+Source handling shares a protection protocol with retention. A reader reserves a source while opening or processing it; cleanup needs exclusive access and checks eligibility before changing the file. Store schema validation and migrations stay in the Memory module. The Web reader opens the store independently of any Pi session. When starting a managed session, the host loads the bundled Memory adapter with that same database path.
 
 <a id="verification"></a>
 
@@ -59,4 +67,4 @@ The browser uses Dwell's authenticated HTTP boundary for browsing, search, and r
 
 Verify the four integration combinations, including the standalone Conversations sidebar and switching between Memory and Library without leaving the conversation. The desktop sidebar should remember collapse across reloads; the mobile drawer should start closed. Opening Memory or clearing the query should show recent updates with **More** when another page exists. An empty store should say **No memories saved yet.** If the reader cannot open, Memory should offer **Retry** while the Host and source coordination remain available.
 
-A query should return only literal-substring matches, within the scan, result, preview and page limits. An empty response with a continuation cursor should allow the search to continue; only a response without one establishes that no more matches are available. Reading should return the selected revision in bounded pages; changing the record between search and read should produce a conflict rather than content from a different revision. A Memory reader failure should leave ordinary Dwell sessions and Distill source coordination available. Searching and reading must not add Memory content to Pi prompts or histories.
+A query should return only literal-substring matches, within the scan, result, preview and page limits. An empty response with a continuation cursor should allow the search to continue; only a response without one establishes that no more matches are available. Reading should return the selected revision in bounded pages; changing the record between search and read should produce a conflict rather than content from a different revision. A Memory reader failure should leave ordinary Dwell sessions and Distill source coordination available. Searching or reading in the Web sidebar must not add Memory content to Pi prompts or histories. In hosted chat, explicitly invoking `memory_search` or `memory_read` returns bounded results from the same configured store.

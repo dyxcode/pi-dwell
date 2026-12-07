@@ -2,17 +2,14 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { openDistill } from "../src/integrations/distill.ts";
 import { SessionError, SessionService } from "../src/sessions/service.ts";
 import { SessionSourceAccess } from "../src/sessions/source-access.ts";
 import { SessionCatalog, type StoredSession } from "../src/storage/catalog.ts";
-
-const distillModulePath = process.env.DWELL_TEST_DISTILL_MODULE;
 
 interface SourceRef {
   sessionId: string;
@@ -132,10 +129,7 @@ function sessionRecord(input: {
   };
 }
 
-test("actual Distill cleanup retires the exact cached source and restored files clear retirement", {
-  skip: !distillModulePath,
-}, async (t) => {
-  assert.ok(distillModulePath);
+test("actual Distill cleanup retires the exact cached source and restored files clear retirement", async (t) => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "dwell-history-retirement-")));
   const dataDir = join(root, "dwell");
   const projectDir = join(root, "project");
@@ -159,7 +153,7 @@ test("actual Distill cleanup retires the exact cached source and restored files 
   await writeFile(sessionFile, originalBytes, { mode: 0o600 });
 
   const databasePath = join(root, "memory.sqlite");
-  const host = await openDistill({ module: distillModulePath, database: databasePath });
+  const host = openDistill({ database: databasePath });
   let service: SessionService | undefined;
   let cleanup: CleanupCoordinator | undefined;
   let memoryStore: MemoryStore | undefined;
@@ -181,14 +175,11 @@ test("actual Distill cleanup retires the exact cached source and restored files 
     await rm(root, { recursive: true, force: true });
   });
 
-  const distillSourceRoot = resolve(dirname(distillModulePath), "../src");
-  const internal = async (path: string): Promise<unknown> =>
-    import(pathToFileURL(resolve(distillSourceRoot, path)).href);
   const [storeModule, snapshotModule, preparationModule, cleanupModule] = await Promise.all([
-    internal("storage/store.ts"),
-    internal("sources/snapshot.ts"),
-    internal("distill/preparation.ts"),
-    internal("retention/coordinator.ts"),
+    import("../src/memory/storage/store.ts"),
+    import("../src/memory/sources/snapshot.ts"),
+    import("../src/memory/distill/preparation.ts"),
+    import("../src/memory/retention/coordinator.ts"),
   ]);
   const combinedModules = Object.assign(
     {},

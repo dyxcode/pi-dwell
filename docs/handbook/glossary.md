@@ -11,7 +11,7 @@ Session, turn, run, native execution, event sequence, and history cursor name di
 | Term | Meaning in Dwell |
 | --- | --- |
 | **Dwell** | The local host and browser client in this repository. Dwell keeps its own session/turn catalog, starts Pi processes, translates runtime activity into a bounded HTTP/SSE protocol, and projects Pi's saved history. It is not a second model runtime. |
-| **Pi** | The installed `@earendil-works/pi-coding-agent` package and executable used by Dwell. Pi owns model/provider behavior, its native session format, and extension/native execution. Dwell talks to the configured executable through the supported Pi 1.4.0 RPC protocol. |
+| **Pi** | The installed `@earendil-works/pi-coding-agent` package and executable used by Dwell. Pi owns model/provider behavior, its native session format, and extension/native execution. Dwell talks to the configured executable through the supported Pi 1.7.0 RPC protocol. |
 | **Distill** | An independent Pi extension and product that owns Memory records and source-retention coordination. Dwell connects through an explicitly configured local API. |
 | **Current** | An independent Pi extension and product that owns external-content discovery, saved article bodies and versions. Dwell provides a read-only library view and stores exact references. |
 | **Host** | The Node process serving Dwell's loopback HTTP interface and owning the active in-memory session service. The host can stop while the SQLite catalog and Pi JSONL files remain on disk. |

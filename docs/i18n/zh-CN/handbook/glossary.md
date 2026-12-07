@@ -15,7 +15,7 @@ Session、turn、run、native execution、event sequence 和 history cursor 分�
 | 术语 | 在 Dwell 中的含义 |
 | --- | --- |
 | **Dwell** | 本 repo 中的本地 host 与 browser client。Dwell 维护自己的 session/turn catalog、启动 Pi 进程，将 runtime 活动转换为有大小限制的 HTTP/SSE protocol，并生成 Pi saved history 的 projection。它不额外实现一套 model runtime。 |
-| **Pi** | Dwell 使用的已安装 `@earendil-works/pi-coding-agent` package 和 executable。Pi 负责 model/provider 行为、native session format 以及 extension/native execution。Dwell 通过受支持的 Pi 1.4.0 RPC protocol 与配置的 executable 通信。 |
+| **Pi** | Dwell 使用的已安装 `@earendil-works/pi-coding-agent` package 和 executable。Pi 负责 model/provider 行为、native session format 以及 extension/native execution。Dwell 通过受支持的 Pi 1.7.0 RPC protocol 与配置的 executable 通信。 |
 | **Distill** | 独立的 Pi extension 和产品，负责 Memory record 与 source-retention coordination。Dwell 通过显式配置的本地 API 连接。 |
 | **Current** | 独立的 Pi extension 和产品，负责外部内容发现、已保存 article body 与版本。Dwell 提供只读 library view，并保存 exact reference。 |
 | **Host** | 提供 Dwell loopback HTTP 接口、管理内存中 active session service 的 Node 进程。Host 停止后，SQLite catalog 和 Pi JSONL 文件仍可保留在磁盘上。 |

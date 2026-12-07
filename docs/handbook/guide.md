@@ -151,45 +151,47 @@ coverage, see [web client internals](web-client.md),
 
 ## Configure Distill Memory and source coordination
 
-Build Distill's public Node API with `npm run build:package` in its checkout. In Dwell's data directory, create `integrations.json` with owner-only `0600` permissions:
+Dwell includes the Distill storage adapter. No separate build is required. For a new configuration, create `integrations.json` in Dwell's data directory with owner-only `0600` permissions:
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "distill": {
-    "module": "/absolute/path/to/pi-distill/dist/host-storage.js",
     "database": "/absolute/path/to/your/distill.sqlite"
   }
 }
 ```
 
-Point `database` at the Distill store that manages these Pi sessions, then restart Dwell. This explicit host configuration enables source coordination and the Memory reader exposed by that Distill module; installing or registering the Pi extension alone does not configure Dwell. Dwell coordinates file reads and hosted Pi processes with the store's cleanup. Omitting the Distill entry disables source coordination and Memory. Use a Distill build that supports listing recent memories.
+Point `database` at the Distill store that manages these Pi sessions, then restart Dwell. Web Memory, hosted chat's `memory_search` and `memory_read`, and cleanup coordination all use that database. Omitting `distill` disables those features.
 
-Source-access configuration or module-opening errors still stop startup. Memory reader initialization is optional: when that reader is absent or cannot open, Dwell starts with working source coordination and the sidebar shows Memory as unavailable with **Retry**. See [Memory](implementation/memory.md) and [the access lifecycle](implementation/history-retirement.md#behavior).
+If the configured store cannot open for source coordination, the host stops rather than running without that protection. If only the Memory reader fails, the host remains available and the sidebar shows **Retry**. See [Memory](implementation/memory.md) and [the access lifecycle](implementation/history-retirement.md#behavior).
 
 <a id="current-library"></a>
 
 ## Use the Current library
 
-Run `npm run build:library` in the Current checkout, then add a `current` object to Dwell's private `integrations.json`. `module` must be the absolute filesystem path to the installed JavaScript library entry; `root` is the local data-directory path used by Current. `binding` is a stable local label for that root, up to 64 letters, digits, dots, underscores, or hyphens.
+Dwell includes the Current library adapter. In `integrations.json`, `root` is the absolute path to Current's local data directory. `binding` is a stable local label for that root, up to 64 letters, digits, dots, underscores, or hyphens.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "current": {
-    "module": "/absolute/path/to/pi-current/dist/library-api/library/index.js",
     "root": "/absolute/path/to/current-data",
     "binding": "personal-current"
   }
 }
 ```
 
-Replace both paths with the absolute paths on this host. Keep the same binding for the same canonical root; when Current opens, Dwell rejects a binding that points at a different root. The configuration file is read from Dwell's data directory and must satisfy its private-file permission checks. Omitting `current` leaves the session host available and library routes report `library_unavailable`.
+Keep the same binding for the same canonical root. Dwell rejects a binding that points at a different root so old links cannot redirect to another library. Omitting `current` leaves the session host available and library routes report `library_unavailable`.
 
 
 Browse or search **Library** in the sidebar, then select an item to read its exact version in the main column. Candidates show **Article text has not been saved.** and a discovery date. Use **Source ↗** to open the original page. With a session selected, use **Attach** to save the exact item/version reference, including a confirmed candidate. Select **Attached** to remove it. This leaves the Pi prompt unchanged and does not fetch candidate text. Saved references remain available for listing and removal when Current is configured but temporarily unavailable.
 
-`current` and `distill` may share one version 1 configuration. See [Library access](implementation/library.md) and [history cleanup](implementation/history-retirement.md).
+Hosted chat uses the same Library for local search, source discovery, and recommendation feedback. Read saved articles in the Web Library; hosted chat does not expose the terminal reader, the `/source` menu, or article interpretation.
+
+`current` and `distill` can share one version 2 file. **Existing version 1 files still work without edits:** Dwell preserves the store paths and binding, ignores the legacy `module` paths, and does not rewrite the file. See [Library access](implementation/library.md) and [history cleanup](implementation/history-retirement.md).
+
+When upgrading from the standalone checkouts, remove their `pi-current` and `pi-distill` paths from `packages` in the Pi profile's `settings.json` (usually `~/.pi/agent/settings.json`). Dwell adds the configured adapters itself and refuses to launch a hosted session if those old checkout entries remain. Keep the same Pi profile and leave its other packages, credentials, and resources in place.
 
 <a id="retired-history"></a>
 

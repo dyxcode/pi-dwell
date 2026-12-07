@@ -49,9 +49,17 @@ Search 按一个最多 128 个 Unicode code points 的 literal substring 匹配�
 
 ## 技术选择
 
-Dwell 通过本地 versioned Node API 连接到 Distill，并使用显式配置的 Distill store。Distill 将 Memory records 和 revisions 保存在现有 SQLite database 中。Reader 以只读方式打开该 store，因此 Dwell 不会另建 Memory database；revision check 也会读取 Distill 更新的同一份持久记录。Adapter 调用 Distill 的 public API，不直接访问 database。Memory reader 的可用性与 Distill source-access coordination 相互独立：reader 打开失败时 Dwell Host 仍可运行。
+Dwell 直接调用内置 Memory 模块的存储接口，使用显式配置的数据库。Distill 将 Memory records 和 revisions 保存在现有 SQLite database 中。Reader 以只读方式打开该 store，因此 Dwell 不会另建 Memory database；revision check 也会读取 Distill 更新的同一份持久记录。Host adapter 通过 Memory 模块访问数据，不直接操作数据库表。Memory reader 的可用性与 Distill source-access coordination 相互独立：reader 打开失败时 Dwell Host 仍可运行。
 
 浏览器通过 Dwell 已认证的 HTTP 接口浏览、搜索和阅读。Distill 负责匹配、revision 和 cursor 规则；Dwell 负责 transport 和 validation，client 负责导航与呈现。
+
+<a id="domain-processing"></a>
+
+## Memory 处理与来源访问
+
+仓库内的 Memory 模块包含 Distill 实现。Pi adapter 注册回忆工具和生命周期处理器。回忆工具只读取选定的数据库；consolidation coordinator 单独领取符合条件的来源任务，从 Pi 已保存的记录中提取有界证据，再由配置的模型提出修改建议。建议本身不会写入数据库；存储层先验证来源标识、证据以及记录版本，再提交修改。
+
+来源读取和清理共用一套保护协议。读取方在打开或处理来源时保留访问权；清理方需要独占访问权，并在修改文件前检查清理条件。Schema 验证和迁移由 Memory 模块负责。Web reader 不依赖 Pi 会话就能打开存储。启动托管会话时，Host 用同一数据库路径加载内置的 Memory adapter。
 
 <a id="verification"></a>
 
@@ -59,4 +67,4 @@ Dwell 通过本地 versioned Node API 连接到 Distill，并使用显式配置�
 
 验证四种集成组合，包括独立运行时的 Conversations 侧栏，以及不离开对话即可在 Memory 与 Library 间切换。桌面端刷新后应保留折叠设置；移动端抽屉应默认关闭。打开 Memory 或清空查询时应显示最近更新；存在下一页时应提供 **More**。空库应显示 **No memories saved yet.**。Reader 无法打开时，Memory 应提供 **Retry**，Host 和 source coordination 仍可用。
 
-Query 应只返回 literal-substring 匹配结果，并遵守 scan、结果数、preview 和页面大小限制。空 response 若带 continuation cursor，应允许继续搜索；没有 cursor 才表示已无更多匹配。Read 应在有界页面中返回所选 revision；search 与 read 之间记录发生变化时，应报告 conflict，而不是返回另一个 revision 的内容。Memory reader 出错时，普通 Dwell session 和 Distill source coordination 仍应可用。搜索和阅读 Memory 不会将内容加入 Pi prompt 或 history。
+Query 应只返回 literal-substring 匹配结果，并遵守 scan、结果数、preview 和页面大小限制。空 response 若带 continuation cursor，应允许继续搜索；没有 cursor 才表示已无更多匹配。Read 应在有界页面中返回所选 revision；search 与 read 之间记录发生变化时，应报告 conflict，而不是返回另一个 revision 的内容。Memory reader 出错时，普通 Dwell session 和 Distill source coordination 仍应可用。在 Web 侧栏搜索和阅读 Memory 不会把内容加入 Pi prompt 或 history。托管聊天显式调用 `memory_search` 或 `memory_read` 时，会从同一配置的数据库返回有界结果。

@@ -33,7 +33,7 @@ No command arguments defaults to `serve`. `npm start` runs production foreground
 | Development data | `~/.local/share/pi-dwell-dev` | Separate credentials/catalog/native sessions |
 | `auth-token` | Data directory | Private local CLI bearer credential |
 | `catalog.sqlite` | Data directory | Runtime configuration, session catalog, durable turn ledger |
-| Optional `integrations.json` | Data directory | Explicit Distill module/database for Memory and source coordination, plus Current module/root/binding; see [Distill configuration](guide.md#distill-configuration) and [Current Library](guide.md#current-library) |
+| Optional `integrations.json` | Data directory | Distill database for Memory and source coordination, plus Current root and binding; see [Distill configuration](guide.md#distill-configuration) and [Current Library](guide.md#current-library) |
 | `sessions/<Dwell session ID>/` | Data directory | Pi native JSONL session files |
 | Optional `access.json` | Production data directory | Additional canonical HTTPS browser origin |
 | Pi authentication, models, settings and resources | Pi's native configuration under the host user | Owned by Pi; used by hosted execution |

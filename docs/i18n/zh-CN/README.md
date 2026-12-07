@@ -30,7 +30,7 @@ Pi Dwell 希望让 Pi 成为一个可以从不同设备随时回到的个人 age
 
 ## 安装
 
-准备 macOS 或使用 systemd 的 Linux、Node.js **22.19+**、npm、Git，以及 [Pi](https://github.com/earendil-works/pi/tree/main/packages/coding-agent) **1.4.0**。先在 Pi 中配置 provider 和默认模型。
+准备 macOS 或使用 systemd 的 Linux、Node.js **22.19+**、npm、Git，以及 [Pi](https://github.com/earendil-works/pi/tree/main/packages/coding-agent) **1.7.0**。先在 Pi 中配置 provider 和默认模型。
 
 在你的项目目录中运行：
 

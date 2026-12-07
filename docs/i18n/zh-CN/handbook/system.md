@@ -46,7 +46,7 @@ flowchart LR
 
 Dwell 使用 RPC 保留 Pi 的 tools、model 行为和 session 格式。Agent loop 仍由 Pi 负责；Dwell 增加 process supervision、request admission、持久 outcome tracking、history projection 和 client coordination。
 
-可选的 Distill reader 和 source-access coordination 共用显式配置的本地 Distill module 与 store，但属于不同 capability：Memory reader 出错时，source coordination 和 Dwell Host 仍可用。Current Library 是另一项独立集成。Dwell 可以展示 discovery candidate 的 metadata 并保存 exact reference；article body 仍由 Current 持有，是否保存由 Current 决定。
+可选的 Distill reader 和 source-access coordination 共用内置的 Memory 模块和显式配置的本地数据库，但属于不同 capability：Memory reader 出错时，source coordination 和 Dwell Host 仍可用。Current Library 是另一项独立集成。Dwell 可以展示 discovery candidate 的 metadata 并保存 exact reference；article body 仍由 Current 持有，是否保存由 Current 决定。
 
 <a id="startup-claim-the-listener-before-touching-state"></a>
 

@@ -12,7 +12,7 @@
 
 ## 1. 准备 Pi 和 Node
 
-准备 macOS（launchd）或带 systemd 的 Linux，以及 Node.js 22.19 或更新版本、npm、Git 和已安装的 Pi **1.4.0**。Dwell 会检查 Pi 的确切版本。在将要运行 Dwell 的同一个 OS user 下，为 Pi 配置 provider 和默认 model。
+准备 macOS（launchd）或带 systemd 的 Linux，以及 Node.js 22.19 或更新版本、npm、Git 和已安装的 Pi **1.7.0**。Dwell 会检查 Pi 的确切版本。在将要运行 Dwell 的同一个 OS user 下，为 Pi 配置 provider 和默认 model。
 
 ```sh
 node --version

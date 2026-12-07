@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { CurrentLibrary } from "../src/integrations/current.ts";
+import { openContentLibrary, type SourceItem } from "../src/reading/library/index.ts";
 import {
   isLibraryItemsResponse,
   isLibraryItemView,
@@ -35,52 +35,22 @@ test("library references accept the configured binding shape", () => {
   );
 });
 
-test("Current rejects a module that does not publish a supported library API", async () => {
-  const root = await mkdtemp(join(tmpdir(), "dwell-current-invalid-module-"));
-  const wrongVersion = join(root, "wrong-version.mjs");
-  await writeFile(
-    wrongVersion,
-    "export const contentLibraryApiVersion = 3; export function openContentLibrary() { return {}; }",
-  );
-  const incompleteApi = join(root, "incomplete-api.mjs");
-  await writeFile(
-    incompleteApi,
-    "export const contentLibraryApiVersion = 1; export function openContentLibrary() { return { apiVersion: 1, search() {}, latest() {}, close() {} }; }",
-  );
-  try {
-    for (const module of [wrongVersion, incompleteApi]) {
-      await assert.rejects(
-        CurrentLibrary.open({ module, root: join(root, "data"), binding: "primary-current" }),
-        (error: unknown) => hasCode(error, "library_unavailable"),
-      );
-    }
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
-});
-
-const currentModulePath = process.env.DWELL_TEST_CURRENT_MODULE;
-test("Current reads exact saved versions and reports removed items", async (t) => {
-  if (!currentModulePath) {
-    t.skip("Set DWELL_TEST_CURRENT_MODULE to the built Current API v1 entry.");
-    return;
-  }
+test("Current reads exact saved versions and reports removed items", async () => {
   const root = await mkdtemp(join(tmpdir(), "dwell-current-library-"));
-  const moduleUrl = pathToFileURL(currentModulePath).href;
-  const current = await import(moduleUrl);
-  const seed = current.openContentLibrary({ root });
+  const seed = openContentLibrary({ root });
   let library: CurrentLibrary | undefined;
   try {
     const timestamp = "2026-11-03T00:00:00.000Z";
     const originalText = "Original synthetic body.".repeat(1_000);
     const originalExcerpt = originalText.slice(0, 20_000);
     const updatedText = "Updated synthetic body.".repeat(200);
-    const sourceItem = {
+    const sourceItem: SourceItem = {
       sourceId: "sample",
       externalId: "one",
       url: "https://example.com/synthetic-item",
       title: "Synthetic item",
       text: originalText,
+      discoveredAt: timestamp,
       retrievedAt: timestamp,
       sourceCompleteness: "unknown",
       truncated: false,
@@ -102,7 +72,6 @@ test("Current reads exact saved versions and reports removed items", async (t) =
     assert.ok(original);
 
     library = await CurrentLibrary.open({
-      module: currentModulePath,
       root,
       binding: "primary-current",
     });
@@ -179,7 +148,7 @@ test("Current reads exact saved versions and reports removed items", async (t) =
     );
     assert.equal((await library.search({ query: "updated" })).items.length, 0);
 
-    if (current.contentLibraryApiVersion === 2) {
+    {
       const candidateBatch = await seed.save({
         batch: {
           id: randomUUID(),
@@ -229,7 +198,6 @@ test("Current reads exact saved versions and reports removed items", async (t) =
 test("Current API v2 preserves candidate discovery without inventing article content", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "dwell-current-candidate-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const module = join(root, "current.mjs");
   const item = {
     itemId: randomUUID(),
     versionId: randomUUID(),
@@ -239,14 +207,12 @@ test("Current API v2 preserves candidate discovery without inventing article con
     discoveredAt: "2026-11-17T00:00:00.000Z",
     summary: "A feed summary",
   };
-  await writeFile(
-    module,
-    `export const contentLibraryApiVersion=2;
-export function openContentLibrary(){return {apiVersion:2,
-search:async()=>[${JSON.stringify(item)}],latest:async()=>({collectedAt:${JSON.stringify(item.discoveredAt)},items:[${JSON.stringify(item)}]}),
-read:async()=>(${JSON.stringify(item)}),close:async()=>{}}}`,
-  );
-  const library = await CurrentLibrary.open({ module, root: join(root, "data"), binding: "main" });
+  const library = await CurrentLibrary.open({ root: join(root, "data"), binding: "main" }, () => ({
+    search: async () => [item],
+    latest: async () => ({ collectedAt: item.discoveredAt, items: [item] }),
+    read: async () => item,
+    close: async () => {},
+  }));
   assert.ok(library);
   t.after(() => library.close());
   const search = await library.search({ query: "discovered" });

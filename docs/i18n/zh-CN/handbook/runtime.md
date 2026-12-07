@@ -8,7 +8,7 @@
 
 [手册索引](README.md) · [Session 所有权、存储、history 与 events](sessions-storage.md)
 
-Dwell 以 RPC 子进程运行配置好的 Pi 1.4.0 executable，发送 JSON Lines 命令，验证所依赖的记录，并观察 Pi events。Pi 仍负责 agent 执行、providers、model 行为、extensions、native resources 和自身的 session 格式。
+Dwell 以 RPC 子进程运行配置好的 Pi 1.7.0 executable，发送 JSON Lines 命令，验证所依赖的记录，并观察 Pi events。Pi 仍负责 agent 执行、providers、model 行为、extensions、native resources 和自身的 session 格式。
 
 <a id="ownership-map"></a>
 
@@ -19,7 +19,7 @@ flowchart LR
   Service[SessionService]
   Process[PiProcess\n子进程与 run 生命周期]
   Rpc[PiRpc\nJSONL 传输]
-  Pi[Pi 1.4.0 RPC 进程]
+  Pi[Pi 1.7.0 RPC 进程]
   Events[SessionEvents\n被动 projection]
   History[已保存的 JSONL reader]
   Service --> Process --> Rpc --> Pi
@@ -34,7 +34,7 @@ flowchart LR
 
 ## Pi 版本专属 contract
 
-`package.json` 和 `package-lock.json` 将 `@earendil-works/pi-coding-agent` 锁定为 **1.4.0**。Dwell 不导入 Pi SDK，也不把 Pi 类型复制到自己的 runtime。它使用自己的 `Record<string, unknown>` wire 表示发送 Pi `RpcCommand` union 的一个小子集，然后验证 Dwell 所需的每个 response 字段。
+`package.json` 和 `package-lock.json` 将 `@earendil-works/pi-coding-agent` 锁定为 **1.7.0**。Dwell 不导入 Pi SDK，也不把 Pi 类型复制到自己的 runtime。它使用自己的 `Record<string, unknown>` wire 表示发送 Pi `RpcCommand` union 的一个小子集，然后验证 Dwell 所需的每个 response 字段。
 
 命令子集如下：
 
@@ -187,7 +187,7 @@ Reader 将单次扫描限制为 128 MiB、单条 JSONL record 限制为 8 MiB、
 
 | 关注点 | 测试 |
 | --- | --- |
-| 真实的 Pi 1.4.0 pinned process、resource loading/trust、native settings、model/thinking selection、session reopen、run/abort、native extension work、UI dialogs、observers 与 process exit | [`tests/runtime.test.ts`](../../../../tests/runtime.test.ts) |
+| 真实的 Pi 1.7.0 pinned process、resource loading/trust、native settings、model/thinking selection、session reopen、run/abort、native extension work、UI dialogs、observers 与 process exit | [`tests/runtime.test.ts`](../../../../tests/runtime.test.ts) |
 | Malformed/过大的/截断的 RPC output、response correlation、early settlement、command rejection 与不确定的 transport error、deadlines、shutdown escalation、private stderr bounds、pending-request 数量和 prompt-size 拒绝 | [`tests/runtime-failure.test.ts`](../../../../tests/runtime-failure.test.ts) |
 | 公开 model metadata projection，以及 malformed/重复/过量的 registry results | [`tests/pi-models.test.ts`](../../../../tests/pi-models.test.ts) |
 | Native JSONL identity、完整与部分 records、pinned revisions、变化中的文件、limits、symlinks、hard links 和不可用 history | [`tests/pi-history.test.ts`](../../../../tests/pi-history.test.ts) |

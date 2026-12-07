@@ -37,6 +37,11 @@ export interface HostOptions {
   sessions?: Pick<SessionServiceOptions, "env" | "extensions">;
   /** Internal test seam for exercising stream expiry and heartbeats. */
   eventHeartbeatMs?: number;
+  /** Internal embedding/test seam; private file configuration selects stores, not implementations. */
+  integrationOpeners?: {
+    memory?: typeof openMemoryReader;
+    library?: typeof CurrentLibrary.open;
+  };
 }
 export interface RunningHost {
   url: string;
@@ -99,6 +104,7 @@ const HTTP_DIAGNOSTIC_CODES = new Set([
   "home_directory_unavailable",
   "internal_error",
   "invalid_catalog",
+  "invalid_pi_profile",
   "library_unavailable",
   "memory_unavailable",
   "model_capabilities_failed",
@@ -169,6 +175,7 @@ export async function startHost({
   now = Date.now,
   sessions: sessionOptions,
   eventHeartbeatMs,
+  integrationOpeners,
 }: HostOptions = {}): Promise<RunningHost> {
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw new Error("Port must be an integer between 0 and 65535.");
@@ -765,15 +772,12 @@ export async function startHost({
               distill?.close();
             } finally {
               try {
+                await library?.close();
               } finally {
-                try {
-                  await library?.close();
-                } finally {
-                  await new Promise<void>((resolve, reject) =>
-                    server.close((error) => (error ? reject(error) : resolve())),
-                  );
-                  server.closeAllConnections();
-                }
+                await new Promise<void>((resolve, reject) =>
+                  server.close((error) => (error ? reject(error) : resolve())),
+                );
+                server.closeAllConnections();
               }
             }
           }
@@ -789,7 +793,7 @@ export async function startHost({
     libraryConfigured = integrations.current !== undefined;
     if (integrations.current) {
       try {
-        library = await CurrentLibrary.open(integrations.current);
+        library = await (integrationOpeners?.library ?? CurrentLibrary.open)(integrations.current);
       } catch (error) {
         if (!(error instanceof CurrentLibraryError)) throw error;
       }
@@ -801,9 +805,9 @@ export async function startHost({
       );
     auth = await LocalAuth.open(dataDir);
     if (integrations.distill) {
-      distill = await openDistill(integrations.distill);
+      distill = openDistill(integrations.distill);
       try {
-        memory = await openMemoryReader(integrations.distill);
+        memory = (integrationOpeners?.memory ?? openMemoryReader)(integrations.distill);
       } catch {
         memory = undefined;
       }
@@ -814,6 +818,10 @@ export async function startHost({
       now,
       ...(distill ? { distill } : {}),
       ...(library === undefined ? {} : { library }),
+      rpcStores: {
+        ...(integrations.distill ? { memory: integrations.distill.database } : {}),
+        ...(library ? { reading: library.root } : {}),
+      },
     });
   } catch (error) {
     await close();

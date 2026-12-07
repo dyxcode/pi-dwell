@@ -36,7 +36,7 @@ Pi 拥有 agent loop、provider 调用、tools、extensions、有效 prompt 上�
 
 ## 内部机制
 
-Pi 配置使用绝对可执行文件路径和可选绝对 Node entry point。Dwell 解析路径并验证 Pi 1.4.0 后保存。修改可执行文件配置前，必须关闭全部托管 Pi 运行实例，并等待所有活动轮次结束；每次启动子进程时都会重新检查路径和版本。
+Pi 配置使用绝对可执行文件路径和可选绝对 Node entry point。Dwell 解析路径并验证 Pi 1.7.0 后保存。修改可执行文件配置前，必须关闭全部托管 Pi 运行实例，并等待所有活动轮次结束；每次启动子进程时都会重新检查路径和版本。
 
 Catalog schema 带版本。启动时先校验，再在单个 SQLite immediate transaction 中执行 migration，随后检查新 schema 和 foreign-key 关系。失败会 rollback。损坏、版本不支持或权限不安全的 Catalog 会阻止启动，原文件保持不变。Transaction 可保护相互关联的 Catalog 更新和唯一性约束，但不涵盖 Pi JSONL 写入。
 
@@ -46,13 +46,15 @@ Session mutation 通过 Host admission queue 串行执行。Catalog 约束保证
 
 每次启动或重新打开时，Pi 从用户配置目录和所选项目加载原生资源，并应用上下文规则、信任设置、exclusions、extensions、skills、prompt templates、themes 与 MCP 配置。重新打开会刷新启动时加载的资源文件。Hosted execution 使用 Host 配置的 provider access。Host 以被动方式观察执行。没有交互消费者时，Dwell 的 Pi 适配层会向扩展对话框返回取消响应；浏览器没有终端对话框界面。
 
+Host 通过显式 `--extension` 加载已配置的 Memory 和 Reading adapter，不关闭原生资源发现。各存储路径通过子进程环境传递。启动这些 adapter 前，Dwell 会检查当前 profile 的 `settings.json` 中 `packages` 是否仍指向旧 checkout；有冲突时拒绝启动，不改写 Pi 设置。
+
 <a id="technology"></a>
 
 ## 技术取舍
 
 Node 内置 SQLite 保存 Host 自有的身份和生命周期状态，Pi JSONL 则是权威对话历史。这样 Dwell 可以持久化自己的协调信息，而无需维护另一份对话记录。由于两者分属不同文件，崩溃可能让 Pi history 超前于 Dwell 轮次记录；状态不确定的工作会保持 interrupted。
 
-Dwell 通过 stdio JSONL RPC 子进程监督完整 Pi coding-agent 运行实例。Response 与异步 Pi event 分开关联。格式错误、过大、无法匹配或超时的记录会使受管运行实例失败。进程隔离保留 Pi 原生资源与 extension 加载；Dwell 负责关闭子进程、校验状态和恢复。此边界固定支持 Pi 1.4.0；没有 interactive RPC consumer 时会取消 terminal-specific extension interaction。
+Dwell 通过 stdio JSONL RPC 子进程监督完整 Pi coding-agent 运行实例。Response 与异步 Pi event 分开关联。格式错误、过大、无法匹配或超时的记录会使受管运行实例失败。进程隔离保留 Pi 原生资源与 extension 加载；Dwell 负责关闭子进程、校验状态和恢复。此边界固定支持 Pi 1.7.0；没有 interactive RPC consumer 时会取消 terminal-specific extension interaction。
 
 <a id="verification"></a>
 

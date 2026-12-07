@@ -39,7 +39,7 @@
 | Development data | `~/.local/share/pi-dwell-dev` | 独立的 credential/catalog/native session |
 | `auth-token` | Data directory | Private local CLI bearer credential |
 | `catalog.sqlite` | Data directory | Runtime configuration、session catalog、durable turn ledger |
-| 可选的 `integrations.json` | Data directory | 显式配置的 Distill module/database，用于 Memory 和 source coordination；另可配置 Current module/root/binding；见 [Distill 配置](guide.md#distill-configuration) 和 [Current Library](guide.md#current-library) |
+| 可选的 `integrations.json` | Data directory | Distill 数据库，用于 Memory 和来源协调；另可配置 Current 的数据目录和 binding；见 [Distill 配置](guide.md#distill-configuration) 和 [Current Library](guide.md#current-library) |
 | `sessions/<Dwell session ID>/` | Data directory | Pi native JSONL session file |
 | 可选的 `access.json` | Production data directory | 额外的 canonical HTTPS browser origin |
 | Pi authentication、model、setting 与 resource | Host user 下的 Pi native configuration | 由 Pi 管理，用于 hosted execution |

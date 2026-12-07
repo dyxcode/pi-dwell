@@ -422,7 +422,7 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 - [Pi model discovery validates version and runs an offline isolated CLI](../../tests/session-discovery.test.ts#L68)
 - [model capability discovery uses Pi RPC in a private offline session](../../tests/session-discovery.test.ts#L185)
 - [Pi discovery recognizes an empty model list and sanitizes process failures](../../tests/session-discovery.test.ts#L276)
-- [Pi 1.4.0 lists a synthetic configured model without provider access](../../tests/session-discovery.test.ts#L314)
+- [Pi 1.7.0 lists a synthetic configured model without provider access](../../tests/session-discovery.test.ts#L314)
 - [session discovery coalesces model scans and drains one before shutdown](../../tests/session-discovery.test.ts#L386)
 
 ## tests/session-events.test.ts
@@ -431,10 +431,10 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 - [session subscriptions snapshot without starting Pi and runtime closes are published](../../tests/session-events.test.ts#L52)
 - [a late subscriber sees the partial message then final state without duplicate text](../../tests/session-events.test.ts#L79)
-- [failed observers do not fail execution and tool events remain Dwell projections](../../tests/session-events.test.ts#L127)
-- [ledger failure emits a stream fault and never a durable completed event](../../tests/session-events.test.ts#L155)
-- [an idle Pi process loss is observable without submitting another turn](../../tests/session-events.test.ts#L215)
-- [a restarted host resynchronizes an old cursor without opening a runtime](../../tests/session-events.test.ts#L234)
+- [failed observers do not fail execution and tool events remain Dwell projections](../../tests/session-events.test.ts#L131)
+- [ledger failure emits a stream fault and never a durable completed event](../../tests/session-events.test.ts#L159)
+- [an idle Pi process loss is observable without submitting another turn](../../tests/session-events.test.ts#L219)
+- [a restarted host resynchronizes an old cursor without opening a runtime](../../tests/session-events.test.ts#L238)
 
 ## tests/session-models.test.ts
 
@@ -561,20 +561,20 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 [Read tests](../../tests/integrations.test.ts)
 
-- optional integrations use explicit local modules and storage paths
+- optional integrations normalize legacy and store-only configuration
 
 ## tests/integrations-host.test.ts
 
 [Read tests](../../tests/integrations-host.test.ts)
 
 - host loads configured Distill and closes children before its adapter
-- invalid configured integration fails host startup explicitly
+- a corrupt configured Distill store fails host startup explicitly
 
 ## tests/distill-adapter.test.ts
 
 [Read tests](../../tests/distill-adapter.test.ts)
 
-- the built Distill API coordinates Dwell reads and durable child use
+- the bundled Distill API coordinates Dwell reads and durable child use
 
 ## tests/distill-sessions.test.ts
 
@@ -593,11 +593,11 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 [Open source](../../tests/session-source-access.test.ts)
 
-- [source reads hold only a short gate and release it on success and error](../../tests/session-source-access.test.ts#L15)
-- [fresh session use is reserved before spawn and released only after child close](../../tests/session-source-access.test.ts#L54)
+- [source reads hold only a short gate and release it on success and error](../../tests/session-source-access.test.ts#L13)
+- [fresh session use is reserved before spawn and released only after child close](../../tests/session-source-access.test.ts#L57)
 - [only a known unspawned opening is abandoned automatically](../../tests/session-source-access.test.ts#L97)
-- [a refused child release remains available for shutdown retry](../../tests/session-source-access.test.ts#L121)
-- [drain attempts pending host-use releases after a SQLite read-release failure](../../tests/session-source-access.test.ts#L172)
+- [a refused child release remains available for shutdown retry](../../tests/session-source-access.test.ts#L120)
+- [drain attempts pending host-use releases after a SQLite read-release failure](../../tests/session-source-access.test.ts#L168)
 
 ## tests/current-library.test.ts
 
@@ -605,27 +605,26 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 - [Current stays optional when no binding is configured](../../tests/current-library.test.ts#L21)
 - [library references accept the configured binding shape](../../tests/current-library.test.ts#L25)
-- [Current rejects a module that does not publish a supported library API](../../tests/current-library.test.ts#L38)
-- [Current reads exact saved versions and reports removed items](../../tests/current-library.test.ts#L63)
-- [Current API v2 preserves candidate discovery without inventing article content](../../tests/current-library.test.ts#L229)
+- [Current reads exact saved versions and reports removed items](../../tests/current-library.test.ts#L38)
+- [Current API v2 preserves candidate discovery without inventing article content](../../tests/current-library.test.ts#L198)
 
 ## tests/library-http.test.ts
 
 [Open source](../../tests/library-http.test.ts)
 
-- [authenticated library routes search and read an exact saved Current version](../../tests/library-http.test.ts#L13)
+- [authenticated library routes search and read an exact saved Current version](../../tests/library-http.test.ts#L16)
 - [test-source](../../tests/library-http.test.ts#L37)
-- [authenticated library routes report when the optional library is absent](../../tests/library-http.test.ts#L149)
-- [an unavailable configured Current module leaves Dwell running](../../tests/library-http.test.ts#L175)
-- [malformed integration configuration prevents host startup](../../tests/library-http.test.ts#L204)
-- [a Current close failure still closes the host listener](../../tests/library-http.test.ts#L220)
+- [authenticated library routes report when the optional library is absent](../../tests/library-http.test.ts#L153)
+- [an unavailable configured Current store leaves Dwell running](../../tests/library-http.test.ts#L179)
+- [malformed integration configuration prevents host startup](../../tests/library-http.test.ts#L205)
+- [a Current close failure still closes the host listener](../../tests/library-http.test.ts#L221)
 
 ## tests/library-references.test.ts
 
 [Open source](../../tests/library-references.test.ts)
 
-- [library references persist exact versions without changing turns or Pi context](../../tests/library-references.test.ts#L31)
-- [catalog schema v6 migrates to v8 and keeps names, turns, and usable references](../../tests/library-references.test.ts#L231)
+- [library references persist exact versions without changing turns or Pi context](../../tests/library-references.test.ts#L35)
+- [catalog schema v6 migrates to v8 and keeps names, turns, and usable references](../../tests/library-references.test.ts#L228)
 
 ## tests/library-web.test.ts
 
@@ -639,10 +638,10 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 [Open source](../../tests/memory-http.test.ts)
 
-- [authenticated memory routes page search and revision-pinned reads](../../tests/memory-http.test.ts#L9)
-- [memory routes use browser authentication and validate request and reader results](../../tests/memory-http.test.ts#L114)
-- [reader opening failures are nonfatal and capabilities retain configured state](../../tests/memory-http.test.ts#L204)
-- [the actual Distill reader preserves partial search pages, NUL text, revisions, and errors](../../tests/memory-http.test.ts#L237)
+- [authenticated memory routes page search and revision-pinned reads](../../tests/memory-http.test.ts#L11)
+- [memory routes use browser authentication and validate request and reader results](../../tests/memory-http.test.ts#L116)
+- [reader opening failures are nonfatal and capabilities retain configured state](../../tests/memory-http.test.ts#L206)
+- [the actual Distill reader preserves partial search pages, NUL text, revisions, and errors](../../tests/memory-http.test.ts#L239)
 
 ## tests/memory-web.test.ts
 
@@ -669,5 +668,5 @@ Four configurations: standalone, Distill only, Current only, and both. Covers na
 
 [Open source](../../tests/history-retirement.test.ts)
 
-- [actual Distill cleanup retires the exact cached source and restored files clear retirement](../../tests/history-retirement.test.ts#L133)
-- [concurrent history reads settle and manual removal remains missing without a receipt](../../tests/history-retirement.test.ts#L448)
+- [actual Distill cleanup retires the exact cached source and restored files clear retirement](../../tests/history-retirement.test.ts#L132)
+- [concurrent history reads settle and manual removal remains missing without a receipt](../../tests/history-retirement.test.ts#L441)

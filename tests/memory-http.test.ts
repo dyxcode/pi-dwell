@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
-import { startHost } from "../src/server/http.ts";
+import { MemoryReader, MemoryReaderError } from "../src/integrations/memory.ts";
+import { SQLiteMemoryStore } from "../src/memory/storage/store.ts";
+import { type HostOptions, startHost } from "../src/server/http.ts";
 import { createPiEnvironment } from "./fixtures/pi-environment.ts";
 
 test("authenticated memory routes page search and revision-pinned reads", async (t) => {
@@ -16,8 +18,8 @@ test("authenticated memory routes page search and revision-pinned reads", async 
       await environment.cleanup();
     }
   });
-  const { dataDir, database } = await configureMemory(environment.root);
-  const host = await startHost({ port: 0, dataDir });
+  const { dataDir, database, integrationOpeners } = await configureMemory(environment.root);
+  const host = await startHost({ port: 0, dataDir, integrationOpeners });
   closeHost = () => host.close();
   const token = (await readFile(join(dataDir, "auth-token"), "utf8")).trim();
   const cliHeaders = { Authorization: `Bearer ${token}` };
@@ -121,8 +123,8 @@ test("memory routes use browser authentication and validate request and reader r
       await environment.cleanup();
     }
   });
-  const { dataDir } = await configureMemory(environment.root);
-  const host = await startHost({ port: 0, dataDir });
+  const { dataDir, integrationOpeners } = await configureMemory(environment.root);
+  const host = await startHost({ port: 0, dataDir, integrationOpeners });
   closeHost = () => host.close();
   const browserHeaders = { "X-Dwell-Request": "1" };
 
@@ -211,8 +213,8 @@ test("reader opening failures are nonfatal and capabilities retain configured st
       await environment.cleanup();
     }
   });
-  const { dataDir } = await configureMemory(environment.root, "unavailable");
-  const host = await startHost({ port: 0, dataDir });
+  const { dataDir, integrationOpeners } = await configureMemory(environment.root, "unavailable");
+  const host = await startHost({ port: 0, dataDir, integrationOpeners });
   closeHost = () => host.close();
   const token = (await readFile(join(dataDir, "auth-token"), "utf8")).trim();
   const headers = { Authorization: `Bearer ${token}` };
@@ -234,13 +236,9 @@ test("reader opening failures are nonfatal and capabilities retain configured st
   assert.equal((await search.json()).error.code, "memory_unavailable");
 });
 
-test("the actual Distill reader preserves partial search pages, NUL text, revisions, and errors", {
-  skip: !process.env.DWELL_TEST_DISTILL_MODULE,
-}, async (t) => {
-  const module = process.env.DWELL_TEST_DISTILL_MODULE;
-  assert.ok(module);
+test("the actual Distill reader preserves partial search pages, NUL text, revisions, and errors", async (t) => {
   const environment = await createPiEnvironment();
-  let writer: DistillMemoryWriter | undefined;
+  let writer: SQLiteMemoryStore | undefined;
   let closeHost: (() => Promise<void>) | undefined;
   t.after(async () => {
     try {
@@ -257,7 +255,7 @@ test("the actual Distill reader preserves partial search pages, NUL text, revisi
   const dataDir = join(environment.root, "dwell-actual-distill");
   const database = join(environment.root, "actual-distill.sqlite");
   await mkdir(dataDir, { recursive: true, mode: 0o700 });
-  writer = await openDistillMemoryWriter(module, database);
+  writer = new SQLiteMemoryStore(database);
   const createdAt = "2026-11-17T00:00:00.000Z";
   for (let index = 0; index < 128; index += 1) {
     writer.save({
@@ -273,7 +271,7 @@ test("the actual Distill reader preserves partial search pages, NUL text, revisi
   writer.save({ id: "z-special", content: "special match", createdAt });
   await writeFile(
     join(dataDir, "integrations.json"),
-    JSON.stringify({ version: 1, distill: { module, database } }),
+    JSON.stringify({ version: 2, distill: { database } }),
     { mode: 0o600 },
   );
   const host = await startHost({ port: 0, dataDir });
@@ -403,108 +401,60 @@ test("the actual Distill reader preserves partial search pages, NUL text, revisi
   assert.equal(responseErrorCode(await changed.json()), "memory_changed");
 });
 
-async function configureMemory(
-  root: string,
-  mode: "ready" | "unavailable" = "ready",
-): Promise<{ dataDir: string; database: string }> {
+async function configureMemory(root: string, mode: "ready" | "unavailable" = "ready") {
   const dataDir = join(root, `dwell-memory-${mode}`);
-  const module = join(root, "memory-fixture.mjs");
   const database = join(root, `memory-${mode}.sqlite`);
   await mkdir(dataDir, { recursive: true, mode: 0o700 });
-  await writeFile(database, "synthetic database", { mode: 0o600 });
-  await writeFile(
-    module,
-    [
-      "import { writeFileSync } from 'node:fs';",
-      "export function openHostStorageV1() {",
-      "  return {",
-      "    version: 1,",
-      "    acquireSourceRead: () => undefined,",
-      "    beginHostUse: () => undefined,",
-      "    listPendingHostUses: () => [],",
-      "    recoverHostUse: () => false,",
-      "    getCompletedDeletion: () => undefined,",
-      "    close() {},",
-      "  };",
-      "}",
-      "export function openMemoryReaderV1(databasePath) {",
-      "  if (databasePath.includes('unavailable')) throw new Error('reader unavailable');",
-      "  return {",
-      "    version: 1,",
-      "    list({ cursor }) {",
-      "      if (cursor === 'opaque/list-next') return { items: [] };",
-      "      if (cursor === 'tampered') throw Object.assign(new Error('cursor'), { code: 'invalid_cursor' });",
-      "      return { items: [{ id: 'memory-a', revision: 7, preview: 'recent', updatedAt: cursor ? 'not a date' : '2026-11-17T00:00:00.000Z' }], nextCursor: 'opaque/list-next' };",
-      "    },",
-      "    search({ query, cursor }) {",
-      "      if (query === 'corrupt') return { items: [{ id: '', revision: -1, preview: 4 }] };",
-      "      if (query === 'nul') return { items: [{ id: 'memory-a', revision: 7, preview: 'nul\\0preview' }] };",
-      "      if (query === 'missing') throw Object.assign(new Error('missing'), { code: 'memory_not_found' });",
-      "      if (query === 'changed') throw Object.assign(new Error('changed'), { code: 'memory_changed' });",
-      "      if (query === 'bad-cursor') throw Object.assign(new Error('cursor'), { code: 'invalid_cursor' });",
-      "      return { items: [{ id: 'memory-a', revision: 7, preview: query }], nextCursor: 'opaque/search-next' };",
-      "    },",
-      "    read({ id, expectedRevision, cursor }) {",
-      "      if (id === 'missing') throw Object.assign(new Error('missing'), { code: 'memory_not_found' });",
-      "      if (expectedRevision !== 7) throw Object.assign(new Error('changed'), { code: 'memory_changed' });",
-      "      return cursor ? { id, revision: 7, text: 'last page' } : { id, revision: 7, text: '🙂\\0'.repeat(4000), nextCursor: 'opaque/read-next' };",
-      "    },",
-      "    close() { writeFileSync(databasePath + '.closed', 'closed'); },",
-      "  };",
-      "}",
-    ].join("\n"),
-    { mode: 0o600 },
-  );
   await writeFile(
     join(dataDir, "integrations.json"),
-    JSON.stringify({ version: 1, distill: { module, database } }),
+    JSON.stringify({ version: 2, distill: { database } }),
     { mode: 0o600 },
   );
-  return { dataDir, database };
-}
-
-interface DistillMemoryWriter {
-  save(memory: { id: string; content: string; createdAt: string }): void;
-  update(memory: {
-    id: string;
-    expectedRevision: number;
-    content: string;
-    updatedAt: string;
-  }): unknown;
-  close(): void;
-}
-
-function isDistillMemoryWriter(value: unknown): value is DistillMemoryWriter {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    "save" in value &&
-    typeof value.save === "function" &&
-    "update" in value &&
-    typeof value.update === "function" &&
-    "close" in value &&
-    typeof value.close === "function"
-  );
-}
-
-async function openDistillMemoryWriter(
-  module: string,
-  database: string,
-): Promise<DistillMemoryWriter> {
-  const storeModulePath = join(dirname(module), "storage", "store.js");
-  const storeModule: unknown = await import(pathToFileURL(storeModulePath).href);
-  if (
-    typeof storeModule !== "object" ||
-    storeModule === null ||
-    !("SQLiteMemoryStore" in storeModule) ||
-    typeof storeModule.SQLiteMemoryStore !== "function"
-  )
-    throw new Error("Distill build must provide SQLiteMemoryStore for the host fixture.");
-  const writer: unknown = Reflect.construct(storeModule.SQLiteMemoryStore, [database]);
-  if (!isDistillMemoryWriter(writer))
-    throw new Error("Distill SQLiteMemoryStore does not provide the memory fixture methods.");
-  return writer;
+  const integrationOpeners: NonNullable<HostOptions["integrationOpeners"]> = {
+    memory: ({ database: databasePath }) => {
+      if (mode === "unavailable") throw new Error("reader unavailable");
+      return new MemoryReader({
+        list({ cursor }) {
+          if (cursor === "opaque/list-next") return { items: [] };
+          if (cursor === "tampered") throw new MemoryReaderError("invalid_cursor");
+          return {
+            items: [
+              {
+                id: "memory-a",
+                revision: 7,
+                preview: "recent",
+                updatedAt: cursor ? "not a date" : "2026-11-17T00:00:00.000Z",
+              },
+            ],
+            nextCursor: "opaque/list-next",
+          };
+        },
+        search({ query }) {
+          if (query === "corrupt") return { items: [{ id: "", revision: -1, preview: 4 }] };
+          if (query === "nul")
+            return { items: [{ id: "memory-a", revision: 7, preview: "nul\0preview" }] };
+          if (query === "missing") throw new MemoryReaderError("memory_not_found");
+          if (query === "changed") throw new MemoryReaderError("memory_changed");
+          if (query === "bad-cursor") throw new MemoryReaderError("invalid_cursor");
+          return {
+            items: [{ id: "memory-a", revision: 7, preview: query }],
+            nextCursor: "opaque/search-next",
+          };
+        },
+        read({ id, expectedRevision, cursor }) {
+          if (id === "missing") throw new MemoryReaderError("memory_not_found");
+          if (expectedRevision !== 7) throw new MemoryReaderError("memory_changed");
+          return cursor
+            ? { id, revision: 7, text: "last page" }
+            : { id, revision: 7, text: "🙂\0".repeat(4000), nextCursor: "opaque/read-next" };
+        },
+        close() {
+          writeFileSync(`${databasePath}.closed`, "closed");
+        },
+      });
+    },
+  };
+  return { dataDir, database, integrationOpeners };
 }
 
 function objectValue(value: unknown): Record<string, unknown> {

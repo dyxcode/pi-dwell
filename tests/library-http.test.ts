@@ -3,18 +3,17 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
+import { CurrentLibrary } from "../src/integrations/current.ts";
+import {
+  type ContentLibrary,
+  openContentLibrary,
+  type SaveRequest,
+} from "../src/reading/library/index.ts";
 import { startHost } from "../src/server/http.ts";
 import { SessionCatalog } from "../src/storage/catalog.ts";
 import { createPiEnvironment } from "./fixtures/pi-environment.ts";
 
-const currentModule = process.env.DWELL_TEST_CURRENT_MODULE;
-
 test("authenticated library routes search and read an exact saved Current version", async (t) => {
-  if (!currentModule) {
-    t.skip("Set DWELL_TEST_CURRENT_MODULE to the installed Current library entry.");
-    return;
-  }
   const environment = await createPiEnvironment();
   let closeHost: (() => Promise<void>) | undefined;
   let closeWriter: (() => Promise<void>) | undefined;
@@ -30,15 +29,14 @@ test("authenticated library routes search and read an exact saved Current versio
     }
   });
   const root = join(environment.root, "current-library");
-  const current = await import(pathToFileURL(currentModule).href);
-  const writer = current.openContentLibrary({ root });
+  const writer = openContentLibrary({ root });
   closeWriter = () => writer.close();
   const itemId = await saveVersion(writer, "Original version text.", "Original fixture title.");
-  const oldVersion = (await writer.latest("test-source")).items[0];
+  const oldVersion = (await writer.latest("test-source"))?.items[0];
   assert.ok(oldVersion);
   await saveVersion(writer, "Updated version text for search.", "Updated fixture title.");
   const dataDir = join(environment.root, "dwell-library");
-  await writeCurrentConfiguration(dataDir, currentModule, root, "current-test");
+  await writeCurrentConfiguration(dataDir, root, "current-test");
   const sessionId = randomUUID();
   const catalog = await SessionCatalog.open(dataDir);
   catalog.insert({
@@ -178,7 +176,7 @@ test("authenticated library routes report when the optional library is absent", 
   });
 });
 
-test("an unavailable configured Current module leaves Dwell running", async (t) => {
+test("an unavailable configured Current store leaves Dwell running", async (t) => {
   const environment = await createPiEnvironment();
   let closeHost: (() => Promise<void>) | undefined;
   t.after(async () => {
@@ -189,12 +187,9 @@ test("an unavailable configured Current module leaves Dwell running", async (t) 
     }
   });
   const dataDir = join(environment.root, "dwell-unavailable-current");
-  await writeCurrentConfiguration(
-    dataDir,
-    join(environment.root, "missing-current-library.mjs"),
-    join(environment.root, "current-library"),
-    "current-test",
-  );
+  const root = join(environment.root, "not-a-directory");
+  await writeFile(root, "not a directory");
+  await writeCurrentConfiguration(dataDir, root, "current-test");
   const host = await startHost({ port: 0, dataDir });
   closeHost = () => host.close();
 
@@ -235,31 +230,27 @@ test("a Current close failure still closes the host listener", async (t) => {
       await environment.cleanup();
     }
   });
-  const module = join(environment.root, "current-close-fails.mjs");
-  await writeFile(
-    module,
-    [
-      "export const contentLibraryApiVersion = 1;",
-      "export function openContentLibrary() {",
-      "  return {",
-      "    apiVersion: 1,",
-      "    search: async () => [],",
-      "    latest: async () => undefined,",
-      "    read: async () => undefined,",
-      "    close: async () => { throw new Error('fixture close failed'); },",
-      "  };",
-      "}",
-    ].join("\n"),
-    { mode: 0o600 },
-  );
   const dataDir = join(environment.root, "dwell-close-failure");
   await writeCurrentConfiguration(
     dataDir,
-    module,
     join(environment.root, "current-library"),
     "current-test",
   );
-  const host = await startHost({ port: 0, dataDir });
+  const host = await startHost({
+    port: 0,
+    dataDir,
+    integrationOpeners: {
+      library: (config) =>
+        CurrentLibrary.open(config, () => ({
+          search: async () => [],
+          latest: async () => undefined,
+          read: async () => undefined,
+          close: async () => {
+            throw new Error("fixture close failed");
+          },
+        })),
+    },
+  });
   closeHost = () => host.close();
 
   await assert.rejects(host.close(), /configured Current library is unavailable/i);
@@ -268,27 +259,24 @@ test("a Current close failure still closes the host listener", async (t) => {
 
 async function writeCurrentConfiguration(
   dataDir: string,
-  module: string,
   root: string,
   binding: string,
 ): Promise<void> {
   await mkdir(dataDir, { recursive: true, mode: 0o700 });
   await writeFile(
     join(dataDir, "integrations.json"),
-    JSON.stringify({ version: 1, current: { module, root, binding } }),
+    JSON.stringify({ version: 2, current: { root, binding } }),
     { mode: 0o600 },
   );
 }
 
 async function saveVersion(
-  library: {
-    save(request: unknown): Promise<{ items: { itemId: string }[] }>;
-  },
+  library: Pick<ContentLibrary, "save">,
   text: string,
   title: string,
 ): Promise<string> {
   const now = new Date().toISOString();
-  const batch = {
+  const batch: SaveRequest["batch"] = {
     id: randomUUID(),
     sourceId: "test-source",
     collectedAt: now,

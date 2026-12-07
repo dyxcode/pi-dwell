@@ -88,6 +88,7 @@ interface Callable {
 function callables(path: string): Callable[] {
   const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest, true);
   const result: Callable[] = [];
+  const occurrences = new Map<string, number>();
   function visit(node: ts.Node, owners: string[]): void {
     let next = owners;
     if (ts.isClassDeclaration(node) && node.name) next = [...owners, node.name.text];
@@ -110,9 +111,12 @@ function callables(path: string): Callable[] {
     ts.forEachChild(node, (child) => visit(child, next));
   }
   function record(node: ts.Node, names: string[]): void {
+    const name = names.join(".");
+    const occurrence = (occurrences.get(name) ?? 0) + 1;
+    occurrences.set(name, occurrence);
     result.push({
       source: relative(root, path),
-      symbol: names.join("."),
+      symbol: occurrence === 1 ? name : `${name} (${occurrence})`,
       line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
     });
   }

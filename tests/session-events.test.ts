@@ -87,7 +87,11 @@ test("a late subscriber sees the partial message then final state without duplic
     requestId: randomUUID(),
     message: "stream",
   });
-  await waitFor(() => first.some((frame) => frame.type === "message.delta"), Boolean);
+  await waitFor(
+    () =>
+      first.some((frame) => frame.type === "message.delta" && frame.payload.text.includes("first")),
+    Boolean,
+  );
   const later: StreamFrame[] = [];
   const b = service.subscribeEvents(session.id, undefined, (frame) => {
     later.push(frame);

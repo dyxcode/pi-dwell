@@ -3,10 +3,16 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request as httpsRequest } from "node:https";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
+import { SQLiteMemoryStore } from "../src/memory/storage/store.ts";
+import {
+  type ContentLibrary,
+  openContentLibrary,
+  type SaveRequest,
+} from "../src/reading/library/index.ts";
 import { startHost } from "../src/server/http.ts";
 import { createHttpsProxy, type HttpsProxyFixture } from "../tests/fixtures/https-proxy.ts";
 import { createPiEnvironment } from "../tests/fixtures/pi-environment.ts";
@@ -141,50 +147,6 @@ const MEMORY_CAPABILITY_FIXTURES: Record<MemoryCapabilityMode, MemoryCapabilityF
     library: { configured: true, state: "ready" },
   },
 };
-
-interface DistillBrowserWriter {
-  save(memory: { id: string; content: string; createdAt: string }): void;
-  update(memory: {
-    id: string;
-    expectedRevision: number;
-    content: string;
-    updatedAt: string;
-  }): unknown;
-  close(): void;
-}
-
-function isDistillBrowserWriter(value: unknown): value is DistillBrowserWriter {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    "save" in value &&
-    typeof value.save === "function" &&
-    "update" in value &&
-    typeof value.update === "function" &&
-    "close" in value &&
-    typeof value.close === "function"
-  );
-}
-
-async function openDistillBrowserWriter(
-  hostStorageModule: string,
-  database: string,
-): Promise<DistillBrowserWriter> {
-  const storeModulePath = join(dirname(hostStorageModule), "storage", "store.js");
-  const storeModule: unknown = await import(pathToFileURL(storeModulePath).href);
-  if (
-    typeof storeModule !== "object" ||
-    storeModule === null ||
-    !("SQLiteMemoryStore" in storeModule) ||
-    typeof storeModule.SQLiteMemoryStore !== "function"
-  )
-    throw new Error("Distill build must provide SQLiteMemoryStore for the browser fixture.");
-  const writer: unknown = Reflect.construct(storeModule.SQLiteMemoryStore, [database]);
-  if (!isDistillBrowserWriter(writer))
-    throw new Error("Distill SQLiteMemoryStore does not provide the browser fixture methods.");
-  return writer;
-}
 
 type BrowserMode = "http" | "https";
 const ALTERNATE_MODEL = "dwell-test-alt";
@@ -1734,31 +1696,15 @@ async function stagePngImages(page: BrowserPage, count: number, name: string): P
   })()`);
 }
 
-interface CurrentBrowserStore {
-  save(request: unknown): Promise<{ items: { itemId: string; versionId: string }[] }>;
-  close(): Promise<void>;
-}
-
-interface CurrentBrowserModule {
-  readonly contentLibraryApiVersion: number;
-  openContentLibrary(options: { root: string }): CurrentBrowserStore;
-}
-
-function isCurrentBrowserModule(value: unknown): value is CurrentBrowserModule {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const module = Object.fromEntries(Object.entries(value));
-  return module.contentLibraryApiVersion === 2 && typeof module.openContentLibrary === "function";
-}
-
 async function saveCurrentBrowserVersion(
-  store: CurrentBrowserStore,
+  store: ContentLibrary,
   externalId: string,
   title: string,
   text: string,
 ): Promise<{ itemId: string; versionId: string }> {
   const now = new Date().toISOString();
   const sourceId = `feed-${"a".repeat(40)}`;
-  const batch = {
+  const batch: SaveRequest["batch"] = {
     id: randomUUID(),
     sourceId,
     collectedAt: now,
@@ -1787,7 +1733,7 @@ async function saveCurrentBrowserVersion(
 }
 
 async function saveCurrentBrowserCandidate(
-  store: CurrentBrowserStore,
+  store: ContentLibrary,
   externalId: string,
   title: string,
   summary: string,
@@ -1819,11 +1765,7 @@ async function saveCurrentBrowserCandidate(
   return item;
 }
 
-async function runCurrentLibraryBrowserAcceptance(
-  executable: string,
-  currentModulePath: string,
-): Promise<void> {
-  assert.ok(currentModulePath.startsWith("/"), "DWELL_TEST_CURRENT_MODULE must be absolute.");
+async function runCurrentLibraryBrowserAcceptance(executable: string): Promise<void> {
   const environment = await createPiEnvironment();
   const dataDir = join(environment.root, "dwell-current-browser");
   const currentRoot = join(environment.root, "current-browser-store");
@@ -1833,15 +1775,13 @@ async function runCurrentLibraryBrowserAcceptance(
   const latestText = "Newest BrowserSearchToken exact version body marker.";
   let host: Awaited<ReturnType<typeof startHost>> | undefined;
   let chrome: ReturnType<typeof spawn> | undefined;
-  let writer: CurrentBrowserStore | undefined;
+  let writer: ContentLibrary | undefined;
   const pages: BrowserPage[] = [];
 
   try {
     await mkdir(currentRoot, { recursive: true, mode: 0o700 });
     const canonicalRoot = await realpath(currentRoot);
-    const moduleValue: unknown = await import(pathToFileURL(currentModulePath).href);
-    assert.ok(isCurrentBrowserModule(moduleValue), "Current library API v2 entry is unavailable.");
-    writer = moduleValue.openContentLibrary({ root: canonicalRoot });
+    writer = openContentLibrary({ root: canonicalRoot });
     const oldVersion = await saveCurrentBrowserVersion(
       writer,
       externalId,
@@ -1863,8 +1803,8 @@ async function runCurrentLibraryBrowserAcceptance(
     await writeFile(
       join(dataDir, "integrations.json"),
       JSON.stringify({
-        version: 1,
-        current: { module: currentModulePath, root: canonicalRoot, binding },
+        version: 2,
+        current: { root: canonicalRoot, binding },
       }),
       { mode: 0o600 },
     );
@@ -2019,7 +1959,7 @@ async function runCurrentLibraryBrowserAcceptance(
       'document.querySelector("#library-items").textContent.includes("Latest Current browser title")',
     );
     const candidateSummary = "Synthetic discovery summary with BrowserCandidateSummaryToken.";
-    writer = moduleValue.openContentLibrary({ root: canonicalRoot });
+    writer = openContentLibrary({ root: canonicalRoot });
     const candidateVersion = await saveCurrentBrowserCandidate(
       writer,
       "browser-candidate",
@@ -2104,7 +2044,7 @@ async function runCurrentLibraryBrowserAcceptance(
       "Latest Current browser title",
     );
     await assertKnowledgeReader(page, "library");
-    await assertLibraryActions(page, false);
+    await assertLibraryActions(page, "desktop");
     assert.equal(
       await page.evaluate(`(()=>{
       const row=document.querySelector('#library-items .library-result');
@@ -2223,7 +2163,7 @@ async function runCurrentLibraryBrowserAcceptance(
     await page.until(
       'document.querySelector("#library-text").textContent==="Article text has not been saved." && !document.querySelector("#library-reference-action").disabled',
     );
-    await assertLibraryActions(page, true);
+    await assertLibraryActions(page, "mobile");
     await assertBrowserControlReachable(page, "#library-reference-action", "narrow Library reader");
     await page.click("#library-reference-action");
     await page.until(
@@ -2258,18 +2198,9 @@ async function runCurrentLibraryBrowserAcceptance(
 
     await host.close();
     host = undefined;
-    await writeFile(
-      join(dataDir, "integrations.json"),
-      JSON.stringify({
-        version: 1,
-        current: {
-          module: join(environment.root, "missing-current.mjs"),
-          root: canonicalRoot,
-          binding,
-        },
-      }),
-      { mode: 0o600 },
-    );
+    await writeFile(join(canonicalRoot, "content.sqlite"), "synthetic corrupt content store", {
+      mode: 0o600,
+    });
     host = await startHost({
       port: hostPort,
       dataDir,
@@ -2313,9 +2244,7 @@ async function runCurrentLibraryBrowserAcceptance(
 type MemoryBrowserMode = keyof typeof MEMORY_CAPABILITY_FIXTURES;
 
 interface MemoryBrowserIntegrations {
-  currentModulePath: string;
   currentRoot: string;
-  distillModulePath: string;
   distillDatabase: string;
 }
 
@@ -2332,19 +2261,16 @@ async function writeMemoryBrowserConfiguration(
   const current =
     mode === "current" || mode === "both"
       ? {
-          module: integrations.currentModulePath,
           root: integrations.currentRoot,
           binding: "browser-memory-current",
         }
       : undefined;
   const distill =
-    mode === "distill" || mode === "both"
-      ? { module: integrations.distillModulePath, database: integrations.distillDatabase }
-      : undefined;
+    mode === "distill" || mode === "both" ? { database: integrations.distillDatabase } : undefined;
   await writeFile(
     path,
     JSON.stringify({
-      version: 1,
+      version: 2,
       ...(current ? { current } : {}),
       ...(distill ? { distill } : {}),
     }),
@@ -2491,29 +2417,38 @@ async function assertKnowledgeReader(
   );
 }
 
-async function assertLibraryActions(page: BrowserPage, wrap: boolean): Promise<void> {
+async function assertLibraryActions(
+  page: BrowserPage,
+  viewport: "desktop" | "mobile",
+): Promise<void> {
   const layout = await page.evaluate(`(()=>{
     const title=document.querySelector('#library-reader-title').getBoundingClientRect();
     const meta=document.querySelector('#library-reader-meta').getBoundingClientRect();
     const source=document.querySelector('#library-source-link').getBoundingClientRect();
     const action=document.querySelector('#library-reference-action');
     const rect=action.getBoundingClientRect(), style=getComputedStyle(action);
+    const actions=document.querySelector('#library-reader-actions');
+    const links=rect.right-source.left;
+    const gap=parseFloat(getComputedStyle(actions).columnGap);
     return {
       aligned:Math.abs(title.right-rect.right)<1 && Math.abs(title.left-meta.left)<1,
       unclipped:source.left>=title.left && source.right<=rect.left && rect.right<=innerWidth,
       grouped:Math.abs(source.top-rect.top)<1,
       wrapped:source.top>=meta.bottom,
+      needsWrap:meta.width+links+gap>actions.clientWidth+1,
       ink:style.color, weight:style.fontWeight,
     };
   })()`);
-  assert.deepEqual(layout, {
+  const { wrapped, needsWrap, ...style } = record(layout);
+  assert.deepEqual(style, {
     aligned: true,
     unclipped: true,
     grouped: true,
-    wrapped: wrap,
     ink: "rgb(40, 99, 94)",
     weight: "500",
   });
+  // At 320px, whether the fixture fits on one line depends on browser font metrics.
+  assert.equal(wrapped, viewport === "desktop" ? false : needsWrap);
 }
 
 async function assertKnowledgeSearchGeometry(page: BrowserPage, viewport: string): Promise<void> {
@@ -2594,13 +2529,7 @@ async function assertMemoryFocusOutline(page: BrowserPage): Promise<void> {
   assert.equal(visible, true, "Memory search keeps its entire keyboard focus outline visible");
 }
 
-async function runMemoryBrowserAcceptance(
-  executable: string,
-  currentModulePath: string,
-  distillModulePath: string,
-): Promise<void> {
-  assert.ok(currentModulePath.startsWith("/"), "DWELL_TEST_CURRENT_MODULE must be absolute.");
-  assert.ok(distillModulePath.startsWith("/"), "DWELL_TEST_DISTILL_MODULE must be absolute.");
+async function runMemoryBrowserAcceptance(executable: string): Promise<void> {
   const environment = await createPiEnvironment();
   const dataDir = join(environment.root, "dwell-memory-browser");
   const currentRootPath = join(environment.root, "current-memory-browser-store");
@@ -2612,8 +2541,8 @@ async function runMemoryBrowserAcceptance(
   const revisionContent = `Revised BrowserRevisionToken ${"y".repeat(8_200)}`;
   let host: Awaited<ReturnType<typeof startHost>> | undefined;
   let chrome: ReturnType<typeof spawn> | undefined;
-  let writer: DistillBrowserWriter | undefined;
-  let currentWriter: CurrentBrowserStore | undefined;
+  let writer: SQLiteMemoryStore | undefined;
+  let currentWriter: ContentLibrary | undefined;
   const pages: BrowserPage[] = [];
 
   try {
@@ -2622,19 +2551,9 @@ async function runMemoryBrowserAcceptance(
     await mkdir(directoryPath, { recursive: true, mode: 0o700 });
     const currentRoot = await realpath(currentRootPath);
     const directory = await realpath(directoryPath);
-    const currentModule: unknown = await import(pathToFileURL(currentModulePath).href);
-    assert.ok(
-      isCurrentBrowserModule(currentModule),
-      "Current library API v2 entry is unavailable.",
-    );
-    const integrations: MemoryBrowserIntegrations = {
-      currentModulePath,
-      currentRoot,
-      distillModulePath,
-      distillDatabase,
-    };
+    const integrations: MemoryBrowserIntegrations = { currentRoot, distillDatabase };
 
-    currentWriter = currentModule.openContentLibrary({ root: currentRoot });
+    currentWriter = openContentLibrary({ root: currentRoot });
     const candidateSummary = "A synthetic Current feed observation with BrowserModeCandidateToken.";
     const candidate = await saveCurrentBrowserCandidate(
       currentWriter,
@@ -2646,8 +2565,8 @@ async function runMemoryBrowserAcceptance(
     await currentWriter.close();
     currentWriter = undefined;
 
-    writer = await openDistillBrowserWriter(distillModulePath, distillDatabase);
-    await writer.close();
+    writer = new SQLiteMemoryStore(distillDatabase);
+    writer.close();
     writer = undefined;
 
     await writeMemoryBrowserConfiguration(dataDir, "standalone", integrations);
@@ -2814,7 +2733,7 @@ async function runMemoryBrowserAcceptance(
     await page.until(
       `document.querySelector('#memory-results').textContent==='No memories saved yet.'`,
     );
-    writer = await openDistillBrowserWriter(distillModulePath, distillDatabase);
+    writer = new SQLiteMemoryStore(distillDatabase);
     const createdAt = "2026-11-27T12:00:00.000Z";
     const markdownMemory =
       "# Fixture heading\n\nRead `health/nutrition/营养日志.md`.\n\n- **Review** the entry.\n\n<span data-review-fixture>plain HTML</span>";
@@ -3037,7 +2956,7 @@ async function runMemoryBrowserAcceptance(
     );
     await page.click("#memory-results .memory-result");
     await page.until('document.querySelector("#memory-read-more").hidden===false');
-    writer = await openDistillBrowserWriter(distillModulePath, distillDatabase);
+    writer = new SQLiteMemoryStore(distillDatabase);
     writer.update({
       id: revisionId,
       expectedRevision: 1,
@@ -3163,20 +3082,12 @@ const modes: BrowserMode[] = args.includes("--https")
   : args.includes("--http")
     ? ["http"]
     : ["http", "https"];
-const currentModulePath = process.env.DWELL_TEST_CURRENT_MODULE;
-const distillModulePath = process.env.DWELL_TEST_DISTILL_MODULE;
 if (args.includes("--current-library-only")) {
-  assert.ok(currentModulePath, "Set DWELL_TEST_CURRENT_MODULE to the built Current API v2 entry.");
-  await runCurrentLibraryBrowserAcceptance(executable, currentModulePath);
+  await runCurrentLibraryBrowserAcceptance(executable);
   process.exit(0);
 }
 if (args.includes("--memory-only")) {
-  assert.ok(currentModulePath, "Set DWELL_TEST_CURRENT_MODULE to the built Current API v2 entry.");
-  assert.ok(
-    distillModulePath,
-    "Set DWELL_TEST_DISTILL_MODULE to the built Distill host-storage entry.",
-  );
-  await runMemoryBrowserAcceptance(executable, currentModulePath, distillModulePath);
+  await runMemoryBrowserAcceptance(executable);
   process.exit(0);
 }
 
@@ -4733,6 +4644,5 @@ for (const mode of modes) {
   }
 }
 
-if (currentModulePath) await runCurrentLibraryBrowserAcceptance(executable, currentModulePath);
-if (currentModulePath && distillModulePath)
-  await runMemoryBrowserAcceptance(executable, currentModulePath, distillModulePath);
+await runCurrentLibraryBrowserAcceptance(executable);
+await runMemoryBrowserAcceptance(executable);

@@ -3,6 +3,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+export function piTestLauncher(): { executable: string; entryPoint?: string } {
+  const executable = process.env.DWELL_TEST_PI_EXECUTABLE;
+  const entryPoint = process.env.DWELL_TEST_PI_ENTRY;
+  return executable
+    ? { executable, ...(entryPoint ? { entryPoint } : {}) }
+    : {
+        executable: process.execPath,
+        entryPoint: fileURLToPath(import.meta.resolve("@earendil-works/pi-coding-agent/rpc-entry")),
+      };
+}
+
 export interface PiEnvironment {
   root: string;
   cwd: string;

@@ -95,14 +95,12 @@ function emitText(
 function emitToolCall(
   stream: AssistantMessageEventStream,
   message: AssistantMessage,
-  text = "dwell-test-echo",
-): void {
-  const toolCall: ToolCall = {
-    type: "toolCall",
-    id: uuidv7(),
+  tool: Pick<ToolCall, "name" | "arguments"> = {
     name: TOOL_NAME,
-    arguments: { text },
-  };
+    arguments: { text: "dwell-test-echo" },
+  },
+): void {
+  const toolCall: ToolCall = { type: "toolCall", id: uuidv7(), ...tool };
   const contentIndex = message.content.length;
   stream.push({ type: "start", partial: structuredClone(message) });
   message.content.push(toolCall);
@@ -306,6 +304,22 @@ function scriptedStream(
 
     const turnLog = process.env.DWELL_TEST_TURN_LOG;
     if (turnLog) await appendFile(turnLog, `${prompt}\n`, { mode: 0o600 });
+    if (prompt === "composition memory" || prompt === "composition library") {
+      const name = prompt === "composition memory" ? "memory_read" : "current_library_search";
+      const last = context.messages.at(-1);
+      if (last?.role === "toolResult" && last.toolName === name) {
+        emitText(stream, message, "Composition tool answered.", ["Composition tool answered."]);
+      } else {
+        emitToolCall(stream, message, {
+          name,
+          arguments:
+            name === "memory_read"
+              ? { id: "legacy-memory", expectedRevision: 1 }
+              : { query: "Synthetic composition fixture" },
+        });
+      }
+      return;
+    }
     if (prompt === "tool" || prompt === "tool-stream") {
       const echoResult = latestEchoResult(context);
       if (echoResult === undefined) {
@@ -334,7 +348,7 @@ function scriptedStream(
     if (prompt === "burst") {
       const echoResult = latestEchoResult(context);
       if (echoResult === undefined) {
-        emitToolCall(stream, message, "dwell-test-burst");
+        emitToolCall(stream, message, { name: TOOL_NAME, arguments: { text: "dwell-test-burst" } });
       } else {
         const response = `Echo complete: ${echoResult}`;
         emitText(stream, message, response, ["Echo ", "complete: ", echoResult]);

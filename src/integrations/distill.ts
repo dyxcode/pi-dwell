@@ -1,8 +1,6 @@
-import { pathToFileURL } from "node:url";
-import { isRecord } from "../runtime/pi-rpc.ts";
+import { openHostStorageV1 } from "../memory/host-storage.ts";
 
-export interface DistillModuleConfiguration {
-  readonly module: string;
+export interface DistillConfiguration {
   readonly database: string;
 }
 
@@ -98,37 +96,6 @@ export function supportsWorkspaceHolds(
   );
 }
 
-function isDistillStorage(value: unknown): value is DistillStorage {
-  return (
-    isRecord(value) &&
-    value.version === 1 &&
-    typeof value.acquireSourceRead === "function" &&
-    typeof value.beginHostUse === "function" &&
-    typeof value.listPendingHostUses === "function" &&
-    typeof value.recoverHostUse === "function" &&
-    typeof value.getCompletedDeletion === "function" &&
-    typeof value.close === "function" &&
-    (!(
-      "holdWorkspaceSession" in value ||
-      "releaseWorkspaceHold" in value ||
-      "listWorkspaceHolds" in value
-    ) ||
-      (typeof value.holdWorkspaceSession === "function" &&
-        typeof value.releaseWorkspaceHold === "function" &&
-        typeof value.listWorkspaceHolds === "function"))
-  );
-}
-
-export async function openDistill(
-  configuration: DistillModuleConfiguration,
-): Promise<DistillStorage> {
-  const module: unknown = await import(pathToFileURL(configuration.module).href);
-  if (!isRecord(module)) throw new Error("Distill module must export openHostStorageV1.");
-  const openHostStorageV1 = module.openHostStorageV1;
-  if (typeof openHostStorageV1 !== "function")
-    throw new Error("Distill module must export openHostStorageV1.");
-  const storage: unknown = openHostStorageV1(configuration.database);
-  if (!isDistillStorage(storage))
-    throw new Error("Distill module must implement host storage API version 1.");
-  return storage;
+export function openDistill(configuration: DistillConfiguration): DistillStorage {
+  return openHostStorageV1(configuration.database);
 }

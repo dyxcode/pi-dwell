@@ -69,7 +69,8 @@ function hostHomeDirectory(env: NodeJS.ProcessEnv): string {
   return resolve(home);
 }
 
-function canonicalPathForPiAgentDirectory(env: NodeJS.ProcessEnv, home: string): string {
+export function resolvePiAgentDirectory(env: NodeJS.ProcessEnv): string {
+  const home = hostHomeDirectory(env);
   const configured = env.PI_CODING_AGENT_DIR;
   if (!configured) return join(home, ".pi", "agent");
   const expanded =
@@ -439,8 +440,7 @@ export async function discoverPiModels(
   let models: PiModelOption[] | undefined;
   let failure: SessionDiscoveryError | undefined;
   try {
-    const home = hostHomeDirectory(env);
-    const sourceAgentDirectory = canonicalPathForPiAgentDirectory(env, home);
+    const sourceAgentDirectory = resolvePiAgentDirectory(env);
     const verificationEnv = isolatedEnvironment(env, workspace);
     const verified = await verifyPiConfiguration(
       configuration,
@@ -514,8 +514,7 @@ export async function discoverPiModelCapabilities(
   let failure: SessionDiscoveryError | undefined;
   let stopFailed = false;
   try {
-    const home = hostHomeDirectory(env);
-    const sourceAgentDirectory = canonicalPathForPiAgentDirectory(env, home);
+    const sourceAgentDirectory = resolvePiAgentDirectory(env);
     const verificationEnv = isolatedEnvironment(env, workspace);
     const verified = await verifyPiConfiguration(
       configuration,

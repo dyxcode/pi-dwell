@@ -11,19 +11,9 @@ import {
   openDistill,
 } from "../src/integrations/distill.ts";
 
-const distillModule = process.env.DWELL_TEST_DISTILL_MODULE;
-
-test("the built Distill API coordinates Dwell reads and durable child use", async (t) => {
-  if (distillModule === undefined) {
-    t.skip(
-      "Set DWELL_TEST_DISTILL_MODULE to Distill's built host-storage.js for integration coverage.",
-    );
-    return;
-  }
-
+test("the bundled Distill API coordinates Dwell reads and durable child use", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "pi-dwell-distill-adapter-"));
   const configuration = {
-    module: distillModule,
     database: join(directory, "memory.sqlite"),
   };
   const source = {
@@ -32,7 +22,7 @@ test("the built Distill API coordinates Dwell reads and durable child use", asyn
     cwd: directory,
   };
   const openingSource = { sessionId: source.sessionId, cwd: source.cwd };
-  let storage: DistillStorage = await openDistill(configuration);
+  let storage: DistillStorage = openDistill(configuration);
   t.after(async () => {
     storage.close();
     await rm(directory, { recursive: true, force: true });
@@ -62,7 +52,7 @@ test("the built Distill API coordinates Dwell reads and durable child use", asyn
   assert.equal(receipt, undefined);
 
   storage.close();
-  storage = await openDistill(configuration);
+  storage = openDistill(configuration);
   assert.equal(storage.listPendingHostUses()[0]?.id, opening.id);
   assert.equal(storage.recoverHostUse(opening.id, { kind: "opening-abandoned" }), true);
   assert.equal(storage.recoverHostUse(opening.id, { kind: "opening-abandoned" }), false);

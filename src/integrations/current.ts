@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { openContentLibrary } from "../reading/library/index.ts";
 import {
   LIBRARY_EXCERPT_CHARACTERS,
   LIBRARY_READ_CHARACTERS,
@@ -17,19 +17,12 @@ import { validateDataDirectory } from "../local/paths.ts";
 
 /** Validated by readIntegrations before the optional adapter is opened. */
 export interface CurrentLibraryConfig {
-  module: string;
   root: string;
   binding: string;
 }
 
-interface CurrentLibraryModule {
-  contentLibraryApiVersion: 1 | 2;
-  openContentLibrary(options: { root: string }): unknown;
-}
-
-/** Read operations shared by supported Current library API versions. */
+/** The read surface exposed by the host, independent of library write operations. */
 interface CurrentContentLibrary {
-  apiVersion: 1 | 2;
   search(
     request: { query: string; source?: string; limit?: number },
     signal?: AbortSignal,
@@ -51,27 +44,6 @@ const ERROR_MESSAGES: Record<LibraryErrorCode, string> = {
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isLibraryModule(value: unknown): value is CurrentLibraryModule {
-  return (
-    record(value) &&
-    Object.hasOwn(value, "contentLibraryApiVersion") &&
-    (value.contentLibraryApiVersion === 1 || value.contentLibraryApiVersion === 2) &&
-    Object.hasOwn(value, "openContentLibrary") &&
-    typeof value.openContentLibrary === "function"
-  );
-}
-
-function isContentLibrary(value: unknown): value is CurrentContentLibrary {
-  return (
-    record(value) &&
-    (value.apiVersion === 1 || value.apiVersion === 2) &&
-    typeof value.search === "function" &&
-    typeof value.latest === "function" &&
-    typeof value.read === "function" &&
-    typeof value.close === "function"
-  );
 }
 
 function clip(value: string, limit: number): { text: string; truncated: boolean } {
@@ -109,33 +81,17 @@ export class CurrentLibrary {
     this.#api = api;
   }
 
-  static async open(config?: CurrentLibraryConfig): Promise<CurrentLibrary | undefined> {
+  static async open(
+    config?: CurrentLibraryConfig,
+    create: (options: { root: string }) => CurrentContentLibrary = openContentLibrary,
+  ): Promise<CurrentLibrary | undefined> {
     if (config === undefined) return undefined;
-
-    let root: string;
     try {
-      root = await validateDataDirectory(config.root);
+      const root = await validateDataDirectory(config.root);
+      return new CurrentLibrary(config.binding, root, create({ root }));
     } catch {
       throw unavailable();
     }
-
-    let loaded: unknown;
-    try {
-      loaded = await import(pathToFileURL(config.module).href);
-    } catch {
-      throw unavailable();
-    }
-    if (!isLibraryModule(loaded)) throw unavailable();
-
-    let api: unknown;
-    try {
-      api = loaded.openContentLibrary({ root });
-    } catch {
-      throw unavailable();
-    }
-    if (!isContentLibrary(api) || api.apiVersion !== loaded.contentLibraryApiVersion)
-      throw unavailable();
-    return new CurrentLibrary(config.binding, root, api);
   }
 
   async search(input: unknown, signal?: AbortSignal): Promise<LibraryItemsResponse> {
@@ -244,7 +200,6 @@ export class CurrentLibrary {
       };
     } else {
       if (
-        this.#api.apiVersion !== 2 ||
         value.text !== undefined ||
         value.retrievedAt !== undefined ||
         value.sourceCompleteness !== undefined ||

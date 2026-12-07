@@ -45,6 +45,14 @@ const translatedHandbookFiles = handbookFiles.map((path) =>
   path.replace("docs/handbook/", "docs/i18n/zh-CN/handbook/"),
 );
 
+const readingJavaScript = [
+  "src/reading/library/schema.mjs",
+  "src/reading/library/validation.mjs",
+  "src/reading/library/worker.mjs",
+  "src/reading/sources/content-limits.mjs",
+  "src/reading/web/extract-worker.mjs",
+];
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const temporary = mkdtempSync(join(tmpdir(), "pi-dwell-pack-"));
 try {
@@ -78,6 +86,7 @@ try {
           "docs/i18n/zh-CN/README.md",
           ...handbookFiles,
           ...translatedHandbookFiles,
+          ...readingJavaScript,
         ].includes(path),
       `Unexpected package file: ${path}`,
     );
@@ -110,6 +119,14 @@ try {
     "src/clients/web/script.ts",
     "src/server/session-discovery.ts",
     "src/shared/discovery.ts",
+    "src/integrations/rpc-extensions.ts",
+    "src/integrations/rpc-memory.ts",
+    "src/integrations/rpc-reading.ts",
+    "src/memory/host-storage.ts",
+    "src/memory/index.ts",
+    "src/reading/index.ts",
+    "src/reading/library/index.ts",
+    ...readingJavaScript,
     "README.md",
     "docs/i18n/zh-CN/README.md",
   ]) {

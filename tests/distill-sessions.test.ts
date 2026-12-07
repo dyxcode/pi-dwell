@@ -15,7 +15,7 @@ import { SessionService } from "../src/sessions/service.ts";
 import { isTurnInfo } from "../src/shared/turns.ts";
 import { createPiEnvironment } from "./fixtures/pi-environment.ts";
 
-const module = process.env.DWELL_TEST_DISTILL_MODULE;
+const extension = fileURLToPath(new URL("../src/memory/index.ts", import.meta.url));
 
 async function until(check: () => boolean, message: string): Promise<void> {
   const deadline = Date.now() + 10_000;
@@ -25,14 +25,11 @@ async function until(check: () => boolean, message: string): Promise<void> {
   }
 }
 
-test("idle reclamation and child crash retain a Distill workspace until explicit close", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("idle reclamation and child crash retain a Distill workspace until explicit close", async (t) => {
   const env = await createPiEnvironment();
   const databasePath = join(env.agentDir, "distill", "memories.sqlite");
   await mkdir(dirname(databasePath), { mode: 0o700 });
-  const distill = await openDistill({ module, database: databasePath });
+  const distill = openDistill({ database: databasePath });
   const database = new DatabaseSync(databasePath);
   const startLog = join(env.root, "starts.log");
   let now = Date.now();
@@ -44,7 +41,7 @@ test("idle reclamation and child crash retain a Distill workspace until explicit
       DWELL_IDLE_TIMEOUT_MS: "50",
       DWELL_TEST_DISTILL_EXTRACTION: "1",
     },
-    extensions: [env.extensionPath, join(dirname(module), "../src/index.ts")],
+    extensions: [env.extensionPath, extension],
     distill,
     now: () => now,
   };
@@ -138,14 +135,12 @@ test("idle reclamation and child crash retain a Distill workspace until explicit
   );
 });
 
-test("a SIGKILLed Dwell host leaves the Distill workspace open", { skip: !module }, async (t) => {
-  assert.ok(module);
+test("a SIGKILLed Dwell host leaves the Distill workspace open", async (t) => {
   const env = await createPiEnvironment();
   const dataDir = join(env.root, "dwell");
   const databasePath = join(env.agentDir, "distill", "memories.sqlite");
   await mkdir(dirname(databasePath), { mode: 0o700 });
-  const extension = join(dirname(module), "../src/index.ts");
-  const distill = await openDistill({ module, database: databasePath });
+  const distill = openDistill({ database: databasePath });
   const database = new DatabaseSync(databasePath);
   const owner = spawn(
     process.execPath,
@@ -160,7 +155,6 @@ test("a SIGKILLed Dwell host leaves the Distill workspace open", { skip: !module
     {
       env: {
         ...env.env,
-        DWELL_TEST_DISTILL_MODULE: module,
         DWELL_TEST_DISTILL_DATABASE: databasePath,
         DWELL_TEST_DISTILL_EXTENSION: extension,
       },
@@ -225,13 +219,10 @@ test("a SIGKILLed Dwell host leaves the Distill workspace open", { skip: !module
   assert.equal(database.prepare("SELECT count(*) AS count FROM distill_triggers").get()?.count, 0);
 });
 
-test("configured Distill use follows fresh Pi startup, close and reopen", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("configured Distill use follows fresh Pi startup, close and reopen", async (t) => {
   const env = await createPiEnvironment();
   const databasePath = join(env.root, "memory.sqlite");
-  const distill = await openDistill({ module, database: databasePath });
+  const distill = openDistill({ database: databasePath });
   const database = new DatabaseSync(databasePath);
   const closeTriggers = () =>
     database
@@ -323,13 +314,10 @@ test("configured Distill use follows fresh Pi startup, close and reopen", {
   await restored.shutdown();
 });
 
-test("active turn completes and keeps its runtime open while Distill holds a delete lock on another session", {
-  skip: !module,
-}, async (t) => {
-  assert.ok(module);
+test("active turn completes and keeps its runtime open while Distill holds a delete lock on another session", async (t) => {
   const env = await createPiEnvironment();
   const databasePath = join(env.root, "memory.sqlite");
-  const distill = await openDistill({ module, database: databasePath });
+  const distill = openDistill({ database: databasePath });
   const database = new DatabaseSync(databasePath);
   const service = await SessionService.create({
     dataDir: join(env.root, "dwell"),

@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { openMemoryReaderV1 } from "../memory/host-storage.ts";
 import { isRecord } from "../runtime/pi-rpc.ts";
 import {
   isMemoryErrorCode,
@@ -13,10 +13,9 @@ import {
   type MemorySearchRequest,
   type MemorySearchResponse,
 } from "../shared/memory.ts";
-import type { DistillModuleConfiguration } from "./distill.ts";
+import type { DistillConfiguration } from "./distill.ts";
 
-interface DistillMemoryReaderV1 {
-  readonly version: 1;
+interface MemoryStorageReader {
   list(request: MemoryListRequest): unknown;
   search(request: MemorySearchRequest): unknown;
   read(request: MemoryReadRequest): unknown;
@@ -48,26 +47,6 @@ function memoryErrorMessage(code: MemoryErrorCode): string {
   }
 }
 
-function isDistillMemoryReaderV1(value: unknown): value is DistillMemoryReaderV1 {
-  return (
-    isRecord(value) &&
-    value.version === 1 &&
-    typeof value.list === "function" &&
-    typeof value.search === "function" &&
-    typeof value.read === "function" &&
-    typeof value.close === "function"
-  );
-}
-
-function closeUnknownReader(value: unknown): void {
-  if (!isRecord(value) || typeof value.close !== "function") return;
-  try {
-    Reflect.apply(value.close, value, []);
-  } catch {
-    // A malformed reader cannot be retained; best-effort cleanup precedes startup fallback.
-  }
-}
-
 function asMemoryReaderError(error: unknown): MemoryReaderError {
   if (error instanceof MemoryReaderError) return error;
   if (isRecord(error) && isMemoryErrorCode(error.code)) return new MemoryReaderError(error.code);
@@ -75,9 +54,9 @@ function asMemoryReaderError(error: unknown): MemoryReaderError {
 }
 
 export class MemoryReader {
-  readonly #reader: DistillMemoryReaderV1;
+  readonly #reader: MemoryStorageReader;
 
-  constructor(reader: DistillMemoryReaderV1) {
+  constructor(reader: MemoryStorageReader) {
     this.#reader = reader;
   }
 
@@ -126,18 +105,6 @@ export class MemoryReader {
   }
 }
 
-export async function openMemoryReader(
-  configuration: DistillModuleConfiguration,
-): Promise<MemoryReader> {
-  const module: unknown = await import(pathToFileURL(configuration.module).href);
-  if (!isRecord(module) || typeof module.openMemoryReaderV1 !== "function")
-    throw new Error("Distill module must export openMemoryReaderV1.");
-  const reader: unknown = await Reflect.apply(module.openMemoryReaderV1, module, [
-    configuration.database,
-  ]);
-  if (!isDistillMemoryReaderV1(reader)) {
-    closeUnknownReader(reader);
-    throw new Error("Distill module must implement memory reader API version 1.");
-  }
-  return new MemoryReader(reader);
+export function openMemoryReader(configuration: DistillConfiguration): MemoryReader {
+  return new MemoryReader(openMemoryReaderV1(configuration.database));
 }

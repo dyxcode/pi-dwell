@@ -55,7 +55,7 @@
 | `npm run check` | 按顺序运行以上四项 checks。 |
 | `npm run format` | 重写已格式化文件；应有意执行。 |
 | `npm run check:package` | 对照 public-file boundary dry-run 检查 package 内容。 |
-| `npm run check:pi -- /absolute/path/to/pi` | 使用已安装的 standalone Pi 做 offline compatibility 检查。 |
+| `npm run check:pi -- /absolute/path/to/pi` | 使用已安装的 standalone Pi 离线验证 RPC 和内置 adapter 兼容性。 |
 | `npm run check:pi -- /absolute/path/to/node /absolute/path/to/pi-cli.js` | 使用 Node entry point 执行相同 compatibility 检查。 |
 | `npm run check:web -- /absolute/path/to/chrome` | 使用 synthetic Host/Pi fixtures 进行真实 browser acceptance，覆盖 HTTP 和 HTTPS。 |
 
@@ -112,11 +112,7 @@ Source 和 test atlases 是当前 declaration 和 test name 的 snapshot。代�
 
 运行 `npm run check:docs` 验证双语文件集合与 anchors、相对链接、源码行号和 callable-to-feature mappings。每个源码声明都关联到一个包含解释内容的功能段落。
 
-构建 Distill API 后，使用 `DWELL_TEST_DISTILL_MODULE=/absolute/path/to/pi-distill/dist/host-storage.js npm run check` 执行实际 integration tests。未设置该变量时，跨产品 cases 会明确 skip，standalone checks 仍会运行。Fixtures 使用临时 synthetic databases 与 Pi sessions。
-
-设置 `DWELL_TEST_CURRENT_MODULE` 为 built `pi-current/library` JavaScript entry 的 absolute path，可运行真实 Current adapter、HTTP 和 reference 测试；`npm run check:web -- --http` 也使用该变量运行 Library browser acceptance。可以同时设置 `DWELL_TEST_DISTILL_MODULE`。测试使用临时 synthetic storage。
-
-Retirement fixture 还会加载同一 Distill checkout 的 `src/` modules 来执行实际 cleanup；请将 `DWELL_TEST_DISTILL_MODULE` 指向该 checkout 构建的 `dist/host-storage.js`。Dwell production 只加载 public storage API。
+默认测试使用临时数据库和合成 Pi 会话，直接验证内置的 Memory 和 Library 集成。不需要单独 checkout、构建模块或使用私有数据。浏览器验收默认也覆盖两个集成；如需只验证其中一个，可在 Chrome 可执行文件路径之外传入 `--memory-only` 或 `--current-library-only`。
 
 <a id="documentation-maintenance"></a>
 

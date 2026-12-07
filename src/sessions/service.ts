@@ -3,6 +3,11 @@ import { realpath, stat } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { type CurrentLibrary, CurrentLibraryError } from "../integrations/current.ts";
 import type { DistillStorage } from "../integrations/distill.ts";
+import {
+  requireLegacyPackagesRemoved,
+  rpcExtensions,
+  type RpcStores,
+} from "../integrations/rpc-extensions.ts";
 import { prepareDataDirectory } from "../local/files.ts";
 import { savedMessageKeys } from "../runtime/message-identity.ts";
 import { HistoryReadError, readSavedHistory, type SavedHistory } from "../runtime/pi-history.ts";
@@ -18,6 +23,7 @@ import {
   discoverPiModelCapabilities,
   discoverPiModels,
   listHostDirectories,
+  resolvePiAgentDirectory,
   SessionDiscoveryError,
 } from "../server/session-discovery.ts";
 import type {
@@ -83,6 +89,7 @@ export interface SessionServiceOptions {
   distill?: DistillStorage;
   dataDir: string;
   library?: CurrentLibrary;
+  rpcStores?: RpcStores;
   /** Explicit embedding/test environment and resources; public clients cannot set them. */
   env?: NodeJS.ProcessEnv;
   extensions?: readonly string[];
@@ -241,6 +248,7 @@ export class SessionService {
   readonly #dataDir: string;
   readonly #env: NodeJS.ProcessEnv;
   readonly #extensions: readonly string[];
+  readonly #rpcExtensions: ReturnType<typeof rpcExtensions>;
   readonly #now: () => number;
   readonly #runtimes = new Map<string, PiProcess>();
   readonly #lastActivityAt = new WeakMap<PiProcess, number>();
@@ -287,6 +295,7 @@ export class SessionService {
         "Idle reclamation requires a Distill adapter with workspace holds, or standalone Dwell.",
       );
     this.#extensions = options.extensions ?? [];
+    this.#rpcExtensions = rpcExtensions(options.rpcStores ?? {});
     this.#now = options.now ?? Date.now;
     this.#checkpoint = options.turnCheckpoint;
     this.#historyCheckCheckpoint = options.historyCheckCheckpoint;
@@ -2455,6 +2464,17 @@ export class SessionService {
         "directory_changed",
         "The saved project directory now resolves to a different location.",
       );
+    if (this.#rpcExtensions.paths.length > 0) {
+      try {
+        await requireLegacyPackagesRemoved(resolvePiAgentDirectory(this.#env));
+      } catch (error) {
+        throw new SessionError(
+          503,
+          "invalid_pi_profile",
+          error instanceof Error ? error.message : "Check the Pi profile's settings.json.",
+        );
+      }
+    }
     const pending = this.#catalog
       .pendingWorkspaceCloses()
       .find((close) => close.sessionId === stored.id);
@@ -2500,13 +2520,13 @@ export class SessionService {
         runtime = await PiProcess.start({
           ...configuration,
           cwd: directory,
-          env: this.#env,
+          env: { ...this.#env, ...this.#rpcExtensions.env },
           sessionDirectory: join(this.#dataDir, "sessions", stored.id),
           ...(resumeFile ? { resumeFile } : { sessionId: stored.piSessionId }),
           ...(resumeFile === undefined && stored.provider !== null && stored.model !== null
             ? { provider: stored.provider, model: stored.model }
             : {}),
-          extensions: this.#extensions,
+          extensions: [...this.#extensions, ...this.#rpcExtensions.paths],
           ...(opening ? { onSpawn: opening.onSpawn } : {}),
         });
       } catch {

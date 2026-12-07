@@ -8,9 +8,7 @@ import { type TestContext, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PiProcess } from "../src/runtime/pi-process.ts";
 import { isRecord } from "../src/runtime/pi-rpc.ts";
-import { createPiEnvironment } from "./fixtures/pi-environment.ts";
-
-const piEntry = import.meta.resolve("@earendil-works/pi-coding-agent/rpc-entry");
+import { createPiEnvironment, piTestLauncher } from "./fixtures/pi-environment.ts";
 const handledExtension = fileURLToPath(
   new URL("./fixtures/pi-handled-extension.ts", import.meta.url),
 );
@@ -53,12 +51,7 @@ async function runtime(
     throw error;
   }
   const options = {
-    executable: process.env.DWELL_TEST_PI_EXECUTABLE ?? process.execPath,
-    ...(process.env.DWELL_TEST_PI_EXECUTABLE
-      ? process.env.DWELL_TEST_PI_ENTRY
-        ? { entryPoint: process.env.DWELL_TEST_PI_ENTRY }
-        : {}
-      : { entryPoint: fileURLToPath(piEntry) }),
+    ...piTestLauncher(),
     cwd: environment.cwd,
     env: environment.env,
     sessionDirectory: environment.sessionDir,
@@ -946,6 +939,7 @@ test("real Pi closes after its owner disappears and receives stdin EOF", {
 }, async (t) => {
   const environment = await createPiEnvironment();
   t.after(() => environment.cleanup());
+  const launcher = piTestLauncher();
   const owner = spawn(
     process.execPath,
     [fileURLToPath(new URL("./fixtures/pi-owner.ts", import.meta.url)), environment.root],
@@ -953,10 +947,8 @@ test("real Pi closes after its owner disappears and receives stdin EOF", {
       stdio: ["pipe", "pipe", "pipe"],
       env: {
         ...environment.env,
-        DWELL_TEST_PI_EXECUTABLE: process.env.DWELL_TEST_PI_EXECUTABLE ?? process.execPath,
-        DWELL_TEST_PI_ENTRY: process.env.DWELL_TEST_PI_EXECUTABLE
-          ? (process.env.DWELL_TEST_PI_ENTRY ?? "")
-          : fileURLToPath(piEntry),
+        DWELL_TEST_PI_EXECUTABLE: launcher.executable,
+        DWELL_TEST_PI_ENTRY: launcher.entryPoint ?? "",
       },
     },
   );

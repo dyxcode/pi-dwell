@@ -4,14 +4,18 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { CurrentLibrary } from "../src/integrations/current.ts";
+import {
+  type ContentLibrary,
+  openContentLibrary,
+  type SaveRequest,
+} from "../src/reading/library/index.ts";
 import { SessionService } from "../src/sessions/service.ts";
 import type { LibraryReference } from "../src/shared/library.ts";
 import { SessionCatalog, type StoredSession, type StoredTurn } from "../src/storage/catalog.ts";
 import { createPiEnvironment } from "./fixtures/pi-environment.ts";
 
-const currentModulePath = process.env.DWELL_TEST_CURRENT_MODULE;
 const entryPoint = fileURLToPath(import.meta.resolve("@earendil-works/pi-coding-agent/rpc-entry"));
 
 function hasCode(error: unknown, code: string): boolean {
@@ -29,10 +33,6 @@ function turnCount(dataDir: string): number {
 }
 
 test("library references persist exact versions without changing turns or Pi context", async (t) => {
-  if (!currentModulePath) {
-    t.skip("Set DWELL_TEST_CURRENT_MODULE to the built Current API v1 entry.");
-    return;
-  }
   const environment = await createPiEnvironment();
   const cleanup: Array<() => Promise<void>> = [];
   t.after(async () => {
@@ -41,8 +41,7 @@ test("library references persist exact versions without changing turns or Pi con
   });
 
   const root = join(environment.root, "current-library");
-  const current = await import(pathToFileURL(currentModulePath).href);
-  const writer = current.openContentLibrary({ root });
+  const writer = openContentLibrary({ root });
   cleanup.push(() => writer.close());
 
   const original = await save(writer, "article-one", "Original exact version.", "Original title.");
@@ -57,7 +56,6 @@ test("library references persist exact versions without changing turns or Pi con
   );
 
   const library = await CurrentLibrary.open({
-    module: currentModulePath,
     root,
     binding: "primary-current",
   });
@@ -145,7 +143,6 @@ test("library references persist exact versions without changing turns or Pi con
 
   const otherRoot = join(environment.root, "another-current-library");
   const otherLibrary = await CurrentLibrary.open({
-    module: currentModulePath,
     root: otherRoot,
     binding: library.binding,
   });
@@ -307,15 +304,13 @@ test("catalog schema v6 migrates to v8 and keeps names, turns, and usable refere
 });
 
 async function save(
-  library: {
-    save(request: unknown): Promise<{ items: { itemId: string; versionId: string }[] }>;
-  },
+  library: Pick<ContentLibrary, "save">,
   externalId: string,
   text: string,
   title: string,
 ): Promise<{ itemId: string; versionId: string }> {
   const now = new Date().toISOString();
-  const batch = {
+  const batch: SaveRequest["batch"] = {
     id: randomUUID(),
     sourceId: "test-source",
     collectedAt: now,

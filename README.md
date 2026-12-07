@@ -30,7 +30,7 @@ The [Implementation handbook](docs/handbook/implementation/README.md) explains e
 
 ## Installation
 
-Use macOS or Linux with systemd, Node.js **22.19+**, npm, Git, and [Pi](https://github.com/earendil-works/pi/tree/main/packages/coding-agent) **1.4.0**. Configure your provider and default model in Pi first.
+Use macOS or Linux with systemd, Node.js **22.19+**, npm, Git, and [Pi](https://github.com/earendil-works/pi/tree/main/packages/coding-agent) **1.7.0**. Configure your provider and default model in Pi first.
 
 From your projects directory:
 

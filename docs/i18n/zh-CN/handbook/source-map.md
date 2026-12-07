@@ -3010,9 +3010,10 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
 | [`readingState`](../../../../src/reading/pi/reading-mode.ts#L13) | Function | { sessionManager } | [功能说明](implementation/library.md#domain-processing) |
-| [`markReadingEvidence`](../../../../src/reading/pi/reading-mode.ts#L34) | Function | pi, ctx | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingMode`](../../../../src/reading/pi/reading-mode.ts#L38) | Function | pi | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingMode.handler`](../../../../src/reading/pi/reading-mode.ts#L43) | Method | args, ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`activateTools`](../../../../src/reading/pi/reading-mode.ts#L33) | Function | pi, names | [功能说明](implementation/library.md#domain-processing) |
+| [`markReadingEvidence`](../../../../src/reading/pi/reading-mode.ts#L41) | Function | pi, ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingMode`](../../../../src/reading/pi/reading-mode.ts#L47) | Function | pi | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingMode.handler`](../../../../src/reading/pi/reading-mode.ts#L62) | Method | args, ctx | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/tools.ts
 
@@ -3020,14 +3021,14 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`savedReferences`](../../../../src/reading/pi/tools.ts#L19) | Function | items | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools`](../../../../src/reading/pi/tools.ts#L23) | Function | pi, root | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute`](../../../../src/reading/pi/tools.ts#L91) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (2)`](../../../../src/reading/pi/tools.ts#L147) | Method | _toolCallId, params, signal, _onUpdate, ctx | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (3)`](../../../../src/reading/pi/tools.ts#L216) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (4)`](../../../../src/reading/pi/tools.ts#L258) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (5)`](../../../../src/reading/pi/tools.ts#L291) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`safeError`](../../../../src/reading/pi/tools.ts#L307) | Function | error | [功能说明](implementation/library.md#domain-processing) |
+| [`savedReferences`](../../../../src/reading/pi/tools.ts#L24) | Function | items | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools`](../../../../src/reading/pi/tools.ts#L28) | Function | pi, root | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute`](../../../../src/reading/pi/tools.ts#L93) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (2)`](../../../../src/reading/pi/tools.ts#L144) | Method | _toolCallId, params, signal, _onUpdate, ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (3)`](../../../../src/reading/pi/tools.ts#L212) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (4)`](../../../../src/reading/pi/tools.ts#L251) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (5)`](../../../../src/reading/pi/tools.ts#L281) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`safeError`](../../../../src/reading/pi/tools.ts#L297) | Function | error | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/web-tools.ts
 
@@ -3035,9 +3036,9 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`registerWebTools`](../../../../src/reading/pi/web-tools.ts#L9) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerWebTools.execute`](../../../../src/reading/pi/web-tools.ts#L64) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerWebTools.execute (2)`](../../../../src/reading/pi/web-tools.ts#L131) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerWebTools`](../../../../src/reading/pi/web-tools.ts#L14) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute`](../../../../src/reading/pi/web-tools.ts#L67) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute (2)`](../../../../src/reading/pi/web-tools.ts#L133) | Method | | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/reading/discover.ts
 
@@ -3217,10 +3218,10 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`ReadError.constructor`](../../../../src/reading/web/read-types.ts#L24) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
-| [`validateReadInput`](../../../../src/reading/web/read-types.ts#L49) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`abortFailure`](../../../../src/reading/web/read-types.ts#L88) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`abortable`](../../../../src/reading/web/read-types.ts#L95) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`ReadError.constructor`](../../../../src/reading/web/read-types.ts#L25) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
+| [`validateReadInput`](../../../../src/reading/web/read-types.ts#L50) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`abortFailure`](../../../../src/reading/web/read-types.ts#L90) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`abortable`](../../../../src/reading/web/read-types.ts#L97) | Function | | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/web/read.ts
 

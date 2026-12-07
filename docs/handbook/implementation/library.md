@@ -57,6 +57,8 @@ The in-repository Reading module contains the Current implementation. Source pre
 
 Dwell loads the hosted Reading adapter against the same validated root as the Web Library. Local searches return references, and recommendations can return bounded titles without including article bodies. The browser reads saved content directly through the Library API without sending article bodies to Pi. The interpreter remains unregistered until Dwell can obtain explicit consent for a transfer.
 
+In a fresh hosted chat, Pi can discover Reading and public Web tools on demand. Their declarations and usage rules stay out of the initial model request; the generic discovery tool remains available. Once loaded, a tool stays declared on that Pi branch, including after reopen. Existing branches keep declarations already saved in their history. Offline reading mode makes only Library search usable, and after recommendation titles enter chat, reading feedback remains available without opening general discovery. Public page reading defaults to 8,000 Unicode code points, with up to 50,000 on explicit request; these limits do not affect the Web Library reader.
+
 <a id="verification"></a>
 
 ## Verification

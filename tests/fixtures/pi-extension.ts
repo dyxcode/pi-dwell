@@ -4,6 +4,8 @@ import {
   type AssistantMessage,
   type AssistantMessageEventStream,
   createAssistantMessageEventStream,
+  getCurrentSystemPrompt,
+  getCurrentTools,
   type Message,
   type Model,
   type SimpleStreamOptions,
@@ -22,6 +24,35 @@ const ALT_MODEL = "dwell-test-alt";
 const API: Api = "dwell-test";
 const TOOL_NAME = "echo";
 const SLOW_DELAY_MS = 30_000;
+const compositionTools = new Map<
+  string,
+  { name: string; input: ToolCall["arguments"]; search?: string }
+>([
+  [
+    "composition memory",
+    { name: "memory_read", input: { id: "legacy-memory", expectedRevision: 1 } },
+  ],
+  [
+    "composition library",
+    {
+      name: "current_library_search",
+      input: { query: "Synthetic composition fixture" },
+      search: "search saved local library",
+    },
+  ],
+  [
+    "composition web",
+    {
+      name: "current_web_read",
+      input: { url: "http://127.0.0.1/article" },
+      search: "read public page",
+    },
+  ],
+  [
+    "composition web search",
+    { name: "current_web_search", input: { query: " " }, search: "search public web excerpts" },
+  ],
+]);
 
 const zeroUsage: AssistantMessage["usage"] = {
   input: 0,
@@ -56,6 +87,15 @@ function latestUserText(context: TranscriptContext): string {
     if (message?.role === "user") return contentText(message.content).trim().toLowerCase();
   }
   return "";
+}
+
+function isDecision(value: unknown): value is { decisionId: string } {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "decisionId" in value &&
+    typeof value.decisionId === "string"
+  );
 }
 
 function latestEchoResult(context: TranscriptContext): string | undefined {
@@ -304,19 +344,56 @@ function scriptedStream(
 
     const turnLog = process.env.DWELL_TEST_TURN_LOG;
     if (turnLog) await appendFile(turnLog, `${prompt}\n`, { mode: 0o600 });
-    if (prompt === "composition memory" || prompt === "composition library") {
-      const name = prompt === "composition memory" ? "memory_read" : "current_library_search";
-      const last = context.messages.at(-1);
+    const loadoutLog = process.env.DWELL_TEST_LOADOUT_LOG;
+    if (loadoutLog) {
+      const loadout = {
+        names: getCurrentTools(context.messages).map((tool) => tool.name),
+        prompt: getCurrentSystemPrompt(context.messages),
+      };
+      await appendFile(loadoutLog, `${JSON.stringify(loadout)}\n`, { mode: 0o600 });
+    }
+    if (prompt === "composition recommendations") {
+      const active = new Set(getCurrentTools(context.messages).map((tool) => tool.name));
+      const last = context.messages.filter((item) => item.role !== "system").at(-1);
+      if (last?.role === "toolResult" && last.toolName === "current_reading_respond") {
+        emitText(stream, message, "Choice recorded.", ["Choice recorded."]);
+      } else if (last?.role === "toolResult" && last.toolName === "current_reading_find") {
+        const result: unknown = JSON.parse(contentText(last.content));
+        if (!active.has("current_reading_respond") || !isDecision(result)) {
+          throw new Error("The saved recommendation is not ready for a choice.");
+        }
+        emitToolCall(stream, message, {
+          name: "current_reading_respond",
+          arguments: { decisionId: result.decisionId, rank: 1, action: "choose" },
+        });
+      } else if (active.has("current_reading_find")) {
+        emitToolCall(stream, message, { name: "current_reading_find", arguments: {} });
+      } else if (active.has("tool_search") && last?.role !== "toolResult") {
+        emitToolCall(stream, message, {
+          name: "tool_search",
+          arguments: { query: "recommend articles RSS", limit: 1 },
+        });
+      } else {
+        throw new Error("Reading recommendations not discoverable.");
+      }
+      return;
+    }
+    const composition = compositionTools.get(prompt);
+    if (composition) {
+      const { name, input, search } = composition;
+      const last = context.messages.filter((item) => item.role !== "system").at(-1);
+      const active = new Set(getCurrentTools(context.messages).map((tool) => tool.name));
       if (last?.role === "toolResult" && last.toolName === name) {
         emitText(stream, message, "Composition tool answered.", ["Composition tool answered."]);
-      } else {
+      } else if (active.has(name)) {
+        emitToolCall(stream, message, { name, arguments: input });
+      } else if (search && active.has("tool_search") && last?.role !== "toolResult") {
         emitToolCall(stream, message, {
-          name,
-          arguments:
-            name === "memory_read"
-              ? { id: "legacy-memory", expectedRevision: 1 }
-              : { query: "Synthetic composition fixture" },
+          name: "tool_search",
+          arguments: { query: search, limit: 1 },
         });
+      } else {
+        throw new Error(`Composition tool not available: ${name}`);
       }
       return;
     }

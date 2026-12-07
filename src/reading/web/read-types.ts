@@ -1,6 +1,7 @@
 export const READ_TIMEOUT_MS = 30_000;
 export const MAX_PAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_DOM_ELEMENTS = 30_000;
+export const DEFAULT_READ_CHARACTERS = 8_000;
 export const READ_ERROR_CODES = [
   "INVALID_INPUT",
   "BLOCKED_URL",
@@ -73,7 +74,8 @@ export function validateReadInput(value: unknown): ReadInput {
   if (url.href.length > 8_192) {
     throw new ReadError("INVALID_INPUT", "The normalized URL exceeds 8,192 characters.");
   }
-  const maxCharacters = input.maxCharacters === undefined ? 20_000 : input.maxCharacters;
+  const maxCharacters =
+    input.maxCharacters === undefined ? DEFAULT_READ_CHARACTERS : input.maxCharacters;
   if (
     typeof maxCharacters !== "number" ||
     !Number.isInteger(maxCharacters) ||

@@ -76,6 +76,10 @@ test("Reading exposes one browser/RPC tool surface and never appends Library car
     "current_web_read",
     "current_web_search",
   ]);
+  for (const [name, { definition }] of extension.tools) {
+    assert.equal(definition.exposure, "deferred", name);
+    assert.equal(definition.namespace?.name, name.startsWith("current_web_") ? "web" : "reading");
+  }
   assert.deepEqual([...extension.commands.keys()], ["reading"]);
   assert.equal(extension.entryRenderers?.size ?? 0, 0);
   const run = (name, input) => extension.tools.get(name).definition.execute("fixture", input);

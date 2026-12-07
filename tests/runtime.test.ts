@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { access, mkdir, readFile, realpath, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { type TestContext, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { rpcExtensions } from "../src/integrations/rpc-extensions.ts";
+import { openContentLibrary } from "../src/reading/library/index.ts";
+import { writeSources } from "../src/reading/reading/sources.ts";
+import { sourceIdFor } from "../src/reading/sources/import.ts";
 import { PiProcess } from "../src/runtime/pi-process.ts";
 import { isRecord } from "../src/runtime/pi-rpc.ts";
 import { createPiEnvironment, piTestLauncher } from "./fixtures/pi-environment.ts";
@@ -932,6 +937,185 @@ test("real Pi extension commands handle confirmation, cancellation, timeout and 
   assert.ok(timeoutNotices.includes("dwell-custom: unavailable"));
   custom();
   assert.equal((await pi.run("/dwell-notify")).outcome, "handled");
+});
+
+test("real Pi RPC defers Reading and Web until tool_search loads each capability", async (t) => {
+  const environment = await createPiEnvironment();
+  let running: PiProcess | undefined;
+  t.after(async () => {
+    try {
+      await running?.stop();
+    } finally {
+      await environment.cleanup();
+    }
+  });
+  const reading = join(environment.root, "library");
+  await writeSources(reading, []);
+  const adapter = rpcExtensions({ reading });
+  const report = join(environment.root, "loadouts.jsonl");
+  const options = {
+    ...piTestLauncher(),
+    cwd: environment.cwd,
+    sessionDirectory: environment.sessionDir,
+    env: { ...environment.env, ...adapter.env, DWELL_TEST_LOADOUT_LOG: report },
+    extensions: [environment.extensionPath, ...adapter.paths],
+    provider: "dwell-test",
+    model: "dwell-test",
+  };
+  const start = async (resumeFile?: string) => {
+    running = await PiProcess.start({ ...options, ...(resumeFile ? { resumeFile } : {}) });
+    return running;
+  };
+  const snapshots = async () => {
+    const lines = (await readFile(report, "utf8")).trim().split("\n");
+    return lines.map((line) => {
+      const row: unknown = JSON.parse(line);
+      assert.ok(isRecord(row) && typeof row.prompt === "string" && Array.isArray(row.names));
+      const names = row.names.filter((name): name is string => typeof name === "string");
+      return { names, prompt: row.prompt };
+    });
+  };
+  const pi = await start();
+  assert.equal((await pi.run("hello")).outcome, "completed");
+  const [first] = await snapshots();
+  assert.ok(first);
+  assert.deepEqual(
+    first.names.filter((name) => name.startsWith("current_")),
+    [],
+  );
+  assert.ok(first.names.includes("tool_search"), "enable Pi discovery without editing settings");
+  assert.doesNotMatch(first.prompt, /current_(?:source|reading|library|web)_/u);
+  assert.doesNotMatch(first.prompt, /Article bodies|RSS\/Atom|\bExa\b|Keep library-only/u);
+
+  assert.equal((await pi.run("composition library")).outcome, "completed");
+  assert.equal((await pi.run("composition web")).outcome, "completed");
+  assert.equal((await pi.run("composition web search")).outcome, "completed");
+  const afterDiscovery = await snapshots();
+  assert.match(afterDiscovery.at(-1)?.prompt ?? "", /Keep library-only requests offline/u);
+  const loadouts = afterDiscovery.map(({ names }) =>
+    names
+      .filter((name) => name.startsWith("current_"))
+      .sort()
+      .join(","),
+  );
+  assert.deepEqual(
+    loadouts.filter((names, i) => names !== loadouts[i - 1]),
+    [
+      "",
+      "current_library_search",
+      "current_library_search,current_web_read",
+      "current_library_search,current_web_read,current_web_search",
+    ],
+  );
+  const results = (await pi.getMessages()).filter((message) => message.role === "toolResult");
+  assert.deepEqual(
+    results.map(({ toolName }) => toolName),
+    [
+      "tool_search",
+      "current_library_search",
+      "tool_search",
+      "current_web_read",
+      "tool_search",
+      "current_web_search",
+    ],
+  );
+  assert.equal(results[1]?.isError, false);
+  assert.match(JSON.stringify(results[1]?.content), /Found 0 matching saved item/u);
+  assert.equal(results[3]?.isError, true);
+  assert.match(JSON.stringify(results[3]?.content), /BLOCKED_URL/u);
+  assert.equal(results[5]?.isError, true);
+  assert.match(JSON.stringify(results[5]?.content), /Query must contain/u);
+
+  const { sessionFile } = await pi.getState();
+  assert.ok(sessionFile);
+  await pi.stop();
+  const resumed = await start(sessionFile);
+  assert.equal((await resumed.run("hello")).outcome, "completed");
+  assert.deepEqual(
+    (await snapshots())
+      .at(-1)
+      ?.names.filter((name) => name.startsWith("current_"))
+      .sort(),
+    ["current_library_search", "current_web_read", "current_web_search"],
+  );
+  await resumed.stop();
+
+  const offline = await start();
+  assert.equal((await offline.run("/reading on")).outcome, "handled");
+  assert.equal((await offline.run("composition library")).outcome, "completed");
+  const offlineLoadout = (await snapshots()).at(-1);
+  assert.deepEqual(
+    offlineLoadout?.names.filter((name) => name.startsWith("current_")),
+    ["current_library_search"],
+  );
+  assert.equal((await offline.run("composition web")).outcome, "failed");
+  const blocked = (await offline.getMessages())
+    .filter((message) => message.role === "toolResult")
+    .at(-1);
+  assert.equal(blocked?.toolName, "tool_search");
+  assert.equal(blocked.isError, true);
+  assert.match(JSON.stringify(blocked.content), /Reading mode is on/u);
+  await offline.stop();
+
+  // The loopback feed cannot be fetched; preparation must use its saved snapshot.
+  const url = "http://127.0.0.1/feed";
+  const sourceId = sourceIdFor(url);
+  await writeSources(reading, [{ name: "Fixture", url, enabled: true }]);
+  const library = openContentLibrary({ root: reading });
+  const now = new Date().toISOString();
+  try {
+    await library.prepare({
+      sourceId,
+      attemptedAt: now,
+      issues: [],
+      save: {
+        requestedCount: 1,
+        startedAt: now,
+        batch: {
+          id: randomUUID(),
+          sourceId,
+          collectedAt: now,
+          failures: [],
+          stopReason: "complete",
+          items: [
+            {
+              sourceId,
+              externalId: "fixture",
+              url: "https://example.test/article",
+              title: "Fixture recommendation",
+              text: "Private synthetic article body",
+              discoveredAt: now,
+              retrievedAt: now,
+              sourceCompleteness: "unknown",
+              truncated: false,
+            },
+          ],
+        },
+      },
+    });
+  } finally {
+    await library.close();
+  }
+  const recommendations = await start();
+  assert.equal((await recommendations.run("composition recommendations")).outcome, "completed");
+  const feedback = (await recommendations.getMessages()).filter(
+    (message) => message.role === "toolResult",
+  );
+  assert.deepEqual(
+    feedback.map(({ toolName }) => toolName),
+    ["tool_search", "current_reading_find", "current_reading_respond"],
+  );
+  assert.match(JSON.stringify(feedback[1]?.content), /Fixture recommendation/u);
+  assert.doesNotMatch(JSON.stringify(feedback[1]?.content), /Private synthetic article body/u);
+  assert.equal(feedback[2]?.isError, false);
+  assert.match(JSON.stringify(feedback[2]?.content), /Recorded the selected recommendation/u);
+  assert.equal((await recommendations.run("composition web")).outcome, "failed");
+  const protectedResult = (await recommendations.getMessages())
+    .filter((message) => message.role === "toolResult")
+    .at(-1);
+  assert.equal(protectedResult?.toolName, "tool_search");
+  assert.equal(protectedResult.isError, true);
+  assert.match(JSON.stringify(protectedResult.content), /Automatic reading protection/u);
 });
 
 test("real Pi closes after its owner disappears and receives stdin EOF", {

@@ -30,14 +30,33 @@ function readingState({ sessionManager }: ExtensionContext): {
   return { manual: manual ?? false, evidence };
 }
 
+function activateTools(pi: ExtensionAPI, names: Iterable<string>): void {
+  const active = pi.getActiveTools();
+  const registered = new Set(pi.getAllTools().map((tool) => tool.name));
+  const missing = [...names].filter((name) => registered.has(name) && !active.includes(name));
+  if (missing.length > 0) pi.setActiveTools([...active, ...missing]);
+}
+
 /** Call before returning untrusted reading evidence in a model-visible result. */
 export function markReadingEvidence(pi: ExtensionAPI, ctx: ExtensionContext): void {
-  if (!readingState(ctx).evidence) pi.appendEntry(evidenceEntry, true);
+  const { manual, evidence } = readingState(ctx);
+  if (!evidence) pi.appendEntry(evidenceEntry, true);
+  if (!manual) activateTools(pi, readingWorkflowTools);
 }
 
 export function registerReadingMode(pi: ExtensionAPI): void {
   const offlineDescription =
     "search the local library. Read saved articles in Dwell's Library view.";
+  const restoreReadingTools = (ctx: ExtensionContext) => {
+    const { manual, evidence } = readingState(ctx);
+    if (manual) activateTools(pi, [offlineTool]);
+    else if (evidence) activateTools(pi, readingWorkflowTools);
+    else activateTools(pi, ["tool_search"]);
+  };
+  // Pi's CLI registers its generic discovery tool inactive. Explicitly enable
+  // it for normal chat, but never let protected turns discover unrelated tools.
+  pi.on("session_start", (_event, ctx) => restoreReadingTools(ctx));
+  pi.on("session_tree", (_event, ctx) => restoreReadingTools(ctx));
   pi.registerCommand("reading", {
     description: "Toggle offline reading tool access: /reading [on|off|status]",
     async handler(args, ctx) {
@@ -61,7 +80,10 @@ export function registerReadingMode(pi: ExtensionAPI): void {
           ctx.ui.notify("Usage: /reading [on|off|status]", "warning");
           return;
       }
-      if (next !== manual) pi.appendEntry(modeEntry, next);
+      if (next !== manual) {
+        pi.appendEntry(modeEntry, next);
+        restoreReadingTools(ctx);
+      }
       const message = next
         ? `Reading mode is on. The agent can only ${offlineDescription}`
         : evidence

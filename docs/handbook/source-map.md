@@ -3008,9 +3008,10 @@ Indexed **52 source files** and **738 callable explanations**.
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
 | [`readingState`](../../src/reading/pi/reading-mode.ts#L13) | Function | { sessionManager } | [Feature context](implementation/library.md#domain-processing) |
-| [`markReadingEvidence`](../../src/reading/pi/reading-mode.ts#L34) | Function | pi, ctx | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingMode`](../../src/reading/pi/reading-mode.ts#L38) | Function | pi | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingMode.handler`](../../src/reading/pi/reading-mode.ts#L43) | Method | args, ctx | [Feature context](implementation/library.md#domain-processing) |
+| [`activateTools`](../../src/reading/pi/reading-mode.ts#L33) | Function | pi, names | [Feature context](implementation/library.md#domain-processing) |
+| [`markReadingEvidence`](../../src/reading/pi/reading-mode.ts#L41) | Function | pi, ctx | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingMode`](../../src/reading/pi/reading-mode.ts#L47) | Function | pi | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingMode.handler`](../../src/reading/pi/reading-mode.ts#L62) | Method | args, ctx | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/tools.ts
 
@@ -3018,14 +3019,14 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`savedReferences`](../../src/reading/pi/tools.ts#L19) | Function | items | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools`](../../src/reading/pi/tools.ts#L23) | Function | pi, root | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute`](../../src/reading/pi/tools.ts#L91) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (2)`](../../src/reading/pi/tools.ts#L147) | Method | _toolCallId, params, signal, _onUpdate, ctx | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (3)`](../../src/reading/pi/tools.ts#L216) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (4)`](../../src/reading/pi/tools.ts#L258) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (5)`](../../src/reading/pi/tools.ts#L291) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`safeError`](../../src/reading/pi/tools.ts#L307) | Function | error | [Feature context](implementation/library.md#domain-processing) |
+| [`savedReferences`](../../src/reading/pi/tools.ts#L24) | Function | items | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools`](../../src/reading/pi/tools.ts#L28) | Function | pi, root | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute`](../../src/reading/pi/tools.ts#L93) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (2)`](../../src/reading/pi/tools.ts#L144) | Method | _toolCallId, params, signal, _onUpdate, ctx | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (3)`](../../src/reading/pi/tools.ts#L212) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (4)`](../../src/reading/pi/tools.ts#L251) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (5)`](../../src/reading/pi/tools.ts#L281) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`safeError`](../../src/reading/pi/tools.ts#L297) | Function | error | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/web-tools.ts
 
@@ -3033,9 +3034,9 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`registerWebTools`](../../src/reading/pi/web-tools.ts#L9) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`registerWebTools.execute`](../../src/reading/pi/web-tools.ts#L64) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`registerWebTools.execute (2)`](../../src/reading/pi/web-tools.ts#L131) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`registerWebTools`](../../src/reading/pi/web-tools.ts#L14) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute`](../../src/reading/pi/web-tools.ts#L67) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute (2)`](../../src/reading/pi/web-tools.ts#L133) | Method | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/reading/discover.ts
 
@@ -3215,10 +3216,10 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`ReadError.constructor`](../../src/reading/web/read-types.ts#L24) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
-| [`validateReadInput`](../../src/reading/web/read-types.ts#L49) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`abortFailure`](../../src/reading/web/read-types.ts#L88) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`abortable`](../../src/reading/web/read-types.ts#L95) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`ReadError.constructor`](../../src/reading/web/read-types.ts#L25) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
+| [`validateReadInput`](../../src/reading/web/read-types.ts#L50) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`abortFailure`](../../src/reading/web/read-types.ts#L90) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`abortable`](../../src/reading/web/read-types.ts#L97) | Function | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/web/read.ts
 

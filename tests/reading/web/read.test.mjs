@@ -12,8 +12,14 @@ test("Pi exposes public-page reading with a separate input and output contract",
   );
   assert.deepEqual(tool.prepareArguments({ url: " https://example.com/article#section " }), {
     url: "https://example.com/article",
-    maxCharacters: 20_000,
+    maxCharacters: 8_000,
   });
+  assert.equal(tool.parameters.properties.maxCharacters.default, 8_000);
+  assert.equal(
+    tool.prepareArguments({ url: "https://example.com/article", maxCharacters: 50_000 })
+      .maxCharacters,
+    50_000,
+  );
 });
 
 import { Readable } from "node:stream";
@@ -51,19 +57,24 @@ test("extracts HTML locally, preserves provenance, and never requests subresourc
 });
 
 test("preserves text and Markdown, limits Unicode output, and labels truncation", async (t) => {
-  const original = `# 原文\n\n${"🧪内容".repeat(1000)}`;
+  const original = `# 原文\n\n${"🧪内容".repeat(3000)}`;
   mockPages(t, {
     response: () => ({
       body: original,
       headers: { "content-type": "text/markdown; charset=utf-8" },
     }),
   });
-  const result = await invoke(t, { url: "https://example.com/doc.md", maxCharacters: 1000 });
-  const data = result.structuredContent;
-  assert.equal(data.contentKind, "plain-text");
-  assert.equal(data.text, [...original].slice(0, 1000).join(""));
-  assert.equal(data.truncated, true);
-  assert.equal(data.sourceCompleteness, "unknown");
+  for (const [maxCharacters, expected] of [
+    [undefined, 8000],
+    [1000, 1000],
+  ]) {
+    const result = await invoke(t, { url: "https://example.com/doc.md", maxCharacters });
+    const data = result.structuredContent;
+    assert.equal(data.contentKind, "plain-text");
+    assert.equal(data.text, [...original].slice(0, expected).join(""));
+    assert.equal(data.truncated, true);
+    assert.equal(data.sourceCompleteness, "unknown");
+  }
 });
 
 test("rejects invalid input and non-public literal destinations without connecting", async (t) => {

@@ -3,8 +3,8 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { Type } from "typebox";
 import type { ContentLibrary, ReadingDigestKey } from "../library/types.ts";
 import { MAX_DIGEST_CHARACTERS } from "../library/validation.mjs";
-import { cleanDisplayText } from "./cards.ts";
 import { markReadingEvidence } from "./reading-mode.ts";
+import { cleanDisplayText } from "./tool-results.ts";
 
 const MAX_BODY_CHARACTERS = 12000;
 // Bump when the prompt, input excerpt, or generation options change.
@@ -173,11 +173,8 @@ export function registerInterpreter(
           "reader-unavailable",
           "The configured reader model is unavailable or unsupported. No fallback is used.",
         );
-      if (ctx.mode !== "tui" && ctx.mode !== "rpc")
-        return response(
-          "not-confirmed",
-          "Interpretation requires a user confirmation in Pi TUI or RPC.",
-        );
+      if (ctx.mode !== "rpc")
+        return response("not-confirmed", "Interpretation requires user confirmation over RPC.");
 
       const cacheKey: ReadingDigestKey = {
         versionId: item.versionId,

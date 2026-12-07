@@ -2228,35 +2228,15 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | --- | --- | --- | --- |
 | [`registerLifecycle`](../../../../src/memory/pi/lifecycle.ts#L9) | Function | | [功能说明](implementation/memory.md#domain-processing) |
 
-## src/memory/pi/rendering.ts
-
-[src/memory/pi/rendering.ts](../../../../src/memory/pi/rendering.ts)
-
-| Symbol | Kind | Parameters or type | Explanation |
-| --- | --- | --- | --- |
-| [`fields`](../../../../src/memory/pi/rendering.ts#L12) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`strings`](../../../../src/memory/pi/rendering.ts#L17) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`literal`](../../../../src/memory/pi/rendering.ts#L24) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`words`](../../../../src/memory/pi/rendering.ts#L32) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`body`](../../../../src/memory/pi/rendering.ts#L36) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`candidates`](../../../../src/memory/pi/rendering.ts#L51) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`failure`](../../../../src/memory/pi/rendering.ts#L75) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`updated`](../../../../src/memory/pi/rendering.ts#L96) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`searchView`](../../../../src/memory/pi/rendering.ts#L110) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`readView`](../../../../src/memory/pi/rendering.ts#L131) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`renderers`](../../../../src/memory/pi/rendering.ts#L145) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`renderers.renderCall`](../../../../src/memory/pi/rendering.ts#L150) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`renderers.renderResult`](../../../../src/memory/pi/rendering.ts#L153) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-
 ## src/memory/pi/tools.ts
 
 [src/memory/pi/tools.ts](../../../../src/memory/pi/tools.ts)
 
-| Symbol | Kind | Parameters or type | Explanation |
+| 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`registerMemoryTools`](../../../../src/memory/pi/tools.ts#L48) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`registerMemoryTools.execute`](../../../../src/memory/pi/tools.ts#L59) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`registerMemoryTools.execute (2)`](../../../../src/memory/pi/tools.ts#L79) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`registerMemoryTools`](../../../../src/memory/pi/tools.ts#L47) | Function | pi, memoryTools | [功能说明](implementation/memory.md#domain-processing) |
+| [`registerMemoryTools.execute`](../../../../src/memory/pi/tools.ts#L57) | Method | _toolCallId, parameters, signal | [功能说明](implementation/memory.md#domain-processing) |
+| [`registerMemoryTools.execute (2)`](../../../../src/memory/pi/tools.ts#L76) | Method | _toolCallId, parameters, signal | [功能说明](implementation/memory.md#domain-processing) |
 
 ## src/memory/retention/coordinator.ts
 
@@ -2959,10 +2939,9 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 [src/reading/index.ts](../../../../src/reading/index.ts)
 
-| Symbol | Kind | Parameters or type | Explanation |
+| 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`piCurrent`](../../../../src/reading/index.ts#L6) | Function | pi | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReading`](../../../../src/reading/index.ts#L10) | Function | pi, options | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReading`](../../../../src/reading/index.ts#L7) | Function | pi, root | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/library/index.ts
 
@@ -2998,83 +2977,57 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 [src/reading/library/types.ts](../../../../src/reading/library/types.ts)
 
-## src/reading/pi/cards.ts
+## src/reading/pi/tool-results.ts
 
-[src/reading/pi/cards.ts](../../../../src/reading/pi/cards.ts)
+[src/reading/pi/tool-results.ts](../../../../src/reading/pi/tool-results.ts)
 
-| Symbol | Kind | Parameters or type | Explanation |
+| 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`cleanDisplayText`](../../../../src/reading/pi/cards.ts#L54) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`shortExcerpt`](../../../../src/reading/pi/cards.ts#L63) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`receipt`](../../../../src/reading/pi/cards.ts#L72) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerLocalCards`](../../../../src/reading/pi/cards.ts#L113) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`cleanDisplayText`](../../../../src/reading/pi/tool-results.ts#L35) | Function | text | [功能说明](implementation/library.md#domain-processing) |
+| [`receipt`](../../../../src/reading/pi/tool-results.ts#L45) | Function | source, count, message, extra | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/interpreter.ts
 
 [src/reading/pi/interpreter.ts](../../../../src/reading/pi/interpreter.ts)
 
-| Symbol | Kind | Parameters or type | Explanation |
+| 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`response`](../../../../src/reading/pi/interpreter.ts#L19) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`allowedModel`](../../../../src/reading/pi/interpreter.ts#L28) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`modelIdentity`](../../../../src/reading/pi/interpreter.ts#L39) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`chatIdentity`](../../../../src/reading/pi/interpreter.ts#L43) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`alreadyShared`](../../../../src/reading/pi/interpreter.ts#L47) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`approvedChat`](../../../../src/reading/pi/interpreter.ts#L56) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`wouldReplayDigest`](../../../../src/reading/pi/interpreter.ts#L68) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`notifyBlocked`](../../../../src/reading/pi/interpreter.ts#L73) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerInterpreter`](../../../../src/reading/pi/interpreter.ts#L81) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerInterpreter.execute`](../../../../src/reading/pi/interpreter.ts#L135) | Method | | [功能说明](implementation/library.md#domain-processing) |
-
-## src/reading/pi/reader.ts
-
-[src/reading/pi/reader.ts](../../../../src/reading/pi/reader.ts)
-
-| Symbol | Kind | Parameters or type | Explanation |
-| --- | --- | --- | --- |
-| [`openLocalReader`](../../../../src/reading/pi/reader.ts#L8) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`openLocalReader.render`](../../../../src/reading/pi/reader.ts#L35) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`openLocalReader.handleInput`](../../../../src/reading/pi/reader.ts#L46) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`openLocalReader.invalidate`](../../../../src/reading/pi/reader.ts#L67) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`openLocalReader.dispose`](../../../../src/reading/pi/reader.ts#L70) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`response`](../../../../src/reading/pi/interpreter.ts#L19) | Function | status, message, result | [功能说明](implementation/library.md#domain-processing) |
+| [`allowedModel`](../../../../src/reading/pi/interpreter.ts#L28) | Function | model | [功能说明](implementation/library.md#domain-processing) |
+| [`modelIdentity`](../../../../src/reading/pi/interpreter.ts#L39) | Function | model | [功能说明](implementation/library.md#domain-processing) |
+| [`chatIdentity`](../../../../src/reading/pi/interpreter.ts#L43) | Function | model | [功能说明](implementation/library.md#domain-processing) |
+| [`alreadyShared`](../../../../src/reading/pi/interpreter.ts#L47) | Function | ctx, key | [功能说明](implementation/library.md#domain-processing) |
+| [`approvedChat`](../../../../src/reading/pi/interpreter.ts#L56) | Function | { sessionManager } | [功能说明](implementation/library.md#domain-processing) |
+| [`wouldReplayDigest`](../../../../src/reading/pi/interpreter.ts#L68) | Function | ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`notifyBlocked`](../../../../src/reading/pi/interpreter.ts#L73) | Function | ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`registerInterpreter`](../../../../src/reading/pi/interpreter.ts#L81) | Function | pi, library, sessionSignal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerInterpreter.execute`](../../../../src/reading/pi/interpreter.ts#L135) | Method | _id, selection, caller, _onUpdate, ctx | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/reading-mode.ts
 
 [src/reading/pi/reading-mode.ts](../../../../src/reading/pi/reading-mode.ts)
 
-| Symbol | Kind | Parameters or type | Explanation |
+| 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`readingState`](../../../../src/reading/pi/reading-mode.ts#L13) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`markReadingEvidence`](../../../../src/reading/pi/reading-mode.ts#L34) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingMode`](../../../../src/reading/pi/reading-mode.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingMode.handler`](../../../../src/reading/pi/reading-mode.ts#L44) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`readingState`](../../../../src/reading/pi/reading-mode.ts#L13) | Function | { sessionManager } | [功能说明](implementation/library.md#domain-processing) |
+| [`markReadingEvidence`](../../../../src/reading/pi/reading-mode.ts#L34) | Function | pi, ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingMode`](../../../../src/reading/pi/reading-mode.ts#L38) | Function | pi | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingMode.handler`](../../../../src/reading/pi/reading-mode.ts#L43) | Method | args, ctx | [功能说明](implementation/library.md#domain-processing) |
 
-## src/reading/pi/source-menu.ts
+## src/reading/pi/tools.ts
 
-[src/reading/pi/source-menu.ts](../../../../src/reading/pi/source-menu.ts)
+[src/reading/pi/tools.ts](../../../../src/reading/pi/tools.ts)
 
-| Symbol | Kind | Parameters or type | Explanation |
+| 符号 | 类型 | 参数或类型 | 说明 |
 | --- | --- | --- | --- |
-| [`displayName`](../../../../src/reading/pi/source-menu.ts#L8) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`sourceLabel`](../../../../src/reading/pi/source-menu.ts#L12) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`displayError`](../../../../src/reading/pi/source-menu.ts#L17) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSourceMenu`](../../../../src/reading/pi/source-menu.ts#L23) | Function | | [功能说明](implementation/library.md#domain-processing) |
-
-## src/reading/pi/sources.ts
-
-[src/reading/pi/sources.ts](../../../../src/reading/pi/sources.ts)
-
-| Symbol | Kind | Parameters or type | Explanation |
-| --- | --- | --- | --- |
-| [`savedReferences`](../../../../src/reading/pi/sources.ts#L28) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources`](../../../../src/reading/pi/sources.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources.execute`](../../../../src/reading/pi/sources.ts#L130) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources.execute (2)`](../../../../src/reading/pi/sources.ts#L189) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources.execute (3)`](../../../../src/reading/pi/sources.ts#L281) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources.execute (4)`](../../../../src/reading/pi/sources.ts#L328) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources.execute (5)`](../../../../src/reading/pi/sources.ts#L371) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`registerSources.execute (6)`](../../../../src/reading/pi/sources.ts#L435) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`safeError`](../../../../src/reading/pi/sources.ts#L451) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`savedReferences`](../../../../src/reading/pi/tools.ts#L19) | Function | items | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools`](../../../../src/reading/pi/tools.ts#L23) | Function | pi, root | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute`](../../../../src/reading/pi/tools.ts#L91) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (2)`](../../../../src/reading/pi/tools.ts#L147) | Method | _toolCallId, params, signal, _onUpdate, ctx | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (3)`](../../../../src/reading/pi/tools.ts#L216) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (4)`](../../../../src/reading/pi/tools.ts#L258) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (5)`](../../../../src/reading/pi/tools.ts#L291) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`safeError`](../../../../src/reading/pi/tools.ts#L307) | Function | error | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/web-tools.ts
 

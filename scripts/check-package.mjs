@@ -126,6 +126,8 @@ try {
     "src/memory/index.ts",
     "src/reading/index.ts",
     "src/reading/library/index.ts",
+    "src/reading/pi/tools.ts",
+    "src/reading/pi/tool-results.ts",
     ...readingJavaScript,
     "README.md",
     "docs/i18n/zh-CN/README.md",

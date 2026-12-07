@@ -752,6 +752,18 @@
 
 四个配置组合：standalone、Distill only、Current only、both。覆盖 native turn、history、shared name、restart、exact-version reference、Pi context 保持独立，以及 source-read/child reservation 的释放。
 
+## tests/memory/integration/memory-rpc-tools.test.mjs
+
+[查看源码](../../../../tests/memory/integration/memory-rpc-tools.test.mjs)
+
+- 通过 Pi 加载托管 Memory adapter，验证 JSON 文本、结构化 details 和 revision 冲突，不依赖自定义渲染器。
+
+## tests/reading/reading/rpc-adapter.test.mjs
+
+[查看源码](../../../../tests/reading/reading/rpc-adapter.test.mjs)
+
+- 检查 Reading 工具列表，验证 Library 搜索不传送已保存的正文，且重复添加禁用来源不会更改其状态或提示使用已移除的菜单。
+
 ## tests/history-retirement.test.ts
 
 [查看测试](../../../../tests/history-retirement.test.ts)

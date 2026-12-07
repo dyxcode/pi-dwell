@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { openHostStorageV1, type HostStorageV1 } from "../src/memory/host-storage.ts";
 import { SQLiteMemoryStore } from "../src/memory/storage/store.ts";
 import { type ContentLibrary, openContentLibrary } from "../src/reading/library/index.ts";
+import { writeSources } from "../src/reading/reading/sources.ts";
 import { startHost, type RunningHost } from "../src/server/http.ts";
 import { isSessionInfo } from "../src/shared/sessions.ts";
 import { isTurnInfo, type TurnInfo } from "../src/shared/turns.ts";
@@ -55,6 +56,7 @@ for (const configuration of cases) {
     let exactReference: { binding: string; itemId: string; versionId: string } | undefined;
     let latestVersionId: string | undefined;
     if (configuration.withCurrent) {
+      await writeSources(currentRoot, []);
       writer = openContentLibrary({ root: currentRoot });
       const original = await saveCurrentVersion(writer, "article-one", "Original exact version.");
       const latest = await saveCurrentVersion(writer, "article-one", "Newer current version.");

@@ -57,7 +57,7 @@ The browser uses Dwell's authenticated HTTP boundary for browsing, search, and r
 
 ## Memory processing and source access
 
-The in-repository Memory module contains the Distill implementation. Its Pi adapter registers recall tools and lifecycle handlers. Recall only reads the selected store; the consolidation coordinator separately claims eligible source work, builds bounded evidence from saved Pi entries, and uses the configured model to propose changes. A proposal does not write on its own: the store validates source identity, evidence and record revisions before committing changes.
+The in-repository Memory module contains the Distill implementation. Its Pi adapter registers recall tools and lifecycle handlers. Recall tools return the same bounded JSON text and structured details without a terminal renderer. Recall only reads the selected store; the consolidation coordinator separately claims eligible source work, builds bounded evidence from saved Pi entries, and uses the configured model to propose changes. A proposal does not write on its own: the store validates source identity, evidence and record revisions before committing changes.
 
 Source handling shares a protection protocol with retention. A reader reserves a source while opening or processing it; cleanup needs exclusive access and checks eligibility before changing the file. Store schema validation and migrations stay in the Memory module. The Web reader opens the store independently of any Pi session. When starting a managed session, the host loads the bundled Memory adapter with that same database path.
 

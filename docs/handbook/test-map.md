@@ -664,6 +664,18 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 Four configurations: standalone, Distill only, Current only, and both. Covers native turns, history, shared names, restart, exact-version references, unchanged Pi context, and source-read/child reservation release.
 
+## tests/memory/integration/memory-rpc-tools.test.mjs
+
+[Open source](../../tests/memory/integration/memory-rpc-tools.test.mjs)
+
+- Loads the hosted Memory adapter through Pi and verifies exact JSON text, structured details, and revision conflicts without custom renderers.
+
+## tests/reading/reading/rpc-adapter.test.mjs
+
+[Open source](../../tests/reading/reading/rpc-adapter.test.mjs)
+
+- Checks the Reading tool list, searches a saved Library item without exposing its body, and verifies that adding an existing disabled source does not change it or direct the user to a removed menu.
+
 ## tests/history-retirement.test.ts
 
 [Open source](../../tests/history-retirement.test.ts)

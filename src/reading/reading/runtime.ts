@@ -15,7 +15,7 @@ export class PreparationRuntime {
   constructor(
     root: string,
     library: ContentLibrary,
-    onPrepared: (result: PreparationResult) => void,
+    onPrepared: (result: PreparationResult) => void = () => {},
     onError: (error: unknown) => void = () => {},
   ) {
     this.root = root;

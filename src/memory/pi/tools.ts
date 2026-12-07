@@ -6,7 +6,6 @@ import {
   memorySearchGuidance,
   memorySearchTermsDescription,
 } from "../memory/retrieval.ts";
-import { memoryReadRenderers, memorySearchRenderers } from "./rendering.ts";
 
 const searchParameters = Type.Object(
   {
@@ -47,7 +46,6 @@ const searchGuidelines = [
 
 export function registerMemoryTools(pi: ExtensionAPI, memoryTools: MemoryTools): void {
   pi.registerTool({
-    ...memorySearchRenderers,
     name: "memory_search",
     label: "Search memories",
     description: memorySearchDescription,
@@ -62,7 +60,6 @@ export function registerMemoryTools(pi: ExtensionAPI, memoryTools: MemoryTools):
   });
 
   pi.registerTool({
-    ...memoryReadRenderers,
     name: "memory_read",
     label: "Read a memory",
     description:

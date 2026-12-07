@@ -26,7 +26,7 @@ The [source atlas](source-map.md) inventories every source file and its named de
 
 ## Toolchain and configuration
 
-[`package.json`](../../package.json) declares an ESM private package, MIT license, Node >=22.19.0, exact dependency pins, and command scripts. [`package-lock.json`](../../package-lock.json) locks the transitive graph. `marked` is the runtime Markdown parser; Pi packages are development dependencies for exact-version tests/types, while hosted execution uses an externally configured Pi binary.
+[`package.json`](../../package.json) declares an ESM private package, MIT license, Node >=22.19.0, exact dependency pins, and command scripts. [`package-lock.json`](../../package-lock.json) locks the transitive graph. `marked` is the runtime Markdown parser. Bundled adapters use pinned Pi packages; hosted execution still uses the configured Pi launcher. Dwell does not declare or import `@earendil-works/pi-tui` directly, but the pinned Pi coding agent requires it as a transitive dependency.
 
 [`.npmrc`](../../.npmrc) sets exact dependency saving, disables lifecycle scripts, and disables automatic audit/funding output. Use `npm ci --ignore-scripts` for a lockfile-based installation. This repository defines no npm publication workflow.
 

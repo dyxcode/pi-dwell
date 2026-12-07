@@ -2,9 +2,9 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 
 const modeEntry = "pi-current-reading-mode";
 const evidenceEntry = "pi-current-model-visible-reading-evidence";
-const offlineTools = new Set(["current_library_search", "current_library_read"]);
+const offlineTool = "current_library_search";
 const readingWorkflowTools = new Set([
-  ...offlineTools,
+  offlineTool,
   "current_reading_find",
   "current_reading_interpret",
   "current_reading_respond",
@@ -35,10 +35,9 @@ export function markReadingEvidence(pi: ExtensionAPI, ctx: ExtensionContext): vo
   if (!readingState(ctx).evidence) pi.appendEntry(evidenceEntry, true);
 }
 
-export function registerReadingMode(pi: ExtensionAPI, hosted = false): void {
-  const offlineDescription = hosted
-    ? "search the local library. Read saved articles in Dwell's Library view."
-    : "search the local library or open a saved article.";
+export function registerReadingMode(pi: ExtensionAPI): void {
+  const offlineDescription =
+    "search the local library. Read saved articles in Dwell's Library view.";
   pi.registerCommand("reading", {
     description: "Toggle offline reading tool access: /reading [on|off|status]",
     async handler(args, ctx) {
@@ -73,7 +72,7 @@ export function registerReadingMode(pi: ExtensionAPI, hosted = false): void {
   });
 
   pi.on("tool_call", (event, ctx) => {
-    if (offlineTools.has(event.toolName)) return;
+    if (event.toolName === offlineTool) return;
     const { manual, evidence } = readingState(ctx);
     if (manual)
       return {

@@ -13,6 +13,7 @@ import {
   openContentLibrary,
   type SaveRequest,
 } from "../src/reading/library/index.ts";
+import { writeSources } from "../src/reading/reading/sources.ts";
 import { startHost } from "../src/server/http.ts";
 import { createHttpsProxy, type HttpsProxyFixture } from "../tests/fixtures/https-proxy.ts";
 import { createPiEnvironment } from "../tests/fixtures/pi-environment.ts";
@@ -1781,6 +1782,7 @@ async function runCurrentLibraryBrowserAcceptance(executable: string): Promise<v
   try {
     await mkdir(currentRoot, { recursive: true, mode: 0o700 });
     const canonicalRoot = await realpath(currentRoot);
+    await writeSources(canonicalRoot, []);
     writer = openContentLibrary({ root: canonicalRoot });
     const oldVersion = await saveCurrentBrowserVersion(
       writer,
@@ -2550,6 +2552,7 @@ async function runMemoryBrowserAcceptance(executable: string): Promise<void> {
     await mkdir(currentRootPath, { recursive: true, mode: 0o700 });
     await mkdir(directoryPath, { recursive: true, mode: 0o700 });
     const currentRoot = await realpath(currentRootPath);
+    await writeSources(currentRoot, []);
     const directory = await realpath(directoryPath);
     const integrations: MemoryBrowserIntegrations = { currentRoot, distillDatabase };
 

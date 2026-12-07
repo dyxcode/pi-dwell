@@ -55,7 +55,7 @@ This division keeps Dwell's conversation usable without Current and keeps refere
 
 The in-repository Reading module contains the Current implementation. Source preparation refreshes feeds, discovers entries, and saves results through the library service. Page extraction and SQLite operations run in separate workers. The library service keeps item versions, recommendation feedback, and cached digests with the source data, not in the Dwell session catalog.
 
-Dwell loads the hosted Reading adapter against the same validated root as the Web Library. Local searches return references, and recommendations can return bounded titles without including article bodies. The hosted adapter does not register article interpretation, the terminal reader, or the source menu. The browser reads saved content directly through the Library API; it does not send article bodies to Pi.
+Dwell loads the hosted Reading adapter against the same validated root as the Web Library. Local searches return references, and recommendations can return bounded titles without including article bodies. The browser reads saved content directly through the Library API without sending article bodies to Pi. The interpreter remains unregistered until Dwell can obtain explicit consent for a transfer.
 
 <a id="verification"></a>
 

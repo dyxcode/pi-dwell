@@ -187,7 +187,7 @@ Keep the same binding for the same canonical root. Dwell rejects a binding that 
 
 Browse or search **Library** in the sidebar, then select an item to read its exact version in the main column. Candidates show **Article text has not been saved.** and a discovery date. Use **Source ↗** to open the original page. With a session selected, use **Attach** to save the exact item/version reference, including a confirmed candidate. Select **Attached** to remove it. This leaves the Pi prompt unchanged and does not fetch candidate text. Saved references remain available for listing and removal when Current is configured but temporarily unavailable.
 
-Hosted chat uses the same Library for local search, source discovery, and recommendation feedback. Read saved articles in the Web Library; hosted chat does not expose the terminal reader, the `/source` menu, or article interpretation.
+Hosted chat uses the same Library for local search, source discovery, and recommendation feedback. Read saved articles in the Web Library. Chat does not interpret saved articles or toggle existing sources.
 
 `current` and `distill` can share one version 2 file. **Existing version 1 files still work without edits:** Dwell preserves the store paths and binding, ignores the legacy `module` paths, and does not rewrite the file. See [Library access](implementation/library.md) and [history cleanup](implementation/history-retirement.md).
 

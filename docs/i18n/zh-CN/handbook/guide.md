@@ -138,7 +138,7 @@ Dwell 内置 Current 内容库适配器。在 `integrations.json` 中，`root` �
 
 在侧栏浏览或搜索 **Library**，选中条目后在主阅读栏读取其精确版本。候选条目显示 **Article text has not been saved.** 和发现日期。用 **Source ↗** 打开原始页面。选中会话后，用 **Attach** 保存条目的精确版本引用（也支持已确认的候选条目）；用 **Attached** 移除引用。该操作不会改变 Pi prompt，也不会获取 candidate text。已配置的 Current 暂不可用时，仍可查看和移除已保存的引用。
 
-托管聊天使用同一个 Library 执行本地搜索、来源发现和推荐反馈。阅读已保存的文章请用 Web Library；托管聊天不提供终端 reader、`/source` 菜单或文章解读。
+托管聊天使用同一个 Library 执行本地搜索、来源发现和推荐反馈。阅读已保存的文章请用 Web Library。聊天不提供文章解读，也不能切换已有来源的启用状态。
 
 `current` 和 `distill` 可以放在同一个 version 2 配置文件里。**已有的 version 1 配置不用手改：** Dwell 会沿用数据路径和 `binding`，忽略原来的 `module` 路径，也不会改写文件。详见 [Library](implementation/library.md) 与[历史清理](implementation/history-retirement.md)。
 

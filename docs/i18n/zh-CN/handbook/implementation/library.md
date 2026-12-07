@@ -55,7 +55,7 @@ Host adapter 直接调用内置 Reading 模块，同时把内容语义和存储�
 
 仓库内的 Reading 模块包含 Current 实现。来源准备负责刷新 feed、发现条目，再通过 Library 服务保存结果。页面提取和 SQLite 操作分别由独立 worker 执行。文章版本、推荐反馈和 digest 缓存与来源数据一起保存，不进入 Dwell 的 session catalog。
 
-Dwell 为托管 Reading adapter 和 Web Library 使用同一个经过验证的存储根目录。本地搜索返回引用，推荐可返回长度受限的标题，不传送文章正文。托管 adapter 不注册文章解读、终端阅读器或来源菜单。浏览器通过 Library API 直接读取已保存的内容，不将正文交给 Pi。
+Dwell 为托管 Reading adapter 和 Web Library 使用同一个经过验证的存储根目录。本地搜索返回引用，推荐可返回长度受限的标题，不传送文章正文。浏览器通过 Library API 直接读取已保存的内容，不将正文交给 Pi。等 Dwell 能明确取得用户同意后，才会注册文章解读工具。
 
 <a id="verification"></a>
 

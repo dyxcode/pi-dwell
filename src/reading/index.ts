@@ -1,14 +1,12 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { registerReadingMode } from "./pi/reading-mode.ts";
-import { registerSources, type SourceToolOptions } from "./pi/sources.ts";
+import { registerReadingTools } from "./pi/tools.ts";
 import { registerWebTools } from "./pi/web-tools.ts";
+import { dataRoot } from "./sources/paths.ts";
 
-export default async function piCurrent(pi: ExtensionAPI): Promise<void> {
-  registerReading(pi);
-}
-
-export function registerReading(pi: ExtensionAPI, options?: SourceToolOptions): void {
-  registerSources(pi, options);
+export default function registerReading(pi: ExtensionAPI, root = dataRoot()): void {
+  registerReadingTools(pi, root);
   registerWebTools(pi);
-  registerReadingMode(pi, options?.presentation === "hosted");
+  registerReadingMode(pi);
+  // Do not register interpretation until Dwell provides an explicit consent flow.
 }

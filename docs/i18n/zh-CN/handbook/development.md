@@ -32,7 +32,7 @@
 
 ## 工具链和配置
 
-[`package.json`](../../../../package.json) 声明 ESM private package、MIT license、Node >=22.19.0、精确的 dependency pins 和 command scripts。[`package-lock.json`](../../../../package-lock.json) 锁定 transitive graph。`marked` 是 runtime Markdown parser；Pi packages 是用于 exact-version tests/types 的 development dependencies，而 hosted execution 使用外部配置的 Pi binary。
+[`package.json`](../../../../package.json) 声明 ESM private package、MIT license、Node >=22.19.0、精确的 dependency pins 和 command scripts。[`package-lock.json`](../../../../package-lock.json) 锁定 transitive graph。`marked` 是运行时的 Markdown parser。内置 adapter 使用固定版本的 Pi packages，托管执行仍使用已配置的 Pi launcher。Dwell 不再直接声明或导入 `@earendil-works/pi-tui`，但固定版本的 Pi coding agent 仍通过传递依赖使用它。
 
 [`.npmrc`](../../../../.npmrc) 设置 exact dependency saving、禁用 lifecycle scripts，并禁用自动 audit/funding output。使用 `npm ci --ignore-scripts` 按 lockfile 安装。该 repository 未定义 npm publication workflow。
 

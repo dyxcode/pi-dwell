@@ -4,7 +4,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { SQLiteContentLibrary } from "../library/store.ts";
 import { type LibraryItem, readingActions } from "../library/types.ts";
 import { readingResponse } from "../library/validation.mjs";
-import { selectPreparedReading } from "../reading/discover.ts";
+import { type DiscoveryResult, rankPreparedReading } from "../reading/discover.ts";
 import { PreparationRuntime } from "../reading/runtime.ts";
 import { addSource } from "../reading/sources.ts";
 import { markReadingEvidence } from "./reading-mode.ts";
@@ -143,16 +143,22 @@ export function registerReadingTools(pi: ExtensionAPI, root: string): void {
     outputSchema: localResultSchema,
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const run = operation(signal);
-      let result: ReturnType<typeof selectPreparedReading>;
+      let result: DiscoveryResult;
       let decisionId: string;
       let references: ReturnType<typeof savedReferences>;
       try {
         const prepared = await preparation.ensure(run.signal);
         current(run);
-        result = selectPreparedReading(prepared, params);
+        result = await rankPreparedReading(library, prepared, params, run.signal);
+        current(run);
         references = savedReferences(result.items.map(({ item }) => item));
         decisionId = await library.recordReadingDecision(
-          { terms: params.terms ?? [], limit: params.limit ?? 5, references },
+          {
+            terms: params.terms ?? [],
+            limit: params.limit ?? 5,
+            references,
+            policyId: result.policyId,
+          },
           run.signal,
         );
         current(run);

@@ -79,7 +79,7 @@ test("a matching candidate at position 20 can win when the result limit is one",
   assert.equal(requests.length, 1);
 });
 
-test("mixed discovery orders by date within feeds and selects sources round-robin", async (t) => {
+test("mixed discovery balances freshness and source diversity without history", async (t) => {
   const f = await setup(t);
   const firstUrl = "https://feeds.example.test/first.xml";
   const secondUrl = "https://feeds.example.test/second.xml";
@@ -111,12 +111,108 @@ test("mixed discovery orders by date within feeds and selects sources round-robi
   assert.deepEqual(
     result.items.map(({ item: saved, sourceName }) => [sourceName, saved.externalId]),
     [
-      ["First", "first-new"],
       ["Second", "second-new"],
-      ["First", "first-missing-a"],
+      ["First", "first-new"],
       ["Second", "second-old"],
+      ["First", "first-missing-a"],
       ["First", "first-missing-b"],
     ],
+  );
+});
+
+async function expose(library, items) {
+  return library.recordReadingDecision({
+    terms: [],
+    limit: items.length,
+    references: items.map(({ itemId, versionId }) => ({ itemId, versionId })),
+  });
+}
+
+test("a second five-item slate cools recent exposures and backfills when supply is thin", async (t) => {
+  const { library } = await setup(t);
+  const url = "https://feeds.example.test/rotation.xml";
+  feedPages(
+    t,
+    new Map([[url, rss(Array.from({ length: 11 }, (_, i) => item({ id: `entry-${i}` })))]]),
+  );
+  const find = () => discoverReading(library, [source("Rotation", url)], { limit: 5 });
+  const first = (await find()).items.map(({ item: saved }) => saved);
+  await expose(library, first);
+  const second = (await find()).items.map(({ item: saved }) => saved);
+  assert.equal(second.length, 5);
+  assert.ok(second.every((picked) => first.every((shown) => picked.itemId !== shown.itemId)));
+  await expose(library, second);
+  const third = (await find()).items.map(({ item: saved }) => saved);
+  assert.equal(third.length, 5);
+  assert.ok([...first, ...second].every((shown) => shown.itemId !== third[0].itemId));
+});
+
+test("disliked items are excluded even from a one-item topic slate", async (t) => {
+  const { library } = await setup(t);
+  const url = "https://feeds.example.test/feedback.xml";
+  feedPages(
+    t,
+    new Map([[url, rss([item({ id: "target", title: "Exact query" }), item({ id: "other" })])]]),
+  );
+  const find = () =>
+    discoverReading(library, [source("Feedback", url)], { terms: ["exact query"], limit: 1 });
+  const [first] = (await find()).items;
+  assert.equal(first.item.externalId, "target");
+  const decisionId = await expose(library, [first.item]);
+  await library.recordReadingResponse({ decisionId, rank: 1, action: "choose" });
+  await library.recordReadingResponse({ decisionId, rank: 1, action: "dislike" });
+  assert.deepEqual((await find()).items, []);
+});
+
+test("positive history lifts a source without beating the current intent or filling exploration slots", async (t) => {
+  const { library } = await setup(t);
+  const newUrl = "https://feeds.example.test/new.xml";
+  const likedUrl = "https://feeds.example.test/liked.xml";
+  const known = Array.from({ length: 9 }, (_, i) =>
+    item({ id: `known-${i}`, title: `Target favorite ${i}` }),
+  );
+  feedPages(
+    t,
+    new Map([
+      [
+        newUrl,
+        rss([
+          item({ id: "cold", title: "Target fresh" }),
+          item({ id: "exact", title: "Target exact" }),
+        ]),
+      ],
+      [
+        likedUrl,
+        rss([...known, ...Array.from({ length: 11 }, (_, i) => item({ id: `history-${i}` }))]),
+      ],
+    ]),
+  );
+  const sources = [source("Unfamiliar", newUrl), source("Liked", likedUrl)];
+  await discoverReading(library, sources, { limit: 1 });
+  const history = (await library.prepared(sourceIdFor(likedUrl))).batch.items.filter(
+    ({ externalId }) => externalId.startsWith("history"),
+  );
+  for (const group of [history.slice(0, 10), history.slice(10)]) {
+    const decisionId = await expose(library, group);
+    for (const [i] of group.entries()) {
+      await library.recordReadingResponse({ decisionId, rank: i + 1, action: "choose" });
+      await library.recordReadingResponse({ decisionId, rank: i + 1, action: "like" });
+    }
+  }
+  const single = await discoverReading(library, sources, { terms: ["target"], limit: 1 });
+  assert.equal(single.items.length, 1);
+  assert.equal(single.items[0].sourceName, "Liked");
+  const intent = await discoverReading(library, sources, { terms: ["target", "exact"], limit: 1 });
+  assert.equal(intent.items[0].item.externalId, "exact");
+  const slate = await discoverReading(library, sources, { terms: ["target"], limit: 5 });
+  assert.deepEqual(
+    slate.items.map(({ sourceName }) => sourceName),
+    ["Liked", "Liked", "Liked", "Liked", "Unfamiliar"],
+  );
+  const again = await discoverReading(library, sources, { terms: ["target"], limit: 5 });
+  assert.deepEqual(
+    again.items.map(({ item: saved }) => saved.itemId),
+    slate.items.map(({ item: saved }) => saved.itemId),
   );
 });
 

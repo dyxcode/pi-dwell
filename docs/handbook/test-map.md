@@ -340,34 +340,34 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 [Open source](../../tests/runtime.test.ts)
 
-- [native Pi resource loading discovers trusted global and project resources and refreshes on reopen](../../tests/runtime.test.ts#L125)
-- [native Pi project trust excludes project resources when the global default is never](../../tests/runtime.test.ts#L238)
-- [native context loading includes global and ancestors across a Git root once, in order](../../tests/runtime.test.ts#L278)
-- [native context loading deduplicates the agent directory when it is also an ancestor](../../tests/runtime.test.ts#L333)
-- [sessions without context files retain Pi's default prompt and complete turns](../../tests/runtime.test.ts#L350)
-- [native context remains additive to global SYSTEM and APPEND_SYSTEM customization](../../tests/runtime.test.ts#L359)
-- [native defaults and model changes work without changing global Pi settings](../../tests/runtime.test.ts#L377)
-- [Pi thinking capabilities are model-specific, clamped, and restored from the session transcript](../../tests/runtime.test.ts#L395)
-- [reopening a saved Pi transcript keeps its native model and thinking despite stale launch selections](../../tests/runtime.test.ts#L421)
-- [real Pi performs a tool turn, saves history, and reopens the same session](../../tests/runtime.test.ts#L438)
-- [startRun exposes prompt acceptance separately from settled outcome](../../tests/runtime.test.ts#L479)
-- [extension-handled no-op and custom input stay truthful without a model turn](../../tests/runtime.test.ts#L501)
-- [a handled input that starts native work before acknowledgement transfers run ownership](../../tests/runtime.test.ts#L525)
-- [a native follow-up before prompt acknowledgement keeps native run ownership](../../tests/runtime.test.ts#L547)
-- [an extension can start a new idle execution without losing Pi runtime health](../../tests/runtime.test.ts#L584)
-- [a native extension execution reports normal completion](../../tests/runtime.test.ts#L612)
-- [a native extension provider failure is observed without failing RPC transport](../../tests/runtime.test.ts#L629)
-- [stopping Pi reports a native execution as interrupted](../../tests/runtime.test.ts#L653)
-- [real Pi observers detach without stopping work, busy runs reject, and abort settles](../../tests/runtime.test.ts#L671)
-- [runtime state subscribers receive initial state and child lifecycle transitions](../../tests/runtime.test.ts#L698)
-- [runtime state subscribers observe an unexpected real Pi child exit](../../tests/runtime.test.ts#L720)
-- [passive Pi observers do not keep dialogs open without an interactive observer](../../tests/runtime.test.ts#L735)
-- [real Pi stream fixture waits for a release barrier and aborts while waiting](../../tests/runtime.test.ts#L818)
-- [real Pi burst fixture streams large tool updates with a bounded final message](../../tests/runtime.test.ts#L867)
-- [real Pi reports provider failures rather than successful settlement](../../tests/runtime.test.ts#L897)
-- [real Pi extension commands handle confirmation, cancellation, timeout and notification](../../tests/runtime.test.ts#L905)
-- [real Pi RPC defers Reading and Web until tool_search loads each capability](../../tests/runtime.test.ts#L942)
-- [real Pi closes after its owner disappears and receives stdin EOF](../../tests/runtime.test.ts#L1121)
+- [native Pi resource loading discovers trusted global and project resources and refreshes on reopen](../../tests/runtime.test.ts#L126)
+- [native Pi project trust excludes project resources when the global default is never](../../tests/runtime.test.ts#L239)
+- [native context loading includes global and ancestors across a Git root once, in order](../../tests/runtime.test.ts#L279)
+- [native context loading deduplicates the agent directory when it is also an ancestor](../../tests/runtime.test.ts#L334)
+- [sessions without context files retain Pi's default prompt and complete turns](../../tests/runtime.test.ts#L351)
+- [native context remains additive to global SYSTEM and APPEND_SYSTEM customization](../../tests/runtime.test.ts#L360)
+- [native defaults and model changes work without changing global Pi settings](../../tests/runtime.test.ts#L378)
+- [Pi thinking capabilities are model-specific, clamped, and restored from the session transcript](../../tests/runtime.test.ts#L396)
+- [reopening a saved Pi transcript keeps its native model and thinking despite stale launch selections](../../tests/runtime.test.ts#L422)
+- [real Pi performs a tool turn, saves history, and reopens the same session](../../tests/runtime.test.ts#L439)
+- [startRun exposes prompt acceptance separately from settled outcome](../../tests/runtime.test.ts#L480)
+- [extension-handled no-op and custom input stay truthful without a model turn](../../tests/runtime.test.ts#L502)
+- [a handled input that starts native work before acknowledgement transfers run ownership](../../tests/runtime.test.ts#L526)
+- [a native follow-up before prompt acknowledgement keeps native run ownership](../../tests/runtime.test.ts#L548)
+- [an extension can start a new idle execution without losing Pi runtime health](../../tests/runtime.test.ts#L585)
+- [a native extension execution reports normal completion](../../tests/runtime.test.ts#L613)
+- [a native extension provider failure is observed without failing RPC transport](../../tests/runtime.test.ts#L630)
+- [stopping Pi reports a native execution as interrupted](../../tests/runtime.test.ts#L654)
+- [real Pi observers detach without stopping work, busy runs reject, and abort settles](../../tests/runtime.test.ts#L672)
+- [runtime state subscribers receive initial state and child lifecycle transitions](../../tests/runtime.test.ts#L699)
+- [runtime state subscribers observe an unexpected real Pi child exit](../../tests/runtime.test.ts#L721)
+- [passive Pi observers do not keep dialogs open without an interactive observer](../../tests/runtime.test.ts#L736)
+- [real Pi stream fixture waits for a release barrier and aborts while waiting](../../tests/runtime.test.ts#L819)
+- [real Pi burst fixture streams large tool updates with a bounded final message](../../tests/runtime.test.ts#L868)
+- [real Pi reports provider failures rather than successful settlement](../../tests/runtime.test.ts#L898)
+- [real Pi extension commands handle confirmation, cancellation, timeout and notification](../../tests/runtime.test.ts#L906)
+- [real Pi RPC defers Reading and Web until tool_search loads each capability](../../tests/runtime.test.ts#L943)
+- [real Pi closes after its owner disappears and receives stdin EOF](../../tests/runtime.test.ts#L1132)
 
 ## tests/service-boot.test.ts
 
@@ -670,6 +670,21 @@ Four configurations: standalone, Distill only, Current only, and both. Covers na
 [Open source](../../tests/memory/integration/memory-rpc-tools.test.mjs)
 
 - Loads the hosted Memory adapter through Pi and verifies exact JSON text, structured details, and revision conflicts without custom renderers.
+
+## tests/reading/library/store.test.mjs
+
+[Open source](../../tests/reading/library/store.test.mjs)
+
+- [ranking signals are a read-only view of v5 history, with one vote per item](../../tests/reading/library/store.test.mjs#L66)
+
+## tests/reading/reading/discover.test.mjs
+
+[Open source](../../tests/reading/reading/discover.test.mjs)
+
+- [mixed discovery balances freshness and source diversity without history](../../tests/reading/reading/discover.test.mjs#L82)
+- [a second five-item slate cools recent exposures and backfills when supply is thin](../../tests/reading/reading/discover.test.mjs#L131)
+- [disliked items are excluded even from a one-item topic slate](../../tests/reading/reading/discover.test.mjs#L150)
+- [positive history lifts a source without beating the current intent or filling exploration slots](../../tests/reading/reading/discover.test.mjs#L167)
 
 ## tests/reading/reading/rpc-adapter.test.mjs
 

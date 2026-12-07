@@ -12,6 +12,8 @@ import type {
   ReadingDigestKey,
   ReadingReference,
   ReadingResponse,
+  ReadingSignals,
+  ReadingSignalsRequest,
   SaveReadingDigest,
   SaveRequest,
   SearchRequest,
@@ -25,6 +27,7 @@ import {
   readRequest,
   readingDecision,
   readingResponse,
+  readingSignalsRequest,
   saveDigestRequest,
   saveRequest,
   searchRequest,
@@ -83,6 +86,13 @@ export class SQLiteContentLibrary implements ContentLibrary {
   async saveDigest(request: SaveReadingDigest, signal?: AbortSignal): Promise<string> {
     saveDigestRequest(request);
     return this.run("saveDigest", request, signal);
+  }
+  async readReadingSignals(
+    request: ReadingSignalsRequest,
+    signal?: AbortSignal,
+  ): Promise<ReadingSignals> {
+    readingSignalsRequest(request);
+    return this.run("readingSignals", request, signal);
   }
   async recordReadingDecision(request: ReadingDecision, signal?: AbortSignal): Promise<string> {
     readingDecision(request);

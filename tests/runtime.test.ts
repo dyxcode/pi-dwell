@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { access, mkdir, readFile, realpath, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
+import { DatabaseSync } from "node:sqlite";
 import { type TestContext, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { rpcExtensions } from "../src/integrations/rpc-extensions.ts";
@@ -1109,6 +1110,16 @@ test("real Pi RPC defers Reading and Web until tool_search loads each capability
   assert.doesNotMatch(JSON.stringify(feedback[1]?.content), /Private synthetic article body/u);
   assert.equal(feedback[2]?.isError, false);
   assert.match(JSON.stringify(feedback[2]?.content), /Recorded the selected recommendation/u);
+  const ledger = new DatabaseSync(join(reading, "content.sqlite"), { readOnly: true });
+  try {
+    assert.equal(
+      ledger.prepare("SELECT policy_id FROM decisions").get()?.policy_id,
+      "level1-sr-v1",
+    );
+    assert.equal(ledger.prepare("PRAGMA user_version").get()?.user_version, 5);
+  } finally {
+    ledger.close();
+  }
   assert.equal((await recommendations.run("composition web")).outcome, "failed");
   const protectedResult = (await recommendations.getMessages())
     .filter((message) => message.role === "toolResult")

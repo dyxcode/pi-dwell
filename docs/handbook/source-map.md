@@ -2955,21 +2955,22 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`SQLiteContentLibrary.constructor`](../../src/reading/library/store.ts#L42) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.save`](../../src/reading/library/store.ts#L45) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.prepare`](../../src/reading/library/store.ts#L49) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.prepared`](../../src/reading/library/store.ts#L53) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.latest`](../../src/reading/library/store.ts#L57) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.search`](../../src/reading/library/store.ts#L60) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.read`](../../src/reading/library/store.ts#L64) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.remove`](../../src/reading/library/store.ts#L68) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.readChosenReading`](../../src/reading/library/store.ts#L72) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.readDigest`](../../src/reading/library/store.ts#L79) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.saveDigest`](../../src/reading/library/store.ts#L83) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.recordReadingDecision`](../../src/reading/library/store.ts#L87) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.recordReadingResponse`](../../src/reading/library/store.ts#L91) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.close`](../../src/reading/library/store.ts#L98) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.run`](../../src/reading/library/store.ts#L102) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.constructor`](../../src/reading/library/store.ts#L45) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.save`](../../src/reading/library/store.ts#L48) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.prepare`](../../src/reading/library/store.ts#L52) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.prepared`](../../src/reading/library/store.ts#L56) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.latest`](../../src/reading/library/store.ts#L60) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.search`](../../src/reading/library/store.ts#L63) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.read`](../../src/reading/library/store.ts#L67) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.remove`](../../src/reading/library/store.ts#L71) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readChosenReading`](../../src/reading/library/store.ts#L75) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readDigest`](../../src/reading/library/store.ts#L82) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.saveDigest`](../../src/reading/library/store.ts#L86) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readReadingSignals`](../../src/reading/library/store.ts#L90) | Method | request, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.recordReadingDecision`](../../src/reading/library/store.ts#L97) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.recordReadingResponse`](../../src/reading/library/store.ts#L101) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.close`](../../src/reading/library/store.ts#L108) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.run`](../../src/reading/library/store.ts#L112) | Method | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/library/types.ts
 
@@ -3023,10 +3024,10 @@ Indexed **52 source files** and **738 callable explanations**.
 | [`registerReadingTools`](../../src/reading/pi/tools.ts#L28) | Function | pi, root | [Feature context](implementation/library.md#domain-processing) |
 | [`registerReadingTools.execute`](../../src/reading/pi/tools.ts#L93) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
 | [`registerReadingTools.execute (2)`](../../src/reading/pi/tools.ts#L144) | Method | _toolCallId, params, signal, _onUpdate, ctx | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (3)`](../../src/reading/pi/tools.ts#L212) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (4)`](../../src/reading/pi/tools.ts#L251) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (5)`](../../src/reading/pi/tools.ts#L281) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`safeError`](../../src/reading/pi/tools.ts#L297) | Function | error | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (3)`](../../src/reading/pi/tools.ts#L218) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (4)`](../../src/reading/pi/tools.ts#L257) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (5)`](../../src/reading/pi/tools.ts#L287) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`safeError`](../../src/reading/pi/tools.ts#L303) | Function | error | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/web-tools.ts
 
@@ -3044,18 +3045,16 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`normalizedText`](../../src/reading/reading/discover.ts#L30) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`searchTerms`](../../src/reading/reading/discover.ts#L34) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`discoveryLimit`](../../src/reading/reading/discover.ts#L43) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`loadedFeeds`](../../src/reading/reading/discover.ts#L51) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`matchesFor`](../../src/reading/reading/discover.ts#L65) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`publishedTime`](../../src/reading/reading/discover.ts#L81) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`comparePublishedAt`](../../src/reading/reading/discover.ts#L88) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`articleKey`](../../src/reading/reading/discover.ts#L96) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`selectForTerms`](../../src/reading/reading/discover.ts#L102) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`selectMixed`](../../src/reading/reading/discover.ts#L135) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`selectPreparedReading`](../../src/reading/reading/discover.ts#L165) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`discoverReading`](../../src/reading/reading/discover.ts#L187) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`normalizedText`](../../src/reading/reading/discover.ts#L38) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`searchTerms`](../../src/reading/reading/discover.ts#L42) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`discoveryLimit`](../../src/reading/reading/discover.ts#L51) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`publishedTime`](../../src/reading/reading/discover.ts#L59) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`articleKey`](../../src/reading/reading/discover.ts#L66) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`rankCandidates`](../../src/reading/reading/discover.ts#L72) | Function | items, terms, signals, now | [Feature context](implementation/library.md#domain-processing) |
+| [`compareRank`](../../src/reading/reading/discover.ts#L127) | Function | a, b, sourceUsage, explore | [Feature context](implementation/library.md#domain-processing) |
+| [`selectPreparedReading`](../../src/reading/reading/discover.ts#L149) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`rankPreparedReading`](../../src/reading/reading/discover.ts#L187) | Function | library, preparation, input, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`discoverReading`](../../src/reading/reading/discover.ts#L214) | Function | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/reading/runtime.ts
 

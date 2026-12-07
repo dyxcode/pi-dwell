@@ -1,6 +1,17 @@
-import type { ContentLibrary, LibraryItem } from "../library/types.ts";
+import type { ContentLibrary, LibraryItem, ReadingSignals } from "../library/types.ts";
 import { prepareSources, type PreparationResult } from "../sources/prepare.ts";
 import type { ReadingSource } from "./sources.ts";
+
+const policyId = "level1-sr-v1";
+const day = 86_400_000;
+const exposureWindow = 2 * day;
+const feedbackWindow = 90 * day;
+const freshnessHalfLife = 7 * day;
+const emptySignals: ReadingSignals = {
+  recentExposures: [],
+  dislikedItemIds: [],
+  sourceFeedback: [],
+};
 
 export type DiscoveryInput = { terms?: string[]; limit?: number };
 export type DiscoveryItem = { item: LibraryItem; sourceName: string; matchedTerms: string[] };
@@ -9,22 +20,19 @@ export type DiscoveryResult = {
   items: DiscoveryItem[];
   issues: DiscoveryIssue[];
   enabledSources: number;
+  policyId: string;
 };
 
-type RankedCandidate = {
-  content: LibraryItem;
-  sourceName: string;
-  order: number;
+type RankedCandidate = DiscoveryItem & {
+  key: string;
   titleMatches: number;
   summaryMatches: number;
-  matchedTerms: string[];
+  /** Zero for an article not exposed in the cooldown window. */
+  exposedAt: number;
+  publishedAt: number | undefined;
+  score: number;
+  feedbackCount: number;
 };
-
-type LoadedFeed = {
-  candidates: RankedCandidate[];
-  issues: DiscoveryIssue[];
-};
-
 type SearchTerm = { original: string; normalized: string };
 
 function normalizedText(value: string): string {
@@ -48,49 +56,11 @@ function discoveryLimit(input: DiscoveryInput): number {
   return limit;
 }
 
-function loadedFeeds(preparation: PreparationResult): LoadedFeed[] {
-  return preparation.feeds.map((feed) => ({
-    candidates: (feed.batch?.items ?? []).map((content, index) => ({
-      content,
-      sourceName: feed.source.name,
-      order: index,
-      titleMatches: 0,
-      summaryMatches: 0,
-      matchedTerms: [],
-    })),
-    issues: feed.issues.map((message) => ({ source: feed.source.name, message })),
-  }));
-}
-
-function matchesFor(candidate: RankedCandidate, terms: SearchTerm[]): RankedCandidate {
-  const title = normalizedText(candidate.content.title);
-  const summary = normalizedText(candidate.content.summary ?? "");
-  const titleTerms = terms.filter(({ normalized }) => title.includes(normalized));
-  const summaryTerms = terms.filter(({ normalized }) => summary.includes(normalized));
-  const matched = new Set([...titleTerms, ...summaryTerms].map(({ normalized }) => normalized));
-  return {
-    ...candidate,
-    titleMatches: titleTerms.length,
-    summaryMatches: summaryTerms.length,
-    matchedTerms: terms
-      .filter(({ normalized }) => matched.has(normalized))
-      .map(({ original }) => original),
-  };
-}
-
-function publishedTime(candidate: RankedCandidate): number | undefined {
-  const value = candidate.content.metadata?.publishedAt;
+function publishedTime(item: LibraryItem, now: number): number | undefined {
+  const value = item.metadata?.publishedAt;
   if (typeof value !== "string") return undefined;
   const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
-}
-
-function comparePublishedAt(left: RankedCandidate, right: RankedCandidate): number {
-  const leftTime = publishedTime(left);
-  const rightTime = publishedTime(right);
-  if (leftTime === undefined) return rightTime === undefined ? 0 : 1;
-  if (rightTime === undefined) return -1;
-  return rightTime - leftTime;
+  return Number.isFinite(parsed) && parsed <= now ? parsed : undefined;
 }
 
 function articleKey(content: LibraryItem): string {
@@ -99,93 +69,150 @@ function articleKey(content: LibraryItem): string {
   return url.href;
 }
 
-function selectForTerms(
-  feeds: LoadedFeed[],
+function rankCandidates(
+  items: { item: LibraryItem; sourceName: string; key: string }[],
   terms: SearchTerm[],
-  limit: number,
+  signals: ReadingSignals,
+  now: number,
 ): RankedCandidate[] {
-  let order = 0;
-  const candidates = feeds.flatMap((feed) =>
-    feed.candidates.map((candidate) => ({
-      ...matchesFor(candidate, terms),
-      order: order++,
-    })),
+  const byItem = new Map(
+    signals.recentExposures.map(({ itemId, exposedAt }) => [itemId, Date.parse(exposedAt)]),
   );
-  candidates.sort(
-    (left, right) =>
-      right.titleMatches - left.titleMatches ||
-      right.summaryMatches - left.summaryMatches ||
-      comparePublishedAt(left, right) ||
-      left.order - right.order,
-  );
-
-  const selected: RankedCandidate[] = [];
-  const seen = new Set<string>();
-  for (const candidate of candidates) {
-    if (candidate.titleMatches + candidate.summaryMatches === 0) continue;
-    const key = articleKey(candidate.content);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    selected.push(candidate);
-    if (selected.length >= limit) break;
+  const bySource = new Map(signals.sourceFeedback.map((feedback) => [feedback.sourceId, feedback]));
+  const disliked = new Set(signals.dislikedItemIds);
+  const dislikedUrls = new Set<string>();
+  const exposedUrls = new Map<string, number>();
+  for (const { item, key } of items) {
+    if (disliked.has(item.itemId)) dislikedUrls.add(key);
+    const last = byItem.get(item.itemId);
+    if (last !== undefined) exposedUrls.set(key, Math.max(last, exposedUrls.get(key) ?? 0));
   }
-  return selected;
+  const candidates: RankedCandidate[] = [];
+  for (const { item, sourceName, key } of items) {
+    if (dislikedUrls.has(key)) continue;
+    const title = normalizedText(item.title);
+    const summary = normalizedText(item.summary ?? "");
+    const titleTerms = terms.filter(({ normalized }) => title.includes(normalized));
+    const summaryTerms = terms.filter(({ normalized }) => summary.includes(normalized));
+    if (terms.length && !titleTerms.length && !summaryTerms.length) continue;
+    const matched = new Set([...titleTerms, ...summaryTerms]);
+
+    const { likes, dislikes, chosen } = bySource.get(item.sourceId) ?? {
+      likes: 0,
+      dislikes: 0,
+      chosen: 0,
+    };
+    const positive = likes + chosen / 4;
+    // Beta(2,2) prior; a choice has a quarter of the weight of an explicit like.
+    const affinity = (2 + positive) / (4 + positive + dislikes);
+    const publishedAt = publishedTime(item, now);
+    const freshness =
+      publishedAt === undefined ? 0 : 0.5 ** ((now - publishedAt) / freshnessHalfLife);
+    candidates.push({
+      item,
+      sourceName,
+      key,
+      publishedAt,
+      titleMatches: titleTerms.length,
+      summaryMatches: summaryTerms.length,
+      matchedTerms: terms.filter((term) => matched.has(term)).map(({ original }) => original),
+      exposedAt: exposedUrls.get(key) ?? 0,
+      score: 2 * (affinity - 0.5) + 0.5 * freshness,
+      feedbackCount: likes + dislikes + chosen,
+    });
+  }
+  return candidates;
 }
 
-function selectMixed(feeds: LoadedFeed[], limit: number): RankedCandidate[] {
-  const queues = feeds.map((feed) =>
-    [...feed.candidates].sort(
-      (left, right) => comparePublishedAt(left, right) || left.order - right.order,
-    ),
+function compareRank(
+  a: RankedCandidate,
+  b: RankedCandidate,
+  sourceUsage: ReadonlyMap<string, number>,
+  explore: boolean,
+): number {
+  const aUses = sourceUsage.get(a.item.sourceId) ?? 0;
+  const bUses = sourceUsage.get(b.item.sourceId) ?? 0;
+  return (
+    b.titleMatches - a.titleMatches ||
+    b.summaryMatches - a.summaryMatches ||
+    // Unexposed (or cooled down) articles win within a relevance tier. When
+    // reusing a recent item is unavoidable, rotate to the least recent first.
+    a.exposedAt - b.exposedAt ||
+    (explore ? a.feedbackCount - b.feedbackCount || aUses - bUses : 0) ||
+    b.score - 0.15 * bUses - (a.score - 0.15 * aUses) ||
+    (b.publishedAt ?? -Infinity) - (a.publishedAt ?? -Infinity) ||
+    0
   );
-  const selected: RankedCandidate[] = [];
-  const seen = new Set<string>();
-
-  while (selected.length < limit) {
-    let found = false;
-    for (const queue of queues) {
-      while (queue.length > 0) {
-        const candidate = queue.shift();
-        if (!candidate) break;
-        const key = articleKey(candidate.content);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        selected.push(candidate);
-        found = true;
-        break;
-      }
-      if (selected.length >= limit) break;
-    }
-    if (!found) break;
-  }
-  return selected;
 }
 
-/** Select from the persisted feed snapshot without saving or copying library items. */
+/** Select deterministically from the saved snapshot and a read-only ledger view. */
 export function selectPreparedReading(
   preparation: PreparationResult,
   input: DiscoveryInput = {},
+  signals = emptySignals,
+  now = Date.now(),
 ): DiscoveryResult {
   const limit = discoveryLimit(input);
-
-  const loaded = loadedFeeds(preparation);
-  const terms = searchTerms(input.terms);
-  const selected =
-    terms.length > 0 ? selectForTerms(loaded, terms, limit) : selectMixed(loaded, limit);
+  const items = preparation.feeds.flatMap(({ batch, source }) =>
+    (batch?.items ?? []).map((item) => ({ item, sourceName: source.name, key: articleKey(item) })),
+  );
+  const candidates = rankCandidates(items, searchTerms(input.terms), signals, now);
+  const sourceUsage = new Map<string, number>();
+  const seen = new Set<string>();
+  const selected: DiscoveryItem[] = [];
+  for (let slot = 1; slot <= limit; slot++) {
+    const explore = slot % 5 === 0;
+    let best: RankedCandidate | undefined;
+    for (const candidate of candidates) {
+      if (seen.has(candidate.key)) continue;
+      if (!best || compareRank(candidate, best, sourceUsage, explore) < 0) best = candidate;
+    }
+    if (!best) break;
+    seen.add(best.key);
+    const { item, sourceName, matchedTerms } = best;
+    sourceUsage.set(item.sourceId, (sourceUsage.get(item.sourceId) ?? 0) + 1);
+    selected.push({ item, sourceName, matchedTerms });
+  }
   return {
-    items: selected.map((candidate) => ({
-      item: candidate.content,
-      sourceName: candidate.sourceName,
-      matchedTerms: candidate.matchedTerms,
-    })),
-    issues: loaded.flatMap(({ issues }) => issues),
+    items: selected,
+    issues: preparation.feeds.flatMap(({ source, issues }) =>
+      issues.map((message) => ({ source: source.name, message })),
+    ),
     enabledSources: preparation.enabledSources,
+    policyId,
   };
+}
+
+/** Read signals only for the current pool; preparation and selection never rewrite history. */
+export async function rankPreparedReading(
+  library: Pick<ContentLibrary, "readReadingSignals">,
+  preparation: PreparationResult,
+  input: DiscoveryInput = {},
+  signal?: AbortSignal,
+): Promise<DiscoveryResult> {
+  discoveryLimit(input);
+  if (signal?.aborted) throw new Error("CANCELLED");
+  const items = preparation.feeds.flatMap(({ batch }) => batch?.items ?? []);
+  const now = Date.now();
+  const signals = items.length
+    ? await library.readReadingSignals(
+        {
+          itemIds: [...new Set(items.map((item) => item.itemId))],
+          sourceIds: [...new Set(items.map((item) => item.sourceId))],
+          asOf: new Date(now).toISOString(),
+          exposedSince: new Date(now - exposureWindow).toISOString(),
+          feedbackSince: new Date(now - feedbackWindow).toISOString(),
+        },
+        signal,
+      )
+    : emptySignals;
+  if (signal?.aborted) throw new Error("CANCELLED");
+  return selectPreparedReading(preparation, input, signals, now);
 }
 
 /** Refresh enabled feeds, then select current local items for existing callers. */
 export async function discoverReading(
-  library: Pick<ContentLibrary, "prepare" | "prepared">,
+  library: Pick<ContentLibrary, "prepare" | "prepared" | "readReadingSignals">,
   sources: ReadingSource[],
   input: DiscoveryInput = {},
   signal?: AbortSignal,
@@ -193,5 +220,5 @@ export async function discoverReading(
   discoveryLimit(input);
   if (signal?.aborted) throw new Error("CANCELLED");
   const preparation = await prepareSources(library, sources, signal);
-  return selectPreparedReading(preparation, input);
+  return rankPreparedReading(library, preparation, input, signal);
 }

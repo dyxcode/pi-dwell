@@ -42,7 +42,25 @@ export type PreparedSource = {
 export type SearchRequest = { query: string; source?: string; limit?: number };
 export type ReadRequest = { itemId: string; versionId?: string; maxCharacters?: number };
 export type ReadingReference = { itemId: string; versionId: string };
-export type ReadingDecision = { terms: string[]; limit: number; references: ReadingReference[] };
+export type ReadingDecision = {
+  terms: string[];
+  limit: number;
+  references: ReadingReference[];
+  policyId?: string;
+};
+export type ReadingSignalsRequest = {
+  itemIds: string[];
+  sourceIds: string[];
+  /** Canonical UTC timestamps as stored in the ledger. Both windows include their endpoints. */
+  asOf: string;
+  exposedSince: string;
+  feedbackSince: string;
+};
+export type ReadingSignals = {
+  recentExposures: { itemId: string; exposedAt: string }[];
+  dislikedItemIds: string[];
+  sourceFeedback: { sourceId: string; chosen: number; likes: number; dislikes: number }[];
+};
 export const readingActions = ["choose", "like", "dislike"] as const;
 export type ReadingSelection = { decisionId: string; rank: number };
 export type ReadingResponse = ReadingSelection & { action: (typeof readingActions)[number] };
@@ -64,6 +82,7 @@ export interface ContentLibrary {
   ): Promise<LibraryItem | undefined>;
   readDigest(key: ReadingDigestKey, signal?: AbortSignal): Promise<string | undefined>;
   saveDigest(request: SaveReadingDigest, signal?: AbortSignal): Promise<string>;
+  readReadingSignals(request: ReadingSignalsRequest, signal?: AbortSignal): Promise<ReadingSignals>;
   recordReadingDecision(request: ReadingDecision, signal?: AbortSignal): Promise<string>;
   recordReadingResponse(
     request: ReadingResponse,

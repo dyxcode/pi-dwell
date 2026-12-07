@@ -14,6 +14,7 @@ import {
   readRequest,
   readingDecision,
   readingResponse,
+  readingSignalsRequest,
   saveDigestRequest,
   saveRequest,
   searchRequest,
@@ -64,7 +65,7 @@ function recordDecision(db, input) {
     now,
     JSON.stringify(input.terms),
     input.limit,
-    "prepared-v1",
+    input.policyId ?? "prepared-v1",
   );
   const insert =
     db.prepare(`INSERT INTO exposures (id,decision_id,item_id,version_id,rank,exposed_at)
@@ -99,6 +100,73 @@ function recordResponse(db, input) {
     input.action === "choose" ? "chosen" : input.action,
   );
   return { itemId: item_id, versionId: version_id };
+}
+
+/** @param {DatabaseSync} db @param {import('./types.ts').ReadingSignalsRequest} input
+ * @returns {import('./types.ts').ReadingSignals} */
+function readSignals(db, input) {
+  const itemIds = JSON.stringify(input.itemIds);
+  const recentExposures = db
+    .prepare(`
+    SELECT item_id AS itemId, MAX(exposed_at) AS exposedAt FROM exposures
+    WHERE item_id IN (SELECT value FROM json_each(?)) AND exposed_at BETWEEN ? AND ?
+    GROUP BY item_id ORDER BY item_id
+  `)
+    .all(itemIds, input.exposedSince, input.asOf)
+    .map(({ itemId, exposedAt }) => {
+      id(itemId);
+      if (typeof exposedAt !== "string" || !Number.isFinite(Date.parse(exposedAt)))
+        throw new Error("LIBRARY_SCHEMA");
+      return { itemId, exposedAt };
+    });
+
+  // Use the last explicit vote across versions and exposures, not the last choose.
+  const dislikedItemIds = db
+    .prepare(`
+    SELECT DISTINCT q.value AS itemId FROM json_each(?) q
+    WHERE (SELECT o.event_type FROM exposures e JOIN outcomes o ON o.exposure_id = e.id
+      WHERE e.item_id = q.value AND o.created_at <= ? AND o.event_type IN ('like', 'dislike')
+      ORDER BY o.created_at DESC, o.rowid DESC LIMIT 1) = 'dislike'
+    ORDER BY itemId
+  `)
+    .all(itemIds, input.asOf)
+    .map(({ itemId }) => {
+      id(itemId);
+      return itemId;
+    });
+
+  // One recent signal per item: the most recent explicit vote, otherwise a choice.
+  // Repeated choices/ratings or additional exposures cannot amplify a single item.
+  const sourceFeedback = db
+    .prepare(`
+    WITH feedback AS (
+      SELECT i.source AS sourceId, o.event_type,
+        ROW_NUMBER() OVER (PARTITION BY i.id
+          ORDER BY (o.event_type <> 'chosen') DESC, o.created_at DESC, o.rowid DESC) AS priority
+      FROM items i JOIN exposures e ON e.item_id = i.id JOIN outcomes o ON o.exposure_id = e.id
+      WHERE i.source IN (SELECT value FROM json_each(?)) AND o.created_at BETWEEN ? AND ?
+    )
+    SELECT sourceId, SUM(event_type = 'chosen') AS chosen,
+      SUM(event_type = 'like') AS likes, SUM(event_type = 'dislike') AS dislikes
+    FROM feedback WHERE priority = 1 GROUP BY sourceId ORDER BY sourceId
+  `)
+    .all(JSON.stringify(input.sourceIds), input.feedbackSince, input.asOf)
+    .map(({ sourceId: source, chosen, likes, dislikes }) => {
+      sourceId(source);
+      if (typeof chosen !== "number" || typeof likes !== "number" || typeof dislikes !== "number")
+        throw new Error("LIBRARY_SCHEMA");
+      return { sourceId: source, chosen, likes, dislikes };
+    });
+  return { recentExposures, dislikedItemIds, sourceFeedback };
+}
+
+/** @param {string} operation */
+function emptyRead(operation) {
+  if (operation === "search") return [];
+  if (operation === "remove") return false;
+  if (operation === "readingSignals")
+    return { recentExposures: [], dislikedItemIds: [], sourceFeedback: [] };
+  return undefined;
 }
 
 /** @param {string} path */
@@ -469,6 +537,7 @@ function execute(workerData) {
     else if (operation === "readDigest") digestKey(request);
     else if (operation === "saveDigest") saveDigestRequest(request);
     else if (operation === "remove") id(request);
+    else if (operation === "readingSignals") readingSignalsRequest(request);
     else if (operation === "readingDecision") readingDecision(request);
     else if (operation === "readingResponse") readingResponse(request);
     else if (operation === "latest") {
@@ -484,12 +553,13 @@ function execute(workerData) {
     );
     if (preparation?.notModified !== undefined && !exists(path)) throw new Error("LIBRARY_INVALID");
     const writing = isWriteOperation(operation);
+    const signalsOnly = operation === "readingSignals";
     const canCreate =
       operation === "save" || operation === "prepare" || operation === "readingDecision";
     let result;
     if (!exists(path) && !canCreate) {
       if (operation === "saveDigest") throw new Error("LIBRARY_INVALID");
-      result = operation === "search" ? [] : operation === "remove" ? false : undefined;
+      result = emptyRead(operation);
     } else {
       if (!exists(path)) {
         mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
@@ -507,13 +577,14 @@ function execute(workerData) {
           throw new Error("LIBRARY_PATH");
       }
       db = new DatabaseSync(path, {
-        readOnly: !writing && !exists(`${path}-journal`),
+        readOnly: signalsOnly || (!writing && !exists(`${path}-journal`)),
         timeout: 1000,
         enableForeignKeyConstraints: true,
         allowExtension: false,
       });
       const version = db.prepare("PRAGMA user_version").get()?.user_version;
       const migrating = version === 1 || version === 2 || version === 3 || version === 4;
+      if (signalsOnly && migrating) throw new Error("LIBRARY_SCHEMA");
       if (migrating) process.send?.({ phase: "migration" });
       if (migrating && !writing) {
         db.close();
@@ -529,7 +600,7 @@ function execute(workerData) {
       if (migrating) process.send?.({ phase: "operation" });
       if (!ready) {
         if (operation === "saveDigest") throw new Error("LIBRARY_INVALID");
-        result = operation === "search" ? [] : operation === "remove" ? false : undefined;
+        result = emptyRead(operation);
       } else if (operation === "save") {
         saveRequest(request);
         result = save(db, request);
@@ -557,6 +628,9 @@ function execute(workerData) {
       } else if (operation === "remove") {
         id(request);
         result = remove(db, request);
+      } else if (operation === "readingSignals") {
+        readingSignalsRequest(request);
+        result = readSignals(db, request);
       } else if (operation === "readingDecision") {
         readingDecision(request);
         result = recordDecision(db, request);

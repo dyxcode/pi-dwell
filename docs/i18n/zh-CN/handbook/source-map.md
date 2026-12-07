@@ -2957,21 +2957,22 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`SQLiteContentLibrary.constructor`](../../../../src/reading/library/store.ts#L42) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.save`](../../../../src/reading/library/store.ts#L45) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.prepare`](../../../../src/reading/library/store.ts#L49) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.prepared`](../../../../src/reading/library/store.ts#L53) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.latest`](../../../../src/reading/library/store.ts#L57) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.search`](../../../../src/reading/library/store.ts#L60) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.read`](../../../../src/reading/library/store.ts#L64) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.remove`](../../../../src/reading/library/store.ts#L68) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.readChosenReading`](../../../../src/reading/library/store.ts#L72) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.readDigest`](../../../../src/reading/library/store.ts#L79) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.saveDigest`](../../../../src/reading/library/store.ts#L83) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.recordReadingDecision`](../../../../src/reading/library/store.ts#L87) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.recordReadingResponse`](../../../../src/reading/library/store.ts#L91) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.close`](../../../../src/reading/library/store.ts#L98) | Method | | [功能说明](implementation/library.md#domain-processing) |
-| [`SQLiteContentLibrary.run`](../../../../src/reading/library/store.ts#L102) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.constructor`](../../../../src/reading/library/store.ts#L45) | Constructor | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.save`](../../../../src/reading/library/store.ts#L48) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.prepare`](../../../../src/reading/library/store.ts#L52) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.prepared`](../../../../src/reading/library/store.ts#L56) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.latest`](../../../../src/reading/library/store.ts#L60) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.search`](../../../../src/reading/library/store.ts#L63) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.read`](../../../../src/reading/library/store.ts#L67) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.remove`](../../../../src/reading/library/store.ts#L71) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readChosenReading`](../../../../src/reading/library/store.ts#L75) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readDigest`](../../../../src/reading/library/store.ts#L82) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.saveDigest`](../../../../src/reading/library/store.ts#L86) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.readReadingSignals`](../../../../src/reading/library/store.ts#L90) | Method | request, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.recordReadingDecision`](../../../../src/reading/library/store.ts#L97) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.recordReadingResponse`](../../../../src/reading/library/store.ts#L101) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.close`](../../../../src/reading/library/store.ts#L108) | Method | | [功能说明](implementation/library.md#domain-processing) |
+| [`SQLiteContentLibrary.run`](../../../../src/reading/library/store.ts#L112) | Method | | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/library/types.ts
 
@@ -3025,10 +3026,10 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | [`registerReadingTools`](../../../../src/reading/pi/tools.ts#L28) | Function | pi, root | [功能说明](implementation/library.md#domain-processing) |
 | [`registerReadingTools.execute`](../../../../src/reading/pi/tools.ts#L93) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
 | [`registerReadingTools.execute (2)`](../../../../src/reading/pi/tools.ts#L144) | Method | _toolCallId, params, signal, _onUpdate, ctx | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (3)`](../../../../src/reading/pi/tools.ts#L212) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (4)`](../../../../src/reading/pi/tools.ts#L251) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (5)`](../../../../src/reading/pi/tools.ts#L281) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
-| [`safeError`](../../../../src/reading/pi/tools.ts#L297) | Function | error | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (3)`](../../../../src/reading/pi/tools.ts#L218) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (4)`](../../../../src/reading/pi/tools.ts#L257) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (5)`](../../../../src/reading/pi/tools.ts#L287) | Method | _toolCallId, params, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`safeError`](../../../../src/reading/pi/tools.ts#L303) | Function | error | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/web-tools.ts
 
@@ -3046,18 +3047,16 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`normalizedText`](../../../../src/reading/reading/discover.ts#L30) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`searchTerms`](../../../../src/reading/reading/discover.ts#L34) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`discoveryLimit`](../../../../src/reading/reading/discover.ts#L43) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`loadedFeeds`](../../../../src/reading/reading/discover.ts#L51) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`matchesFor`](../../../../src/reading/reading/discover.ts#L65) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`publishedTime`](../../../../src/reading/reading/discover.ts#L81) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`comparePublishedAt`](../../../../src/reading/reading/discover.ts#L88) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`articleKey`](../../../../src/reading/reading/discover.ts#L96) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`selectForTerms`](../../../../src/reading/reading/discover.ts#L102) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`selectMixed`](../../../../src/reading/reading/discover.ts#L135) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`selectPreparedReading`](../../../../src/reading/reading/discover.ts#L165) | Function | | [功能说明](implementation/library.md#domain-processing) |
-| [`discoverReading`](../../../../src/reading/reading/discover.ts#L187) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`normalizedText`](../../../../src/reading/reading/discover.ts#L38) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`searchTerms`](../../../../src/reading/reading/discover.ts#L42) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`discoveryLimit`](../../../../src/reading/reading/discover.ts#L51) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`publishedTime`](../../../../src/reading/reading/discover.ts#L59) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`articleKey`](../../../../src/reading/reading/discover.ts#L66) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`rankCandidates`](../../../../src/reading/reading/discover.ts#L72) | Function | items, terms, signals, now | [功能说明](implementation/library.md#domain-processing) |
+| [`compareRank`](../../../../src/reading/reading/discover.ts#L127) | Function | a, b, sourceUsage, explore | [功能说明](implementation/library.md#domain-processing) |
+| [`selectPreparedReading`](../../../../src/reading/reading/discover.ts#L149) | Function | | [功能说明](implementation/library.md#domain-processing) |
+| [`rankPreparedReading`](../../../../src/reading/reading/discover.ts#L187) | Function | library, preparation, input, signal | [功能说明](implementation/library.md#domain-processing) |
+| [`discoverReading`](../../../../src/reading/reading/discover.ts#L214) | Function | | [功能说明](implementation/library.md#domain-processing) |
 
 ## src/reading/reading/runtime.ts
 

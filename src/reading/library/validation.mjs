@@ -81,6 +81,7 @@ export function saveDigestRequest(value) {
 export function readingDecision(value) {
   object(value);
   integer(value.limit, 10);
+  if (value.policyId !== undefined) sourceId(value.policyId);
   if (
     !Array.isArray(value.terms) ||
     value.terms.length > 20 ||
@@ -97,6 +98,26 @@ export function readingDecision(value) {
     if (seen.has(reference.itemId)) throw new Error("LIBRARY_INVALID");
     seen.add(reference.itemId);
   }
+}
+/** @param {unknown} value @returns {asserts value is import('./types.ts').ReadingSignalsRequest} */
+export function readingSignalsRequest(value) {
+  object(value);
+  if (!Array.isArray(value.itemIds) || !Array.isArray(value.sourceIds))
+    throw new Error("LIBRARY_INVALID");
+  for (const item of value.itemIds) id(item);
+  for (const source of value.sourceIds) sourceId(source);
+  const { asOf, exposedSince, feedbackSince } = value;
+  ledgerTimestamp(asOf);
+  ledgerTimestamp(exposedSince);
+  ledgerTimestamp(feedbackSince);
+  if (exposedSince > asOf || feedbackSince > asOf) throw new Error("LIBRARY_INVALID");
+}
+/** @param {unknown} value @returns {asserts value is string} */
+function ledgerTimestamp(value) {
+  text(value, 24);
+  const milliseconds = Date.parse(value);
+  if (!Number.isFinite(milliseconds) || new Date(milliseconds).toISOString() !== value)
+    throw new Error("LIBRARY_INVALID");
 }
 /** @param {Record<string, unknown>} value */
 function readingSelection(value) {

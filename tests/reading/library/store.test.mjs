@@ -63,6 +63,98 @@ async function setup(t) {
   return { root, store, path: join(root, "content.sqlite") };
 }
 
+test("ranking signals are a read-only view of v5 history, with one vote per item", async (t) => {
+  const { store, path } = await setup(t);
+  const now = Date.now();
+  const since = new Date(now - 86_400_000).toISOString();
+  const old = new Date(now - 2 * 86_400_000).toISOString();
+  const requestSignals = {
+    itemIds: [],
+    sourceIds: ["sample"],
+    asOf: new Date(now).toISOString(),
+    exposedSince: since,
+    feedbackSince: since,
+  };
+  const empty = { recentExposures: [], dislikedItemIds: [], sourceFeedback: [] };
+  assert.deepEqual(await store.readReadingSignals(requestSignals), empty);
+  await assert.rejects(stat(path), { code: "ENOENT" });
+  const items = (
+    await store.save(
+      request([
+        answer({ externalId: "liked" }),
+        answer({ externalId: "chosen" }),
+        answer({ externalId: "disliked" }),
+      ]),
+    )
+  ).items;
+  const ledger = {
+    terms: [],
+    limit: 3,
+    references: items.map(({ itemId, versionId }) => ({ itemId, versionId })),
+  };
+  const historic = await store.recordReadingDecision(ledger);
+  await store.recordReadingResponse({ decisionId: historic, rank: 3, action: "choose" });
+  await store.recordReadingResponse({ decisionId: historic, rank: 3, action: "dislike" });
+  const db = new DatabaseSync(path);
+  try {
+    db.prepare("UPDATE exposures SET exposed_at=? WHERE decision_id=?").run(old, historic);
+    db.prepare(
+      "UPDATE outcomes SET created_at=? WHERE exposure_id IN (SELECT id FROM exposures WHERE decision_id=?)",
+    ).run(old, historic);
+  } finally {
+    db.close();
+  }
+  const recent = await store.recordReadingDecision({
+    ...ledger,
+    references: items.slice(0, 2).map(({ itemId, versionId }) => ({ itemId, versionId })),
+  });
+  for (const [rank, action] of [
+    [1, "choose"],
+    [1, "like"],
+    [1, "like"],
+    [2, "choose"],
+    [2, "choose"],
+  ]) {
+    await store.recordReadingResponse({ decisionId: recent, rank, action });
+  }
+  const before = await readFile(path);
+  const read = () =>
+    store.readReadingSignals({
+      ...requestSignals,
+      asOf: new Date().toISOString(),
+      itemIds: items.map(({ itemId }) => itemId),
+    });
+  const signals = await read();
+  assert.deepEqual(
+    signals.recentExposures.map(({ itemId }) => itemId).sort(),
+    items
+      .slice(0, 2)
+      .map(({ itemId }) => itemId)
+      .sort(),
+  );
+  assert.deepEqual(signals.dislikedItemIds, [items[2].itemId]);
+  assert.deepEqual(signals.sourceFeedback, [
+    { sourceId: "sample", chosen: 1, likes: 1, dislikes: 0 },
+  ]);
+  assert.deepEqual(await readFile(path), before);
+  const inspector = new DatabaseSync(path, { readOnly: true });
+  try {
+    assert.equal(inspector.prepare("PRAGMA user_version").get().user_version, 5);
+    assert.equal(inspector.prepare("SELECT count(*) AS count FROM decisions").get().count, 2);
+  } finally {
+    inspector.close();
+  }
+  // A new explicit vote on the old exposure replaces the dislike, without
+  // moving its exposure timestamp into the recent window.
+  await store.recordReadingResponse({ decisionId: historic, rank: 3, action: "like" });
+  const changed = await read();
+  assert.deepEqual(changed.dislikedItemIds, []);
+  assert.deepEqual(changed.recentExposures, signals.recentExposures);
+  assert.deepEqual(changed.sourceFeedback, [
+    { sourceId: "sample", chosen: 1, likes: 2, dislikes: 0 },
+  ]);
+});
+
 test("empty reads are lazy and offline; save survives close/reopen with provenance", async (t) => {
   const { root, store, path } = await setup(t);
   assert.deepEqual(await store.search({ query: "推荐" }), []);

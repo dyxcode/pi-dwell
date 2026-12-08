@@ -1,20 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
-import { realpath, stat } from "node:fs/promises";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute } from "node:path";
 import { type CurrentLibrary, CurrentLibraryError } from "../integrations/current.ts";
 import type { DistillStorage } from "../integrations/distill.ts";
-import {
-  requireLegacyPackagesRemoved,
-  rpcExtensions,
-  type RpcStores,
-} from "../integrations/rpc-extensions.ts";
+import type { RpcStores } from "../integrations/rpc-extensions.ts";
 import { prepareDataDirectory } from "../local/files.ts";
 import { savedMessageKeys } from "../runtime/message-identity.ts";
 import { HistoryReadError, readSavedHistory, type SavedHistory } from "../runtime/pi-history.ts";
 import {
   type NativeExecutionEvent,
   type PiEntry,
-  PiProcess,
+  type PiProcess,
   verifyPiConfiguration,
 } from "../runtime/pi-process.ts";
 import { RpcCommandError } from "../runtime/pi-rpc.ts";
@@ -22,7 +17,6 @@ import {
   discoverPiModelCapabilities,
   discoverPiModels,
   listHostDirectories,
-  resolvePiAgentDirectory,
   SessionDiscoveryError,
 } from "../server/session-discovery.ts";
 import type {
@@ -51,12 +45,7 @@ import {
   type ThinkingLevel,
 } from "../shared/thinking.ts";
 import { isTurnCreateRequest, type TurnCreateRequest, type TurnInfo } from "../shared/turns.ts";
-import {
-  SessionCatalog,
-  type StoredSession,
-  type StoredTurn,
-  type WorkspaceClose,
-} from "../storage/catalog.ts";
+import { SessionCatalog, type StoredSession, type StoredTurn } from "../storage/catalog.ts";
 import {
   InvalidCursorError,
   SessionEvents,
@@ -64,14 +53,15 @@ import {
   SubscriberLimitError,
 } from "./events.ts";
 import { SessionFiles } from "./files.ts";
+import { HistoryPages } from "./history.ts";
 import {
   HISTORY_UNAVAILABLE,
-  HistoryObserver,
   type HistoryObservationCheckpoint,
+  HistoryObserver,
 } from "./history-observer.ts";
-import { HistoryPages } from "./history.ts";
+import { RuntimePool } from "./runtime-pool.ts";
 import { SessionError } from "./session-error.ts";
-import { type OpeningSource, SessionSourceAccess, SourceAccessError } from "./source-access.ts";
+import { SessionSourceAccess } from "./source-access.ts";
 
 export { SessionError } from "./session-error.ts";
 
@@ -91,16 +81,6 @@ export interface SessionServiceOptions {
   ) => Promise<void>;
   /** Internal ordering barrier for deterministic history-file race tests. */
   historyCheckCheckpoint?: HistoryObservationCheckpoint;
-}
-
-const MAX_OPEN_SESSIONS = 8;
-
-function idleTimeout(value: string | undefined): number | undefined {
-  if (value === undefined) return undefined;
-  const milliseconds = Number(value);
-  if (!/^\d+$/u.test(value) || !Number.isSafeInteger(milliseconds) || milliseconds <= 0)
-    throw new Error("DWELL_IDLE_TIMEOUT_MS must be a positive integer in milliseconds, or unset.");
-  return milliseconds;
 }
 
 function turnPayloadIdentity(message: string, images: readonly ImageContent[]): string {
@@ -232,14 +212,8 @@ export class SessionService {
   readonly #library: CurrentLibrary | undefined;
   readonly #dataDir: string;
   readonly #env: NodeJS.ProcessEnv;
-  readonly #extensions: readonly string[];
-  readonly #rpcExtensions: ReturnType<typeof rpcExtensions>;
   readonly #now: () => number;
-  readonly #runtimes = new Map<string, PiProcess>();
-  readonly #lastActivityAt = new WeakMap<PiProcess, number>();
-  readonly #idleTimeoutMs: number | undefined;
-  #idleTimer: ReturnType<typeof setTimeout> | undefined;
-  readonly #runtimeObservers = new Map<string, () => void>();
+  readonly #pool: RuntimePool;
   readonly #historyIdentity = new Map<string, HistoryIdentity>();
   readonly #nativeExecutions = new Map<string, NativeExecutionRecord>();
   readonly #nativeStateRefreshes = new Map<string, NativeStateRefresh>();
@@ -247,7 +221,6 @@ export class SessionService {
   readonly #storageFaults = new Set<string>();
   readonly #events = new SessionEvents();
   readonly #historyPages = new HistoryPages();
-  readonly #sessionFiles: SessionFiles;
   readonly #sourceAccess: SessionSourceAccess;
   readonly #historyObserver: HistoryObserver;
   readonly #reads = new Set<Promise<unknown>>();
@@ -265,25 +238,14 @@ export class SessionService {
     this.#catalog = catalog;
     this.#library = options.library;
     this.#dataDir = dataDir;
-    this.#sessionFiles = new SessionFiles(dataDir);
+    const files = new SessionFiles(dataDir);
     this.#sourceAccess = new SessionSourceAccess(options.distill);
     this.#env = { ...(options.env ?? process.env) };
-    this.#idleTimeoutMs = idleTimeout(this.#env.DWELL_IDLE_TIMEOUT_MS);
-    if (
-      this.#idleTimeoutMs !== undefined &&
-      options.distill &&
-      !this.#sourceAccess.managesWorkspace
-    )
-      throw new Error(
-        "Idle reclamation requires a Distill adapter with workspace holds, or standalone Dwell.",
-      );
-    this.#extensions = options.extensions ?? [];
-    this.#rpcExtensions = rpcExtensions(options.rpcStores ?? {});
     this.#now = options.now ?? Date.now;
     this.#checkpoint = options.turnCheckpoint;
     this.#historyObserver = new HistoryObserver({
       catalog,
-      files: this.#sessionFiles,
+      files,
       sourceAccess: this.#sourceAccess,
       getStored: (id) => this.#stored(id),
       now: () => this.#now(),
@@ -292,6 +254,33 @@ export class SessionService {
       onRetired: (id) => this.#invalidateRetiredHistory(id),
       onObservation: (id) => this.#publishState(id),
       onStorageFault: (id) => this.#storageFault(id),
+    });
+    this.#pool = new RuntimePool({
+      catalog,
+      dataDir,
+      env: this.#env,
+      extensions: options.extensions,
+      rpcStores: options.rpcStores,
+      hasDistill: Boolean(options.distill),
+      files,
+      sourceAccess: this.#sourceAccess,
+      history: this.#historyObserver,
+      now: () => this.#now(),
+      shutdownSignal: this.#shutdownController.signal,
+      enqueue: (operation) => this.#mutate(operation),
+      getStored: (id) => this.#stored(id),
+      sessionView: (stored) => this.#view(stored),
+      hasActiveWork: (id) =>
+        this.#turns.has(id) || this.#nativeExecutions.get(id)?.info.status === "running",
+      prepareHistory: (id, history) => {
+        const identity = this.#identityForHistory(history);
+        return () => this.#historyIdentity.set(id, identity);
+      },
+      onState: (id) => this.#publishState(id),
+      onNativeExecution: (id, event, startedLate) =>
+        this.#nativeExecutionEvent(id, event, startedLate),
+      onNativeRecord: (id, executionId, event) => this.#events.observe(id, executionId, event),
+      onDetach: (id, runtime) => this.#detachRuntimeObservation(id, runtime),
     });
   }
 
@@ -312,15 +301,8 @@ export class SessionService {
         );
       }
       const service = new SessionService(catalog, dataDir, options);
-      if (service.#sourceAccess.managesWorkspace) {
-        for (const close of catalog.pendingWorkspaceCloses()) service.#finishWorkspaceClose(close);
-        const held = service.#sourceAccess.heldWorkspaceIds();
-        for (const stored of catalog.list()) {
-          if (stored.workspaceOpen) await service.#holdWorkspace(stored);
-          else if (held.has(stored.piSessionId)) catalog.setWorkspace(stored.id, service.#now());
-        }
-      }
-      service.#scheduleIdleCheck();
+      if (service.#sourceAccess.managesWorkspace) await service.#pool.restoreWorkspaces();
+      service.#pool.scheduleIdleCheck();
       return service;
     } catch (error) {
       catalog.close();
@@ -329,12 +311,12 @@ export class SessionService {
   }
 
   get runtimeCount(): number {
-    return this.#runtimes.size;
+    return this.#pool.size;
   }
 
   configure(configuration: RuntimeConfiguration): Promise<RuntimeConfiguration> {
     return this.#mutate(async () => {
-      if (this.#runtimes.size > 0 || this.#turns.size > 0)
+      if (this.#pool.size > 0 || this.#turns.size > 0)
         throw new SessionError(
           409,
           "runtime_busy",
@@ -462,7 +444,7 @@ export class SessionService {
   listAvailableModels(): Promise<PiModelOption[]> {
     try {
       this.#admit();
-      const configuration = this.#configuration();
+      const configuration = this.#pool.configuration();
       if (this.#modelDiscovery) return this.#modelDiscovery;
       const discovery = discoverPiModels(configuration, this.#env).catch((error: unknown) => {
         if (error instanceof SessionDiscoveryError)
@@ -489,13 +471,13 @@ export class SessionService {
       this.#admit();
       const stored = this.#stored(id);
       this.#checkStorage(id);
-      if (stored.workspaceOpen && !this.#runtimes.has(id)) {
+      if (stored.workspaceOpen && !this.#pool.has(id)) {
         await this.#mutate(async () => {
           const latest = this.#stored(id);
-          if (latest.workspaceOpen && !this.#runtimes.has(id)) await this.#open(latest);
+          if (latest.workspaceOpen && !this.#pool.has(id)) await this.#pool.open(latest);
         });
       }
-      const runtime = this.#runtimes.get(id);
+      const runtime = this.#pool.get(id);
       if (!runtime || (runtime.state !== "ready" && runtime.state !== "running"))
         throw new SessionError(409, "session_not_open", "Open the session to choose a model.");
       const pending = this.#sessionModelReads.get(runtime);
@@ -504,7 +486,7 @@ export class SessionService {
         .getAvailableModels()
         .then((models) => {
           if (
-            this.#runtimes.get(id) !== runtime ||
+            this.#pool.get(id) !== runtime ||
             (runtime.state !== "ready" && runtime.state !== "running")
           )
             throw new SessionError(
@@ -526,11 +508,11 @@ export class SessionService {
       void read.then(
         () => {
           this.#sessionModelReads.delete(runtime);
-          this.#markActivity(id);
+          this.#pool.markActivity(id);
         },
         () => {
           this.#sessionModelReads.delete(runtime);
-          this.#markActivity(id);
+          this.#pool.markActivity(id);
         },
       );
       return read;
@@ -564,7 +546,7 @@ export class SessionService {
       this.#admit();
       if (!isModelCapabilitiesRequest(request))
         throw new SessionError(400, "invalid_input", "Provide a valid Pi provider and model.");
-      const configuration = this.#configuration();
+      const configuration = this.#pool.configuration();
       const key = JSON.stringify([request.provider, request.model]);
       const existing = this.#modelCapabilityDiscoveries.get(key);
       if (existing) return existing;
@@ -706,15 +688,10 @@ export class SessionService {
           );
         return this.#view(existing);
       }
-      this.#configuration();
-      const directory = await this.#directory(request.directory);
-      await this.#prune();
-      if (this.#runtimes.size >= MAX_OPEN_SESSIONS)
-        throw new SessionError(
-          409,
-          "session_limit",
-          "Close an idle session before opening another (limit: 8).",
-        );
+      this.#pool.configuration();
+      const directory = await this.#pool.directory(request.directory);
+      await this.#pool.pruneExited();
+      this.#pool.requireCapacity();
       const now = this.#now();
       const stored: StoredSession = {
         id: randomUUID(),
@@ -740,7 +717,7 @@ export class SessionService {
       this.#catalog.insert(stored); // Admission is durable before any child is launched.
       this.#publishState(stored.id);
       try {
-        return await this.#open(stored);
+        return await this.#pool.open(stored);
       } catch (error) {
         const failed: StoredSession = {
           ...stored,
@@ -777,8 +754,8 @@ export class SessionService {
       )
         return this.#view(stored);
 
-      await this.#open(stored);
-      const runtime = this.#runtimes.get(id);
+      await this.#pool.open(stored);
+      const runtime = this.#pool.get(id);
       if (runtime?.state !== "ready")
         throw new SessionError(409, "session_busy", "The session is not idle.");
 
@@ -804,14 +781,7 @@ export class SessionService {
           throw new Error("Pi did not confirm the selected session model.");
         thinkingLevel = state.thinkingLevel;
       } catch (error) {
-        this.#runtimeObservers.get(id)?.();
-        this.#runtimeObservers.delete(id);
-        this.#runtimes.delete(id);
-        try {
-          await runtime.stop();
-        } catch {
-          /* An unconfirmed model must not keep running under stale metadata. */
-        }
+        await this.#pool.discard(id, runtime);
         this.#publishState(id);
         if (
           error instanceof RpcCommandError &&
@@ -843,28 +813,21 @@ export class SessionService {
         this.#catalog.update(updated);
       } catch {
         this.#storageFault(id);
-        this.#runtimeObservers.get(id)?.();
-        this.#runtimeObservers.delete(id);
-        this.#runtimes.delete(id);
-        try {
-          await runtime.stop();
-        } catch {
-          /* A failed save must not keep an unrecorded model running. */
-        }
+        await this.#pool.discard(id, runtime);
         throw new SessionError(
           503,
           "storage_unavailable",
           "The selected model could not be saved. Repair storage and restart the host.",
         );
       }
-      this.#markActivity(id);
+      this.#pool.markActivity(id);
       this.#publishState(id);
       return this.#view(updated);
     });
   }
 
   openSession(id: string): Promise<SessionInfo> {
-    return this.#mutate(() => this.#open(this.#stored(id)));
+    return this.#mutate(() => this.#pool.open(this.#stored(id)));
   }
 
   closeSession(id: string): Promise<SessionInfo> {
@@ -876,7 +839,7 @@ export class SessionService {
           "session_busy",
           "Abort active work before closing its runtime.",
         );
-      const runtime = this.#runtimes.get(id);
+      const runtime = this.#pool.get(id);
       if (runtime) {
         if (runtime.state === "running")
           throw new SessionError(
@@ -898,56 +861,22 @@ export class SessionService {
           if (!(error instanceof SessionError)) throw error;
           // File observations remain available after this optional refresh fails.
         } finally {
-          await this.#stopRuntime(id, runtime);
+          await this.#pool.stop(id, runtime);
         }
       }
-      const pending = this.#catalog
-        .pendingWorkspaceCloses()
-        .find((close) => close.sessionId === id);
-      if (pending) {
-        this.#finishWorkspaceClose(pending);
-        return this.#view(this.#stored(id));
-      }
-      if (!stored.workspaceOpen) return this.#view(this.#stored(id));
-      if (!this.#sourceAccess.managesWorkspace) {
-        const closed = this.#catalog.setWorkspace(id, null);
-        this.#publishState(id);
-        return this.#view(closed);
-      }
-      // Read the final saved boundary only after the child can no longer append.
-      const history = await this.#historyObserver.saved(this.#stored(id), {
-        signal: this.#shutdownController.signal,
-        cancelQueuedOnly: true,
-      });
-      if (history?.incompleteTail)
-        throw new SessionError(409, "invalid_history", "The saved session boundary is incomplete.");
-      const sessionFile = history ? this.#stored(id).piSessionFile : null;
-      const leafId = history?.leafId ?? null;
-      const closed = this.#catalog.recordWorkspaceClose(id, sessionFile, leafId);
-      this.#publishState(id);
-      this.#finishWorkspaceClose({ sessionId: id, sessionFile, leafId });
-      return this.#view(closed);
+      return this.#pool.closeWorkspace(stored);
     });
-  }
-
-  #finishWorkspaceClose(close: WorkspaceClose): void {
-    const stored = this.#stored(close.sessionId);
-    this.#sourceAccess.releaseWorkspace(
-      { ...stored, piSessionFile: close.sessionFile },
-      close.leafId,
-    );
-    this.#catalog.finishWorkspaceClose(close.sessionId);
   }
 
   getContext(id: string): Promise<{ messages: Record<string, unknown>[] }> {
     return this.#mutate(async () => {
-      await this.#open(this.#stored(id));
-      const runtime = this.#runtimes.get(id);
+      await this.#pool.open(this.#stored(id));
+      const runtime = this.#pool.get(id);
       if (!runtime)
         throw new SessionError(503, "runtime_unavailable", "Pi runtime is unavailable.");
       const messages = await runtime.getMessages();
       await this.#historyObserver.remember(this.#stored(id), runtime);
-      this.#markActivity(id);
+      this.#pool.markActivity(id);
       return { messages };
     });
   }
@@ -1049,7 +978,7 @@ export class SessionService {
       if (
         native?.info.status !== "running" &&
         !slice.history.incompleteTail &&
-        this.#runtimeObservers.has(id)
+        this.#pool.isObserved(id)
       )
         this.#historyIdentity.set(id, this.#identityForHistory(slice.history));
       return {
@@ -1126,11 +1055,11 @@ export class SessionService {
       this.#checkStorage(id);
       if (this.#turns.has(id) || this.#catalog.activeTurn(id))
         throw new SessionError(409, "session_busy", "The session is busy with another turn.");
-      const runtime = this.#runtimes.get(id);
+      const runtime = this.#pool.get(id);
       const native = this.#nativeExecutions.get(id);
       if (runtime?.activeExecution?.source === "native" || native?.info.status === "running")
         throw new SessionError(409, "session_busy", "The session is busy with native Pi work.");
-      this.#configuration();
+      this.#pool.configuration();
       const now = this.#now();
       const turn: StoredTurn = {
         runId: randomUUID(),
@@ -1162,7 +1091,7 @@ export class SessionService {
         historyMaterialized: this.#stored(id).historyExpected,
       };
       this.#turns.set(id, slot);
-      this.#markActivity(id);
+      this.#pool.markActivity(id);
       this.#publishState(id, true);
       setImmediate(() => {
         void this.#executeTurn(slot, request.message, images)
@@ -1282,7 +1211,7 @@ export class SessionService {
       );
     if (record.info.status !== "running") return this.#view(this.#stored(id));
 
-    const runtime = this.#runtimes.get(id);
+    const runtime = this.#pool.get(id);
     const current = runtime?.activeExecution;
     if (!runtime || current?.source !== "native" || current.executionId !== executionId) {
       if (record.info.status !== "running") return this.#view(this.#stored(id));
@@ -1411,8 +1340,8 @@ export class SessionService {
         this.#shutdownController.signal,
         slot.historyAbort.signal,
       ]);
-      await this.#mutate(() => this.#open(this.#stored(id), { signal: historySignal }));
-      const runtime = this.#runtimes.get(id);
+      await this.#mutate(() => this.#pool.open(this.#stored(id), { signal: historySignal }));
+      const runtime = this.#pool.get(id);
       if (!runtime)
         throw new SessionError(503, "runtime_unavailable", "Pi runtime is unavailable.");
       slot.runtime = runtime;
@@ -1571,7 +1500,7 @@ export class SessionService {
       }
       unobserve?.();
       if (this.#turns.get(id) === slot) this.#turns.delete(id);
-      this.#markActivity(id);
+      this.#pool.markActivity(id);
       this.#events.endTurn(id, slot.runId);
       this.#publishState(id, true);
     }
@@ -1643,7 +1572,7 @@ export class SessionService {
   shutdown(): Promise<void> {
     if (this.#shutdown) return this.#shutdown;
     this.#stopping = true;
-    clearTimeout(this.#idleTimer);
+    this.#pool.stopIdleChecks();
     let failedBeforeQueue = false;
     for (const slot of this.#turns.values()) {
       if (slot.dispatched) continue;
@@ -1683,19 +1612,9 @@ export class SessionService {
         }
       }
       // Stop uses stdin EOF and bounded TERM/KILL escalation, concurrently across children.
-      await Promise.all(
-        [...this.#runtimes.values()].map(async (runtime) => {
-          try {
-            await runtime.stop();
-          } catch {
-            failed = true;
-          }
-        }),
-      );
+      if ((await this.#pool.stopChildren()).some((stopped) => !stopped)) failed = true;
       await Promise.all(slots.map((slot) => slot.done));
-      for (const unobserve of this.#runtimeObservers.values()) unobserve();
-      this.#runtimeObservers.clear();
-      this.#runtimes.clear();
+      this.#pool.clear();
       this.#events.close();
       await Promise.allSettled([
         ...this.#reads,
@@ -1712,17 +1631,6 @@ export class SessionService {
       if (failed) throw new Error("Session shutdown could not save all runtime metadata.");
     })();
     return this.#shutdown;
-  }
-
-  #configuration(): RuntimeConfiguration {
-    const configuration = this.#catalog.configuration();
-    if (!configuration)
-      throw new SessionError(
-        503,
-        "runtime_unavailable",
-        "Pi is not configured. Run pi configure from the local Dwell CLI.",
-      );
-    return configuration;
   }
 
   #admit(): void {
@@ -1784,7 +1692,7 @@ export class SessionService {
 
   #view(stored: StoredSession): SessionInfo {
     validateStored(stored);
-    const runtime = this.#runtimes.get(stored.id);
+    const runtime = this.#pool.get(stored.id);
     const state = runtime?.state;
     return {
       id: stored.id,
@@ -1799,7 +1707,7 @@ export class SessionService {
       updatedAt: stored.updatedAt,
       workspaceOpen: stored.workspaceOpen,
       openedAt: stored.openedAt,
-      idleSince: stored.workspaceOpen && runtime ? this.#idleSince(stored.id, runtime) : null,
+      idleSince: stored.workspaceOpen && runtime ? this.#pool.idleSince(stored.id, runtime) : null,
       status: stored.status,
       runtimeState:
         state === "starting"
@@ -1836,73 +1744,6 @@ export class SessionService {
     };
   }
 
-  async #directory(path: string): Promise<string> {
-    if (!isAbsolute(path))
-      throw new SessionError(400, "invalid_directory", "Project directory must be absolute.");
-    try {
-      const canonical = await realpath(path);
-      if ((await stat(canonical)).isDirectory()) return canonical;
-    } catch {
-      /* Normalize filesystem errors at the API boundary. */
-    }
-    throw new SessionError(
-      400,
-      "invalid_directory",
-      "Select an existing project directory on the host.",
-    );
-  }
-
-  async #stopRuntime(id: string, runtime: PiProcess): Promise<void> {
-    await runtime.stop();
-    this.#runtimeObservers.get(id)?.();
-    this.#runtimeObservers.delete(id);
-    this.#runtimes.delete(id);
-    this.#publishState(id);
-  }
-
-  async #prune(): Promise<void> {
-    for (const [id, runtime] of this.#runtimes)
-      if (runtime.state === "failed" || runtime.state === "exited")
-        await this.#stopRuntime(id, runtime);
-  }
-
-  #markActivity(id: string): void {
-    const runtime = this.#runtimes.get(id);
-    if (runtime) this.#lastActivityAt.set(runtime, this.#now());
-  }
-
-  #idleSince(id: string, runtime: PiProcess): number | null {
-    return runtime.isIdle &&
-      !this.#turns.has(id) &&
-      this.#nativeExecutions.get(id)?.info.status !== "running"
-      ? (this.#lastActivityAt.get(runtime) ?? null)
-      : null;
-  }
-
-  #scheduleIdleCheck(): void {
-    const timeout = this.#idleTimeoutMs;
-    if (timeout === undefined || this.#stopping) return;
-    this.#idleTimer = setTimeout(
-      () => {
-        void this.#mutate(async () => {
-          for (const [id, runtime] of this.#runtimes) {
-            if (this.#stopping) break;
-            const since = this.#idleSince(id, runtime);
-            if (since !== null && this.#now() - since >= timeout && this.#stored(id).workspaceOpen)
-              await this.#stopRuntime(id, runtime);
-          }
-        })
-          .catch(() => {
-            if (!this.#stopping)
-              console.error(JSON.stringify({ event: "idle_reclamation", status: "failed" }));
-          })
-          .finally(() => this.#scheduleIdleCheck());
-      },
-      Math.min(timeout, 1000),
-    );
-    this.#idleTimer.unref();
-  }
-
   #invalidateRetiredHistory(sessionId: string): void {
     this.#historyIdentity.delete(sessionId);
     this.#nativeExecutions.delete(sessionId);
@@ -1922,43 +1763,20 @@ export class SessionService {
     return this.#identityForEntries(history.entries);
   }
 
-  #observeRuntime(sessionId: string, runtime: PiProcess): void {
-    const unobserveState = runtime.subscribeState(() => {
-      this.#markActivity(sessionId);
-      this.#publishState(sessionId);
-    });
-    let nativeWasActiveOnAttach = runtime.activeExecution?.source === "native";
-    const unobserveNative = runtime.subscribeNativeExecution((event) => {
-      this.#nativeExecutionEvent(
-        sessionId,
-        event,
-        nativeWasActiveOnAttach && event.type === "started",
-      );
-      if (event.type === "started") nativeWasActiveOnAttach = false;
-    });
-    const unobserveRecords = runtime.subscribe(
-      (event) => {
-        const execution = runtime.activeExecution;
-        if (execution?.source === "native")
-          this.#events.observe(sessionId, execution.executionId, event);
-      },
-      { interactive: false },
-    );
-    this.#runtimeObservers.set(sessionId, () => {
-      unobserveRecords();
-      unobserveNative();
-      unobserveState();
-      if (this.#runtimes.get(sessionId) === runtime) this.#historyIdentity.delete(sessionId);
-      const native = this.#nativeExecutions.get(sessionId);
-      if (native?.info.status !== "running" && native?.messageBaseline) {
-        native.coverageBlocked = true;
-        delete native.messageBaseline;
-      }
-    });
+  #detachRuntimeObservation(sessionId: string, runtime: PiProcess): void {
+    if (this.#pool.get(sessionId) === runtime) this.#historyIdentity.delete(sessionId);
+    const native = this.#nativeExecutions.get(sessionId);
+    if (native?.info.status !== "running" && native?.messageBaseline) {
+      native.coverageBlocked = true;
+      delete native.messageBaseline;
+    }
   }
 
-  #nativeExecutionEvent(sessionId: string, event: NativeExecutionEvent, startedLate = false): void {
-    this.#markActivity(sessionId);
+  #nativeExecutionEvent(
+    sessionId: string,
+    event: NativeExecutionEvent,
+    startedLate: boolean,
+  ): void {
     if (event.type === "started") {
       const current = this.#nativeExecutions.get(sessionId);
       if (current?.info.id === event.executionId && current.info.status === "running") return;
@@ -2040,7 +1858,7 @@ export class SessionService {
       () => this.#reads.delete(refresh),
       () => this.#reads.delete(refresh),
     );
-    const runtime = this.#runtimes.get(sessionId);
+    const runtime = this.#pool.get(sessionId);
     if (runtime) this.#scheduleNativeStateRefresh(sessionId, event.executionId, runtime);
   }
 
@@ -2057,7 +1875,7 @@ export class SessionService {
       }));
     const record = this.#nativeExecutions.get(sessionId);
     if (record?.info.id !== executionId || record.info.status === "running") return;
-    if (!this.#runtimeObservers.has(sessionId)) return;
+    if (!this.#pool.isObserved(sessionId)) return;
     if (
       history &&
       !history.incompleteTail &&
@@ -2117,8 +1935,7 @@ export class SessionService {
       const state = await runtime.getState();
       const current = this.#nativeExecutions.get(sessionId);
       if (
-        this.#runtimes.get(sessionId) !== runtime ||
-        !this.#runtimeObservers.has(sessionId) ||
+        !this.#pool.isObserved(sessionId, runtime) ||
         current?.info.id !== executionId ||
         current.info.status === "running"
       )
@@ -2153,194 +1970,6 @@ export class SessionService {
       this.#publishState(sessionId);
     } catch {
       /* Native state observation does not change the execution's settled outcome. */
-    }
-  }
-
-  async #holdWorkspace(stored: StoredSession, signal?: AbortSignal): Promise<void> {
-    try {
-      await this.#sourceAccess.holdWorkspace(stored, signal);
-    } catch (error) {
-      if (error instanceof SourceAccessError)
-        throw new SessionError(503, "source_busy", error.message);
-      throw error;
-    }
-  }
-
-  async #open(stored: StoredSession, options: { signal?: AbortSignal } = {}): Promise<SessionInfo> {
-    if (options.signal?.aborted) throw options.signal.reason;
-    const existing = this.#runtimes.get(stored.id);
-    if (existing && existing.state === "ready") {
-      this.#markActivity(stored.id);
-      return this.#view(stored);
-    }
-    if (existing && existing.state === "running")
-      throw new SessionError(409, "session_busy", "The session is running.");
-    await this.#prune();
-    if (this.#runtimes.size >= MAX_OPEN_SESSIONS)
-      throw new SessionError(
-        409,
-        "session_limit",
-        "Close an idle session before opening another (limit: 8).",
-      );
-    const configuration = this.#configuration();
-    const directory = await this.#directory(stored.directory);
-    if (directory !== stored.directory)
-      throw new SessionError(
-        409,
-        "directory_changed",
-        "The saved project directory now resolves to a different location.",
-      );
-    if (this.#rpcExtensions.paths.length > 0) {
-      try {
-        await requireLegacyPackagesRemoved(resolvePiAgentDirectory(this.#env));
-      } catch (error) {
-        throw new SessionError(
-          503,
-          "invalid_pi_profile",
-          error instanceof Error ? error.message : "Check the Pi profile's settings.json.",
-        );
-      }
-    }
-    const pending = this.#catalog
-      .pendingWorkspaceCloses()
-      .find((close) => close.sessionId === stored.id);
-    if (pending) this.#finishWorkspaceClose(pending);
-    let opening: OpeningSource | undefined;
-    try {
-      opening = await this.#sourceAccess.begin(stored, options.signal);
-    } catch (error) {
-      if (error instanceof SourceAccessError)
-        throw new SessionError(503, "source_busy", error.message);
-      throw error;
-    }
-    try {
-      const history = await this.#historyObserver.check(
-        stored,
-        (file) =>
-          readSavedHistory({
-            file,
-            piSessionId: stored.piSessionId,
-            directory: stored.directory,
-            signal: options.signal ?? this.#shutdownController.signal,
-            cancelQueuedOnly: options.signal === undefined,
-          }),
-        false,
-      );
-      if (history.state === "missing")
-        throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
-      const resumeFile = history.state === "readable" ? history.file : undefined;
-      const historyIdentity = this.#identityForHistory(
-        history.state === "readable" ? history.value : undefined,
-      );
-      await this.#holdWorkspace(
-        { ...stored, piSessionFile: resumeFile ?? stored.piSessionFile },
-        options.signal,
-      );
-      if (!stored.workspaceOpen) {
-        stored = this.#catalog.setWorkspace(stored.id, this.#now());
-        this.#publishState(stored.id);
-      }
-      if (options.signal?.aborted) throw options.signal.reason;
-      let runtime: PiProcess;
-      try {
-        runtime = await PiProcess.start({
-          ...configuration,
-          cwd: directory,
-          env: { ...this.#env, ...this.#rpcExtensions.env },
-          sessionDirectory: join(this.#dataDir, "sessions", stored.id),
-          ...(resumeFile ? { resumeFile } : { sessionId: stored.piSessionId }),
-          ...(resumeFile === undefined && stored.provider !== null && stored.model !== null
-            ? { provider: stored.provider, model: stored.model }
-            : {}),
-          extensions: [...this.#extensions, ...this.#rpcExtensions.paths],
-          ...(opening ? { onSpawn: opening.onSpawn } : {}),
-        });
-      } catch {
-        throw new SessionError(
-          503,
-          "runtime_unavailable",
-          "Pi session startup failed. Check the saved executable, provider, and model.",
-        );
-      }
-      this.#runtimes.set(stored.id, runtime);
-      this.#historyIdentity.set(stored.id, historyIdentity);
-      this.#observeRuntime(stored.id, runtime);
-      try {
-        let state = await runtime.getState();
-        if (
-          state.sessionId !== stored.piSessionId ||
-          !state.model ||
-          (resumeFile === undefined &&
-            ((stored.provider !== null && state.model.provider !== stored.provider) ||
-              (stored.model !== null && state.model.id !== stored.model))) ||
-          !state.sessionFile
-        )
-          throw new SessionError(
-            503,
-            "runtime_mismatch",
-            "Pi did not use the requested session and model selection.",
-          );
-        let sessionFile: string;
-        try {
-          sessionFile =
-            (await this.#sessionFiles.resolve({ ...stored, piSessionFile: state.sessionFile })) ??
-            state.sessionFile;
-        } catch {
-          throw new SessionError(
-            503,
-            "runtime_mismatch",
-            "Pi did not use a session file inside this Dwell session.",
-          );
-        }
-        if (resumeFile !== undefined && sessionFile !== resumeFile)
-          throw new SessionError(
-            503,
-            "runtime_mismatch",
-            "Pi did not reopen the validated saved session file.",
-          );
-        if (
-          resumeFile === undefined &&
-          stored.thinkingLevel !== null &&
-          state.thinkingLevel !== stored.thinkingLevel &&
-          runtime.activeExecution?.source !== "native"
-        ) {
-          await runtime.setThinkingLevel(stored.thinkingLevel);
-          state = await runtime.getState();
-        }
-        if (
-          !state.model ||
-          state.sessionId !== stored.piSessionId ||
-          !state.sessionFile ||
-          (resumeFile === undefined &&
-            ((stored.provider !== null && state.model.provider !== stored.provider) ||
-              (stored.model !== null && state.model.id !== stored.model)))
-        )
-          throw new SessionError(503, "runtime_mismatch", "Pi did not restore the saved session.");
-        const latest = this.#stored(stored.id);
-        const ready: StoredSession = {
-          ...latest,
-          provider: state.model.provider,
-          model: state.model.id,
-          thinkingLevel: state.thinkingLevel,
-          status: "ready",
-          updatedAt: this.#now(),
-          error: null,
-          piSessionFile: sessionFile,
-          historyExpected: latest.historyExpected,
-        };
-        this.#catalog.update(ready);
-        this.#markActivity(stored.id);
-        this.#publishState(stored.id);
-        return this.#view(ready);
-      } catch (error) {
-        await runtime.stop();
-        this.#runtimeObservers.get(stored.id)?.();
-        this.#runtimeObservers.delete(stored.id);
-        this.#runtimes.delete(stored.id);
-        throw error;
-      }
-    } finally {
-      opening?.abandon();
     }
   }
 }

@@ -18,6 +18,8 @@ The host supports up to eight live Pi children. Active work must stop before an 
 
 Dwell's private SQLite catalog stores Dwell and Pi identities, the canonical project location, Pi executable configuration, selected model and thinking level, and lifecycle state. It also records which workspaces are open, when they opened, and durable turn metadata. Live processes, RPC connections, and observers are held in memory and disappear when the host stops. With Distill configured, a durable workspace hold protects the source independently of the child process lease.
 
+[`RuntimePool`](../source-map.md#srcsessionsruntime-poolts) owns child startup and reopen, process tracking, subscriptions, and idle reclamation. It restores workspace holds and finishes recorded closes on host restart without starting Pi. `SessionService` serializes lifecycle mutations (including idle checks), owns turn cancellation, and publishes session events. It keeps the child observers attached through shutdown until the active turns settle.
+
 Pi owns the agent loop, provider calls, tools, extensions, effective prompt context, active branch, and native JSONL conversation. Dwell stores the file's expected location and identity, not a second transcript. The project remains Pi's working directory, and Pi profile settings and credentials come from the host environment. SQLite and Pi files have separate commit boundaries.
 
 <a id="execution"></a>

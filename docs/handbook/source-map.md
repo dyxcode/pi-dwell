@@ -3035,9 +3035,9 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`registerWebTools`](../../src/reading/pi/web-tools.ts#L14) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`registerWebTools.execute`](../../src/reading/pi/web-tools.ts#L67) | Method | | [Feature context](implementation/library.md#domain-processing) |
-| [`registerWebTools.execute (2)`](../../src/reading/pi/web-tools.ts#L133) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`registerWebTools`](../../src/reading/pi/web-tools.ts#L21) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute`](../../src/reading/pi/web-tools.ts#L74) | Method | | [Feature context](implementation/library.md#domain-processing) |
+| [`registerWebTools.execute (2)`](../../src/reading/pi/web-tools.ts#L169) | Method | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/reading/discover.ts
 
@@ -3173,6 +3173,15 @@ Indexed **52 source files** and **738 callable explanations**.
 
 [src/reading/sources/types.ts](../../src/reading/sources/types.ts)
 
+## src/reading/web/arxiv.ts
+
+[src/reading/web/arxiv.ts](../../src/reading/web/arxiv.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`arxivPaper`](../../src/reading/web/arxiv.ts#L5) | Function | input | [Feature context](implementation/library.md#domain-processing) |
+| [`sameArxivPaper`](../../src/reading/web/arxiv.ts#L15) | Function | id, resolvedId | [Feature context](implementation/library.md#domain-processing) |
+
 ## src/reading/web/exa.ts
 
 [src/reading/web/exa.ts](../../src/reading/web/exa.ts)
@@ -3191,8 +3200,8 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`parseResult`](../../src/reading/web/extract.ts#L11) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`extractDocument`](../../src/reading/web/extract.ts#L42) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`parseResult`](../../src/reading/web/extract.ts#L15) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`extractDocument`](../../src/reading/web/extract.ts#L50) | Function | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/web/http-page.ts
 
@@ -3217,10 +3226,10 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`ReadError.constructor`](../../src/reading/web/read-types.ts#L25) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
-| [`validateReadInput`](../../src/reading/web/read-types.ts#L50) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`abortFailure`](../../src/reading/web/read-types.ts#L90) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`abortable`](../../src/reading/web/read-types.ts#L97) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`ReadError.constructor`](../../src/reading/web/read-types.ts#L29) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
+| [`validateReadInput`](../../src/reading/web/read-types.ts#L62) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`abortFailure`](../../src/reading/web/read-types.ts#L118) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`abortable`](../../src/reading/web/read-types.ts#L125) | Function | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/web/read.ts
 
@@ -3228,7 +3237,9 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`readPage`](../../src/reading/web/read.ts#L11) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`extractPage`](../../src/reading/web/read.ts#L15) | Function | page, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`retrieveArticle`](../../src/reading/web/read.ts#L30) | Function | url, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`readPage`](../../src/reading/web/read.ts#L69) | Function | | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/web/search.ts
 
@@ -3239,3 +3250,12 @@ Indexed **52 source files** and **738 callable explanations**.
 | [`SearchError.constructor`](../../src/reading/web/search.ts#L21) | Constructor | | [Feature context](implementation/library.md#domain-processing) |
 | [`validateSearchInput`](../../src/reading/web/search.ts#L41) | Function | | [Feature context](implementation/library.md#domain-processing) |
 | [`searchResult`](../../src/reading/web/search.ts#L63) | Function | | [Feature context](implementation/library.md#domain-processing) |
+
+## src/reading/web/sections.ts
+
+[src/reading/web/sections.ts](../../src/reading/web/sections.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`sliceSection`](../../src/reading/web/sections.ts#L10) | Function | document, index, maxCharacters | [Feature context](implementation/library.md#domain-processing) |
+| [`isSectionTree`](../../src/reading/web/sections.ts#L34) | Function | value, text | [Feature context](implementation/library.md#domain-processing) |

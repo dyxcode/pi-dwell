@@ -1,8 +1,12 @@
 import workerThreads from "node:worker_threads";
+import { isSectionTree } from "./sections.ts";
 import {
   abortFailure,
   ReadError,
   MAX_DOM_ELEMENTS,
+  MAX_ABSTRACT_CHARACTERS,
+  MAX_SECTIONS,
+  MAX_SECTION_TITLE_CHARACTERS,
   READ_ERROR_CODES,
   type ExtractedDocument,
   type ReadErrorCode,
@@ -27,6 +31,10 @@ function parseResult(value: unknown): ExtractedDocument {
     !result ||
     typeof result.text !== "string" ||
     !["extracted-article", "plain-text"].includes(String(result.contentKind)) ||
+    (result.abstract !== undefined &&
+      (typeof result.abstract !== "string" ||
+        [...result.abstract].length > MAX_ABSTRACT_CHARACTERS)) ||
+    (result.sectionTree !== undefined && !isSectionTree(result.sectionTree, result.text)) ||
     !Array.isArray(result.warnings) ||
     result.warnings.some((warning) => typeof warning !== "string") ||
     ["title", "byline", "publishedAt"].some(
@@ -40,12 +48,18 @@ function parseResult(value: unknown): ExtractedDocument {
 
 /** CPU parsing runs outside Pi's main thread and is terminated on cancellation. */
 export async function extractDocument(
-  input: { bytes: Uint8Array; url: string; contentType: string },
+  input: { bytes: Uint8Array; url: string; contentType: string; arxiv?: "abs" | "html" },
   signal: AbortSignal,
 ): Promise<ExtractedDocument> {
   if (signal.aborted) throw abortFailure(signal);
   const worker = new workerThreads.Worker(new URL("./extract-worker.mjs", import.meta.url), {
-    workerData: { ...input, maxElements: MAX_DOM_ELEMENTS },
+    workerData: {
+      ...input,
+      maxElements: MAX_DOM_ELEMENTS,
+      maxSections: MAX_SECTIONS,
+      maxSectionTitle: MAX_SECTION_TITLE_CHARACTERS,
+      maxAbstract: MAX_ABSTRACT_CHARACTERS,
+    },
     // Plain JavaScript also works from node_modules, where Node will not strip
     // TypeScript. Do not inherit CLI --input-type or custom loaders.
     execArgv: [],

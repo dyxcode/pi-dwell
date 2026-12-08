@@ -65,6 +65,10 @@ Dwell loads the hosted Reading adapter against the same validated root as the We
 
 In a fresh hosted chat, Pi can discover Reading and public Web tools on demand. Their declarations and usage rules stay out of the initial model request; the generic discovery tool remains available. Once loaded, a tool stays declared on that Pi branch, including after reopen. Existing branches keep declarations already saved in their history. Offline reading mode makes only Library search usable, and after recommendation titles enter chat, reading feedback remains available without opening general discovery. Public page reading defaults to 8,000 Unicode code points, with up to 50,000 on explicit request; these limits do not affect the Web Library reader.
 
+When opening an arXiv abstract link, public page reading tries the HTML rendering of the same paper and revision first. If full HTML is unavailable but the abstract is readable, the result identifies it as abstract-only and retains both the requested and final URLs. RSS and Atom keep their original article links; feed preparation does not fetch paper HTML.
+
+The local HTML worker extracts an explicitly marked abstract (up to 2,000 Unicode code points) and an outline of up to 32 headings. Each outline range counts Unicode code points in the full extracted text with an exclusive end; a parent section includes its subsections. The outline can identify sections beyond the initial excerpt. A follow-up can request just one section by its zero-based outline index instead of returning the whole body to chat. The same character limit applies to the chosen section. A follow-up fetches the page again, so its outline can change if the page changes. Extraction uses no model and does not write an outline cache or change the Library schema.
+
 <a id="verification"></a>
 
 ## Verification

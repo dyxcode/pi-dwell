@@ -685,6 +685,22 @@ Four configurations: standalone, Distill only, Current only, and both. Covers na
 - [failed refresh keeps the last successful snapshot](../../tests/reading/sources/prepare.test.mjs#L128)
 - [failure cooldown doubles to a one-hour cap without holding back a healthy source](../../tests/reading/sources/prepare.test.mjs#L232)
 
+## tests/reading/web/arxiv.test.mjs
+
+[Open source](../../tests/reading/web/arxiv.test.mjs)
+
+- [Version-matched HTML and URL provenance](../../tests/reading/web/arxiv.test.mjs#L12)
+- [Unavailable HTML yields an explicitly partial abstract](../../tests/reading/web/arxiv.test.mjs#L36)
+- [arXiv RSS and Atom links resolve to HTML only when opened](../../tests/reading/web/arxiv.test.mjs#L77)
+
+## tests/reading/web/sections.test.mjs
+
+[Open source](../../tests/reading/web/sections.test.mjs)
+
+- [Deterministic Unicode ranges for nested sections](../../tests/reading/web/sections.test.mjs#L22)
+- [A bounded section excerpt uses full-body coordinates](../../tests/reading/web/sections.test.mjs#L59)
+- [The capped outline retains correct section ends](../../tests/reading/web/sections.test.mjs#L90)
+
 ## tests/reading/reading/discover.test.mjs
 
 [Open source](../../tests/reading/reading/discover.test.mjs)

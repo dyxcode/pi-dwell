@@ -773,6 +773,22 @@
 - [刷新失败时保留上次成功快照](../../../../tests/reading/sources/prepare.test.mjs#L128)
 - [失败退避翻倍至一小时，不阻塞健康来源](../../../../tests/reading/sources/prepare.test.mjs#L232)
 
+## tests/reading/web/arxiv.test.mjs
+
+[查看源码](../../../../tests/reading/web/arxiv.test.mjs)
+
+- [读取同版本 HTML 并保留 URL 溯源](../../../../tests/reading/web/arxiv.test.mjs#L12)
+- [HTML 不可用时只返回明确标注的摘要](../../../../tests/reading/web/arxiv.test.mjs#L36)
+- [arXiv RSS 和 Atom 链接只在打开时请求 HTML](../../../../tests/reading/web/arxiv.test.mjs#L77)
+
+## tests/reading/web/sections.test.mjs
+
+[查看源码](../../../../tests/reading/web/sections.test.mjs)
+
+- [嵌套章节的确定性 Unicode 范围](../../../../tests/reading/web/sections.test.mjs#L22)
+- [有界单节摘录沿用完整正文的坐标](../../../../tests/reading/web/sections.test.mjs#L59)
+- [目录达到上限后仍准确记录章节终点](../../../../tests/reading/web/sections.test.mjs#L90)
+
 ## tests/reading/reading/discover.test.mjs
 
 [查看源码](../../../../tests/reading/reading/discover.test.mjs)

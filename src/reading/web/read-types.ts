@@ -2,6 +2,10 @@ export const READ_TIMEOUT_MS = 30_000;
 export const MAX_PAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_DOM_ELEMENTS = 30_000;
 export const DEFAULT_READ_CHARACTERS = 8_000;
+export const MAX_READ_CHARACTERS = 50_000;
+export const MAX_SECTIONS = 32;
+export const MAX_SECTION_TITLE_CHARACTERS = 96;
+export const MAX_ABSTRACT_CHARACTERS = 2_000;
 export const READ_ERROR_CODES = [
   "INVALID_INPUT",
   "BLOCKED_URL",
@@ -28,13 +32,18 @@ export class ReadError extends Error {
     this.code = code;
   }
 }
-export type ReadInput = { url: string; maxCharacters: number };
+export type ReadInput = { url: string; maxCharacters: number; section?: number };
+/** A preorder outline entry. Offsets are Unicode code points in the full extracted text;
+ * the end is exclusive and includes descendant headings and their text. */
+export type ArticleSection = { title: string; level: number; start: number; end: number };
 export type ExtractedDocument = {
   contentKind: "extracted-article" | "plain-text";
   text: string;
   title?: string;
   byline?: string;
   publishedAt?: string;
+  abstract?: string;
+  sectionTree?: ArticleSection[];
   warnings: string[];
 };
 export type ReadResult = ExtractedDocument & {
@@ -45,15 +54,21 @@ export type ReadResult = ExtractedDocument & {
   contentType: string;
   sourceCompleteness: "unknown" | "known-partial";
   truncated: boolean;
+  /** Present for a section read: zero-based outline index and full-body offset of text. */
+  section?: number;
+  textStart?: number;
 };
 
 export function validateReadInput(value: unknown): ReadInput {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new ReadError("INVALID_INPUT", "Provide a public URL and optional maxCharacters.");
+    throw new ReadError(
+      "INVALID_INPUT",
+      "Provide a public URL and optional maxCharacters or section.",
+    );
   }
   const input = value as Record<string, unknown>;
-  if (Object.keys(input).some((key) => key !== "url" && key !== "maxCharacters")) {
-    throw new ReadError("INVALID_INPUT", "Only url and maxCharacters are supported.");
+  if (Object.keys(input).some((key) => !["url", "maxCharacters", "section"].includes(key))) {
+    throw new ReadError("INVALID_INPUT", "Only url, maxCharacters and section are supported.");
   }
   if (typeof input.url !== "string" || !input.url.trim() || [...input.url.trim()].length > 8_192) {
     throw new ReadError("INVALID_INPUT", "URL must contain 1–8,192 characters.");
@@ -80,11 +95,24 @@ export function validateReadInput(value: unknown): ReadInput {
     typeof maxCharacters !== "number" ||
     !Number.isInteger(maxCharacters) ||
     maxCharacters < 1_000 ||
-    maxCharacters > 50_000
+    maxCharacters > MAX_READ_CHARACTERS
   ) {
     throw new ReadError("INVALID_INPUT", "maxCharacters must be an integer from 1,000 to 50,000.");
   }
-  return { url: url.href, maxCharacters };
+  const section = input.section;
+  if (
+    section !== undefined &&
+    (typeof section !== "number" ||
+      !Number.isInteger(section) ||
+      section < 0 ||
+      section >= MAX_SECTIONS)
+  ) {
+    throw new ReadError(
+      "INVALID_INPUT",
+      `section must be a zero-based index from 0 to ${MAX_SECTIONS - 1}.`,
+    );
+  }
+  return { url: url.href, maxCharacters, ...(section === undefined ? {} : { section }) };
 }
 
 export function abortFailure(signal: AbortSignal): ReadError {

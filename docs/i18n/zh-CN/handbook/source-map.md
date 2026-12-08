@@ -1193,6 +1193,31 @@ Local dependencies： [runtime/message-identity.ts](../../../../src/runtime/mess
 | [`SessionFiles.resolve`](../../../../src/sessions/files.ts#L28) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
 
 
+## src/sessions/history-observer.ts
+
+[读取 Pi 保存的历史](implementation/saved-history.md)
+
+[查看源码](../../../../src/sessions/history-observer.ts) · 336 行
+
+| Symbol | 类型 | Parameter 或 type | 文字解释 |
+| --- | --- | --- | --- |
+| [`HistoryObserver`](../../../../src/sessions/history-observer.ts#L38) | Class |  | [文字解释](implementation/saved-history.md#ownership) |
+| [`HistoryObserverOptions`](../../../../src/sessions/history-observer.ts#L24) | Interface |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObservationCheckpoint`](../../../../src/sessions/history-observer.ts#L16) | Type alias |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`CheckedHistory`](../../../../src/sessions/history-observer.ts#L20) | Type alias |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HISTORY_UNAVAILABLE`](../../../../src/sessions/history-observer.ts#L14) | Module value |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#checkSequences`](../../../../src/sessions/history-observer.ts#L40) | Property |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#savedSequences`](../../../../src/sessions/history-observer.ts#L41) | Property |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.constructor`](../../../../src/sessions/history-observer.ts#L43) | Constructor | options | [文字解释](implementation/saved-history.md#ownership) |
+| [`HistoryObserver.check`](../../../../src/sessions/history-observer.ts#L47) | Method | stored, read, allowPendingCreation | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#recordHistoryCheck`](../../../../src/sessions/history-observer.ts#L165) | Method | stored, sequence, state, file, sourceObservation | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#recordMissingHistory`](../../../../src/sessions/history-observer.ts#L200) | Method | stored, sequence, allowPendingCreation | [文字解释](implementation/history-retirement.md#mechanisms) |
+| [`HistoryObserver.#staleMissingHistory`](../../../../src/sessions/history-observer.ts#L261) | Method | stored, allowPendingCreation | [文字解释](implementation/history-retirement.md#mechanisms) |
+| [`HistoryObserver.#retiredHistoryError`](../../../../src/sessions/history-observer.ts#L281) | Method |  | [文字解释](implementation/history-retirement.md#mechanisms) |
+| [`HistoryObserver.#historyCheckState`](../../../../src/sessions/history-observer.ts#L285) | Method | error | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.saved`](../../../../src/sessions/history-observer.ts#L296) | Method | stored, options | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.remember`](../../../../src/sessions/history-observer.ts#L314) | Method | stored, runtime | [文字解释](implementation/saved-history.md#mechanisms) |
+
 ## src/sessions/history.ts
 
 功能背景：[Read saved history](implementation/saved-history.md)
@@ -1235,130 +1260,131 @@ Local dependencies： [runtime/message-identity.ts](../../../../src/runtime/mess
 | [`HistoryPages.#key`](../../../../src/sessions/history.ts#L343) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
 
 
+## src/sessions/session-error.ts
+
+[创建和返回会话](implementation/session-lifecycle.md)
+
+[查看源码](../../../../src/sessions/session-error.ts) · 10 行
+
+| Symbol | 类型 | Parameter 或 type | 文字解释 |
+| --- | --- | --- | --- |
+| [`SessionError`](../../../../src/sessions/session-error.ts#L1) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.status`](../../../../src/sessions/session-error.ts#L2) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.code`](../../../../src/sessions/session-error.ts#L3) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.constructor`](../../../../src/sessions/session-error.ts#L5) | Constructor | status, code, message | [文字解释](implementation/session-lifecycle.md#ownership) |
+
 ## src/sessions/service.ts
 
 功能背景：[Create and return to a conversation](implementation/session-lifecycle.md)
 
-[查看源码](../../../../src/sessions/service.ts) · 2470 行
+[查看源码](../../../../src/sessions/service.ts) · 2346 行
 
-Local dependencies： [local/files.ts](../../../../src/local/files.ts), [local/paths.ts](../../../../src/local/paths.ts), [runtime/message-identity.ts](../../../../src/runtime/message-identity.ts), [runtime/pi-history.ts](../../../../src/runtime/pi-history.ts), [runtime/pi-process.ts](../../../../src/runtime/pi-process.ts), [runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts), [server/session-discovery.ts](../../../../src/server/session-discovery.ts), [shared/discovery.ts](../../../../src/shared/discovery.ts), [shared/events.ts](../../../../src/shared/events.ts), [shared/history.ts](../../../../src/shared/history.ts), [shared/images.ts](../../../../src/shared/images.ts), [shared/sessions.ts](../../../../src/shared/sessions.ts), [shared/thinking.ts](../../../../src/shared/thinking.ts), [shared/turns.ts](../../../../src/shared/turns.ts), [storage/catalog.ts](../../../../src/storage/catalog.ts), [sessions/events.ts](../../../../src/sessions/events.ts), [sessions/history.ts](../../../../src/sessions/history.ts).
+Local dependencies： [local/files.ts](../../../../src/local/files.ts), [local/paths.ts](../../../../src/local/paths.ts), [runtime/message-identity.ts](../../../../src/runtime/message-identity.ts), [runtime/pi-history.ts](../../../../src/runtime/pi-history.ts), [runtime/pi-process.ts](../../../../src/runtime/pi-process.ts), [runtime/pi-rpc.ts](../../../../src/runtime/pi-rpc.ts), [server/session-discovery.ts](../../../../src/server/session-discovery.ts), [shared/discovery.ts](../../../../src/shared/discovery.ts), [shared/events.ts](../../../../src/shared/events.ts), [shared/history.ts](../../../../src/shared/history.ts), [shared/images.ts](../../../../src/shared/images.ts), [shared/sessions.ts](../../../../src/shared/sessions.ts), [shared/thinking.ts](../../../../src/shared/thinking.ts), [shared/turns.ts](../../../../src/shared/turns.ts), [storage/catalog.ts](../../../../src/storage/catalog.ts), [sessions/events.ts](../../../../src/sessions/events.ts), [sessions/history.ts](../../../../src/sessions/history.ts), [sessions/history-observer.ts](../../../../src/sessions/history-observer.ts), [sessions/session-error.ts](../../../../src/sessions/session-error.ts).
 
 | Symbol | 类型 | Parameter 或 type | 文字解释 |
 | --- | --- | --- | --- |
-| [`SessionError`](../../../../src/sessions/service.ts#L78) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.status`](../../../../src/sessions/service.ts#L79) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.code`](../../../../src/sessions/service.ts#L80) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.constructor`](../../../../src/sessions/service.ts#L81) | Constructor | status, code, message | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionServiceOptions`](../../../../src/sessions/service.ts#L88) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`HISTORY_UNAVAILABLE`](../../../../src/sessions/service.ts#L99) | Module value | 由 initializer 推断 | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`MAX_OPEN_SESSIONS`](../../../../src/sessions/service.ts#L100) | Module value | 由 initializer 推断 | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`idleTimeout`](../../../../src/sessions/service.ts#L109) | Function | value | [文字解释](implementation/session-lifecycle.md#mechanisms) |
-| [`turnPayloadIdentity`](../../../../src/sessions/service.ts#L117) | Function | message, images | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`validateStored`](../../../../src/sessions/service.ts#L129) | Function | stored | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`ActiveTurn`](../../../../src/sessions/service.ts#L145) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`HistoryIdentity`](../../../../src/sessions/service.ts#L161) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`NativeExecutionRecord`](../../../../src/sessions/service.ts#L166) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`NativeStateRefreshRequest`](../../../../src/sessions/service.ts#L177) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`NativeStateRefresh`](../../../../src/sessions/service.ts#L182) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`isMessageAfterBaseline`](../../../../src/sessions/service.ts#L187) | Function | key, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`messageKeysAfterBaseline`](../../../../src/sessions/service.ts#L199) | Function | entries, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`messageKeyDelta`](../../../../src/sessions/service.ts#L209) | Function | baseline, finalCounts | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`turnView`](../../../../src/sessions/service.ts#L223) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`active`](../../../../src/sessions/service.ts#L228) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`truncateUtf8`](../../../../src/sessions/service.ts#L232) | Function | value, maxBytes | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService`](../../../../src/sessions/service.ts#L245) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#catalog`](../../../../src/sessions/service.ts#L246) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#dataDir`](../../../../src/sessions/service.ts#L248) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#env`](../../../../src/sessions/service.ts#L249) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#extensions`](../../../../src/sessions/service.ts#L250) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#now`](../../../../src/sessions/service.ts#L252) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#runtimes`](../../../../src/sessions/service.ts#L253) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#runtimeObservers`](../../../../src/sessions/service.ts#L257) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#historyIdentity`](../../../../src/sessions/service.ts#L258) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeExecutions`](../../../../src/sessions/service.ts#L259) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeStateRefreshes`](../../../../src/sessions/service.ts#L260) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#turns`](../../../../src/sessions/service.ts#L261) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#storageFaults`](../../../../src/sessions/service.ts#L262) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#events`](../../../../src/sessions/service.ts#L263) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#historyPages`](../../../../src/sessions/service.ts#L264) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#reads`](../../../../src/sessions/service.ts#L269) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeRefreshes`](../../../../src/sessions/service.ts#L270) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#shutdownController`](../../../../src/sessions/service.ts#L271) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#modelDiscovery`](../../../../src/sessions/service.ts#L272) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#modelCapabilityDiscoveries`](../../../../src/sessions/service.ts#L273) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#sessionModelReads`](../../../../src/sessions/service.ts#L274) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#checkpoint`](../../../../src/sessions/service.ts#L275) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#queue`](../../../../src/sessions/service.ts#L277) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#stopping`](../../../../src/sessions/service.ts#L278) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#shutdown`](../../../../src/sessions/service.ts#L279) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.constructor`](../../../../src/sessions/service.ts#L281) | Constructor | catalog, dataDir, options | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.create`](../../../../src/sessions/service.ts#L304) | Method | options | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.runtimeCount`](../../../../src/sessions/service.ts#L337) | GetAccessor |  | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.configure`](../../../../src/sessions/service.ts#L341) | Method | configuration | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.listSessions`](../../../../src/sessions/service.ts#L364) | Method |  | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.getSession`](../../../../src/sessions/service.ts#L369) | Method | id | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.listDirectories`](../../../../src/sessions/service.ts#L445) | Method | path | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.listAvailableModels`](../../../../src/sessions/service.ts#L468) | Method |  | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.listSessionModels`](../../../../src/sessions/service.ts#L493) | Method | id | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.getSessionModelCapabilities`](../../../../src/sessions/service.ts#L548) | Method | id, request | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.getModelCapabilities`](../../../../src/sessions/service.ts#L568) | Method | request | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.subscribeEvents`](../../../../src/sessions/service.ts#L607) | Method | id, cursor, listener | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.#publishState`](../../../../src/sessions/service.ts#L638) | Method | id, withTurn | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.#storageFault`](../../../../src/sessions/service.ts#L661) | Method | id | [文字解释](implementation/models.md#mechanisms) |
-| [`SessionService.createSession`](../../../../src/sessions/service.ts#L678) | Method | request | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.setSessionModel`](../../../../src/sessions/service.ts#L764) | Method | id, request | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.openSession`](../../../../src/sessions/service.ts#L872) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.closeSession`](../../../../src/sessions/service.ts#L876) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#finishWorkspaceClose`](../../../../src/sessions/service.ts#L939) | Method | close | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.getContext`](../../../../src/sessions/service.ts#L948) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.getHistory`](../../../../src/sessions/service.ts#L961) | Method | id, cursor | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.getHistoryImage`](../../../../src/sessions/service.ts#L1079) | Method | id, entryId, imageIndex | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.submitTurn`](../../../../src/sessions/service.ts#L1107) | Method | id, request | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.getTurn`](../../../../src/sessions/service.ts#L1184) | Method | id, runId | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.getTurnResult`](../../../../src/sessions/service.ts#L1190) | Method | id, runId | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.abortTurn`](../../../../src/sessions/service.ts#L1242) | Method | id, runId | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.abortNativeExecution`](../../../../src/sessions/service.ts#L1277) | Method | id, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#storedTurn`](../../../../src/sessions/service.ts#L1321) | Method | id, runId | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#checkStorage`](../../../../src/sessions/service.ts#L1329) | Method | id | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#writeTurn`](../../../../src/sessions/service.ts#L1338) | Method | turn | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#abortRuntime`](../../../../src/sessions/service.ts#L1377) | Method | slot | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#executeTurn`](../../../../src/sessions/service.ts#L1392) | Method | slot, message, images | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.#completeHandledTurn`](../../../../src/sessions/service.ts#L1586) | Method | sessionId, runId, runtime, before, historyWasExpected | [文字解释](implementation/send-message.md#ownership) |
-| [`SessionService.shutdown`](../../../../src/sessions/service.ts#L1649) | Method |  | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#configuration`](../../../../src/sessions/service.ts#L1723) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#admit`](../../../../src/sessions/service.ts#L1734) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#mutate`](../../../../src/sessions/service.ts#L1739) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#read`](../../../../src/sessions/service.ts#L1753) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#stored`](../../../../src/sessions/service.ts#L1783) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#view`](../../../../src/sessions/service.ts#L1791) | Method | stored | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#directory`](../../../../src/sessions/service.ts#L1845) | Method | path | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#stopRuntime`](../../../../src/sessions/service.ts#L1861) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#prune`](../../../../src/sessions/service.ts#L1869) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#markActivity`](../../../../src/sessions/service.ts#L1875) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#idleSince`](../../../../src/sessions/service.ts#L1880) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#scheduleIdleCheck`](../../../../src/sessions/service.ts#L1888) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#checkHistory`](../../../../src/sessions/service.ts#L1912) | Method | stored | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#savedHistory`](../../../../src/sessions/service.ts#L2170) | Method | stored, options | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#identityForEntries`](../../../../src/sessions/service.ts#L2188) | Method | entries | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#identityForHistory`](../../../../src/sessions/service.ts#L2193) | Method | history | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#observeRuntime`](../../../../src/sessions/service.ts#L2199) | Method | sessionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#nativeExecutionEvent`](../../../../src/sessions/service.ts#L2234) | Method | sessionId, event, startedLate | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#refreshNativeHistory`](../../../../src/sessions/service.ts#L2321) | Method | sessionId, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#scheduleNativeStateRefresh`](../../../../src/sessions/service.ts#L2352) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#refreshNativeSessionState`](../../../../src/sessions/service.ts#L2382) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#holdWorkspace`](../../../../src/sessions/service.ts#L2433) | Method | stored, signal | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#open`](../../../../src/sessions/service.ts#L2443) | Method | stored, options | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#rememberHistory`](../../../../src/sessions/service.ts#L2621) | Method | stored, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#recordHistoryCheck`](../../../../src/sessions/service.ts#L2031) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#historyCheckState`](../../../../src/sessions/service.ts#L2159) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.renameSession`](../../../../src/sessions/service.ts#L374) | Method |  | [Feature context](implementation/session-names.md#mechanisms) |
-| [`SessionService.listLibraryReferences`](../../../../src/sessions/service.ts#L415) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`SessionService.addLibraryReference`](../../../../src/sessions/service.ts#L421) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`SessionService.removeLibraryReference`](../../../../src/sessions/service.ts#L436) | Method | | [阅读说明](implementation/library.md#mechanisms) |
-| [`SessionService.#recordMissingHistory`](../../../../src/sessions/service.ts#L2066) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#retiredHistoryError`](../../../../src/sessions/service.ts#L2147) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#invalidateRetiredHistory`](../../../../src/sessions/service.ts#L2151) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#staleMissingHistory`](../../../../src/sessions/service.ts#L2127) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
+| [`SessionServiceOptions`](../../../../src/sessions/service.ts#L78) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`MAX_OPEN_SESSIONS`](../../../../src/sessions/service.ts#L96) | Module value | 由 initializer 推断 | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`idleTimeout`](../../../../src/sessions/service.ts#L98) | Function | value | [文字解释](implementation/session-lifecycle.md#mechanisms) |
+| [`turnPayloadIdentity`](../../../../src/sessions/service.ts#L106) | Function | message, images | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`validateStored`](../../../../src/sessions/service.ts#L118) | Function | stored | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`ActiveTurn`](../../../../src/sessions/service.ts#L134) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`HistoryIdentity`](../../../../src/sessions/service.ts#L146) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`NativeExecutionRecord`](../../../../src/sessions/service.ts#L151) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`NativeStateRefreshRequest`](../../../../src/sessions/service.ts#L162) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`NativeStateRefresh`](../../../../src/sessions/service.ts#L167) | Interface |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`isMessageAfterBaseline`](../../../../src/sessions/service.ts#L172) | Function | key, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`messageKeysAfterBaseline`](../../../../src/sessions/service.ts#L184) | Function | entries, baseline | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`messageKeyDelta`](../../../../src/sessions/service.ts#L194) | Function | baseline, finalCounts | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`turnView`](../../../../src/sessions/service.ts#L208) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`active`](../../../../src/sessions/service.ts#L213) | Function | turn | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`truncateUtf8`](../../../../src/sessions/service.ts#L217) | Function | value, maxBytes | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService`](../../../../src/sessions/service.ts#L230) | Class |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#catalog`](../../../../src/sessions/service.ts#L231) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#dataDir`](../../../../src/sessions/service.ts#L233) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#env`](../../../../src/sessions/service.ts#L234) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#extensions`](../../../../src/sessions/service.ts#L235) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#now`](../../../../src/sessions/service.ts#L237) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#runtimes`](../../../../src/sessions/service.ts#L238) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#runtimeObservers`](../../../../src/sessions/service.ts#L242) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyIdentity`](../../../../src/sessions/service.ts#L243) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeExecutions`](../../../../src/sessions/service.ts#L244) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeStateRefreshes`](../../../../src/sessions/service.ts#L245) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#turns`](../../../../src/sessions/service.ts#L246) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#storageFaults`](../../../../src/sessions/service.ts#L247) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#events`](../../../../src/sessions/service.ts#L248) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyPages`](../../../../src/sessions/service.ts#L249) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyObserver`](../../../../src/sessions/service.ts#L252) | Property |  | [文字解释](implementation/saved-history.md#ownership) |
+| [`SessionService.#reads`](../../../../src/sessions/service.ts#L253) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeRefreshes`](../../../../src/sessions/service.ts#L254) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#shutdownController`](../../../../src/sessions/service.ts#L255) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#modelDiscovery`](../../../../src/sessions/service.ts#L256) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#modelCapabilityDiscoveries`](../../../../src/sessions/service.ts#L257) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#sessionModelReads`](../../../../src/sessions/service.ts#L258) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#checkpoint`](../../../../src/sessions/service.ts#L259) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#queue`](../../../../src/sessions/service.ts#L260) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#stopping`](../../../../src/sessions/service.ts#L261) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#shutdown`](../../../../src/sessions/service.ts#L262) | Property |  | [文字解释](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.constructor`](../../../../src/sessions/service.ts#L264) | Constructor | catalog, dataDir, options | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.create`](../../../../src/sessions/service.ts#L298) | Method | options | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.runtimeCount`](../../../../src/sessions/service.ts#L331) | GetAccessor |  | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.configure`](../../../../src/sessions/service.ts#L335) | Method | configuration | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.listSessions`](../../../../src/sessions/service.ts#L358) | Method |  | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.getSession`](../../../../src/sessions/service.ts#L363) | Method | id | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.listDirectories`](../../../../src/sessions/service.ts#L439) | Method | path | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.listAvailableModels`](../../../../src/sessions/service.ts#L462) | Method |  | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.listSessionModels`](../../../../src/sessions/service.ts#L487) | Method | id | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.getSessionModelCapabilities`](../../../../src/sessions/service.ts#L542) | Method | id, request | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.getModelCapabilities`](../../../../src/sessions/service.ts#L562) | Method | request | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.subscribeEvents`](../../../../src/sessions/service.ts#L601) | Method | id, cursor, listener | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.#publishState`](../../../../src/sessions/service.ts#L632) | Method | id, withTurn | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.#storageFault`](../../../../src/sessions/service.ts#L655) | Method | id | [文字解释](implementation/models.md#mechanisms) |
+| [`SessionService.createSession`](../../../../src/sessions/service.ts#L672) | Method | request | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.setSessionModel`](../../../../src/sessions/service.ts#L758) | Method | id, request | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.openSession`](../../../../src/sessions/service.ts#L866) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.closeSession`](../../../../src/sessions/service.ts#L870) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#finishWorkspaceClose`](../../../../src/sessions/service.ts#L933) | Method | close | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.getContext`](../../../../src/sessions/service.ts#L942) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.getHistory`](../../../../src/sessions/service.ts#L955) | Method | id, cursor | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.getHistoryImage`](../../../../src/sessions/service.ts#L1073) | Method | id, entryId, imageIndex | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.submitTurn`](../../../../src/sessions/service.ts#L1101) | Method | id, request | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.getTurn`](../../../../src/sessions/service.ts#L1178) | Method | id, runId | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.getTurnResult`](../../../../src/sessions/service.ts#L1184) | Method | id, runId | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.abortTurn`](../../../../src/sessions/service.ts#L1236) | Method | id, runId | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.abortNativeExecution`](../../../../src/sessions/service.ts#L1271) | Method | id, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#storedTurn`](../../../../src/sessions/service.ts#L1315) | Method | id, runId | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#checkStorage`](../../../../src/sessions/service.ts#L1323) | Method | id | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#writeTurn`](../../../../src/sessions/service.ts#L1332) | Method | turn | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#abortRuntime`](../../../../src/sessions/service.ts#L1371) | Method | slot | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#executeTurn`](../../../../src/sessions/service.ts#L1386) | Method | slot, message, images | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.#completeHandledTurn`](../../../../src/sessions/service.ts#L1580) | Method | sessionId, runId, runtime, before, historyWasExpected | [文字解释](implementation/send-message.md#ownership) |
+| [`SessionService.shutdown`](../../../../src/sessions/service.ts#L1643) | Method |  | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#configuration`](../../../../src/sessions/service.ts#L1717) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#admit`](../../../../src/sessions/service.ts#L1728) | Method |  | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#mutate`](../../../../src/sessions/service.ts#L1733) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#read`](../../../../src/sessions/service.ts#L1747) | Method | operation | [文字解释](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#stored`](../../../../src/sessions/service.ts#L1777) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#view`](../../../../src/sessions/service.ts#L1785) | Method | stored | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#directory`](../../../../src/sessions/service.ts#L1839) | Method | path | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#stopRuntime`](../../../../src/sessions/service.ts#L1855) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#prune`](../../../../src/sessions/service.ts#L1863) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#markActivity`](../../../../src/sessions/service.ts#L1869) | Method | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#idleSince`](../../../../src/sessions/service.ts#L1874) | Method | id, runtime | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#scheduleIdleCheck`](../../../../src/sessions/service.ts#L1882) | Method |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#identityForEntries`](../../../../src/sessions/service.ts#L1914) | Method | entries | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#identityForHistory`](../../../../src/sessions/service.ts#L1919) | Method | history | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#observeRuntime`](../../../../src/sessions/service.ts#L1925) | Method | sessionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#nativeExecutionEvent`](../../../../src/sessions/service.ts#L1960) | Method | sessionId, event, startedLate | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#refreshNativeHistory`](../../../../src/sessions/service.ts#L2047) | Method | sessionId, executionId | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#scheduleNativeStateRefresh`](../../../../src/sessions/service.ts#L2078) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#refreshNativeSessionState`](../../../../src/sessions/service.ts#L2108) | Method | sessionId, executionId, runtime | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#holdWorkspace`](../../../../src/sessions/service.ts#L2159) | Method | stored, signal | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#open`](../../../../src/sessions/service.ts#L2169) | Method | stored, options | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`SessionService.renameSession`](../../../../src/sessions/service.ts#L368) | Method |  | [Feature context](implementation/session-names.md#mechanisms) |
+| [`SessionService.listLibraryReferences`](../../../../src/sessions/service.ts#L409) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`SessionService.addLibraryReference`](../../../../src/sessions/service.ts#L415) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`SessionService.removeLibraryReference`](../../../../src/sessions/service.ts#L430) | Method | | [阅读说明](implementation/library.md#mechanisms) |
+| [`SessionService.#invalidateRetiredHistory`](../../../../src/sessions/service.ts#L1906) | Method | | [阅读说明](implementation/history-retirement.md#mechanisms) |
 
 
 ## src/shared/discovery.ts

@@ -22,6 +22,8 @@ Pi owns the native session file, its branch, saved messages, images, and the run
 
 The native-history reader validates the v3 header against the Pi session and project directory, checks entry identity and parent order, and projects supported content. The page service builds the active branch, signs cursors, and resolves images; the browser combines those pages with temporary live output.
 
+The history observer resolves the native file, coordinates short Distill read leases, and records which source state was observed. It does not own runtime lifetimes, turn coverage, or the event stream. The session service still admits history requests and publishes updates.
+
 Turn status and saved content have separate lifetimes. A completed SQLite turn can outlive an unavailable native entry; Pi's file must still provide the referenced content.
 
 <a id="execution"></a>
@@ -39,6 +41,8 @@ Image blocks refer to an entry and image position. An image read verifies that t
 ## Mechanisms
 
 The reader caps the native file at 128 MiB and each JSONL record at 8 MiB. It opens a host-user-owned regular file without following symbolic links and checks that the path still names that file after reading. File identity and a digest over the byte prefix bind each cursor to one observation; a changed prefix requires a fresh read.
+
+Each history check gets a per-session sequence before it starts reading. A check that was superseded cannot overwrite a newer observation. When a retirement is recorded, the session service invalidates cached history and live projections before publishing the update.
 
 Reconciliation fingerprints each complete native assistant message and its occurrence number, preserving repeated identical messages as distinct. Tool results are tied to the assistant message that owns their call. The browser matches live output by these native identities, not by visible text alone.
 

@@ -1191,6 +1191,31 @@ Local dependencies: [runtime/message-identity.ts](../../src/runtime/message-iden
 | [`SessionFiles.resolve`](../../src/sessions/files.ts#L28) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
 
 
+## src/sessions/history-observer.ts
+
+[Read Pi saved history](implementation/saved-history.md)
+
+[Open source](../../src/sessions/history-observer.ts) · 336 lines
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`HistoryObserver`](../../src/sessions/history-observer.ts#L38) | Class |  | [Feature context](implementation/saved-history.md#ownership) |
+| [`HistoryObserverOptions`](../../src/sessions/history-observer.ts#L24) | Interface |  | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObservationCheckpoint`](../../src/sessions/history-observer.ts#L16) | Type alias |  | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`CheckedHistory`](../../src/sessions/history-observer.ts#L20) | Type alias |  | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HISTORY_UNAVAILABLE`](../../src/sessions/history-observer.ts#L14) | Module value |  | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#checkSequences`](../../src/sessions/history-observer.ts#L40) | Property |  | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#savedSequences`](../../src/sessions/history-observer.ts#L41) | Property |  | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.constructor`](../../src/sessions/history-observer.ts#L43) | Constructor | options | [Feature context](implementation/saved-history.md#ownership) |
+| [`HistoryObserver.check`](../../src/sessions/history-observer.ts#L47) | Method | stored, read, allowPendingCreation | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#recordHistoryCheck`](../../src/sessions/history-observer.ts#L165) | Method | stored, sequence, state, file, sourceObservation | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.#recordMissingHistory`](../../src/sessions/history-observer.ts#L200) | Method | stored, sequence, allowPendingCreation | [Feature context](implementation/history-retirement.md#mechanisms) |
+| [`HistoryObserver.#staleMissingHistory`](../../src/sessions/history-observer.ts#L261) | Method | stored, allowPendingCreation | [Feature context](implementation/history-retirement.md#mechanisms) |
+| [`HistoryObserver.#retiredHistoryError`](../../src/sessions/history-observer.ts#L281) | Method |  | [Feature context](implementation/history-retirement.md#mechanisms) |
+| [`HistoryObserver.#historyCheckState`](../../src/sessions/history-observer.ts#L285) | Method | error | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.saved`](../../src/sessions/history-observer.ts#L296) | Method | stored, options | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`HistoryObserver.remember`](../../src/sessions/history-observer.ts#L314) | Method | stored, runtime | [Feature context](implementation/saved-history.md#mechanisms) |
+
 ## src/sessions/history.ts
 
 Feature context: [Read saved history](implementation/saved-history.md)
@@ -1233,130 +1258,131 @@ Local dependencies: [runtime/message-identity.ts](../../src/runtime/message-iden
 | [`HistoryPages.#key`](../../src/sessions/history.ts#L343) | Method | | [Feature context](implementation/history-retirement.md#mechanisms) |
 
 
+## src/sessions/session-error.ts
+
+[Create and return to a conversation](implementation/session-lifecycle.md)
+
+[Open source](../../src/sessions/session-error.ts) · 10 lines
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`SessionError`](../../src/sessions/session-error.ts#L1) | Class |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.status`](../../src/sessions/session-error.ts#L2) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.code`](../../src/sessions/session-error.ts#L3) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionError.constructor`](../../src/sessions/session-error.ts#L5) | Constructor | status, code, message | [Feature context](implementation/session-lifecycle.md#ownership) |
+
 ## src/sessions/service.ts
 
 Feature context: [Create and return to a conversation](implementation/session-lifecycle.md)
 
-[Open source](../../src/sessions/service.ts) · 2646 lines
+[Open source](../../src/sessions/service.ts) · 2346 lines
 
-Local dependencies: [local/files.ts](../../src/local/files.ts), [local/paths.ts](../../src/local/paths.ts), [runtime/message-identity.ts](../../src/runtime/message-identity.ts), [runtime/pi-history.ts](../../src/runtime/pi-history.ts), [runtime/pi-process.ts](../../src/runtime/pi-process.ts), [runtime/pi-rpc.ts](../../src/runtime/pi-rpc.ts), [server/session-discovery.ts](../../src/server/session-discovery.ts), [shared/discovery.ts](../../src/shared/discovery.ts), [shared/events.ts](../../src/shared/events.ts), [shared/history.ts](../../src/shared/history.ts), [shared/images.ts](../../src/shared/images.ts), [shared/sessions.ts](../../src/shared/sessions.ts), [shared/thinking.ts](../../src/shared/thinking.ts), [shared/turns.ts](../../src/shared/turns.ts), [storage/catalog.ts](../../src/storage/catalog.ts), [sessions/events.ts](../../src/sessions/events.ts), [sessions/history.ts](../../src/sessions/history.ts).
+Local dependencies: [local/files.ts](../../src/local/files.ts), [local/paths.ts](../../src/local/paths.ts), [runtime/message-identity.ts](../../src/runtime/message-identity.ts), [runtime/pi-history.ts](../../src/runtime/pi-history.ts), [runtime/pi-process.ts](../../src/runtime/pi-process.ts), [runtime/pi-rpc.ts](../../src/runtime/pi-rpc.ts), [server/session-discovery.ts](../../src/server/session-discovery.ts), [shared/discovery.ts](../../src/shared/discovery.ts), [shared/events.ts](../../src/shared/events.ts), [shared/history.ts](../../src/shared/history.ts), [shared/images.ts](../../src/shared/images.ts), [shared/sessions.ts](../../src/shared/sessions.ts), [shared/thinking.ts](../../src/shared/thinking.ts), [shared/turns.ts](../../src/shared/turns.ts), [storage/catalog.ts](../../src/storage/catalog.ts), [sessions/events.ts](../../src/sessions/events.ts), [sessions/history.ts](../../src/sessions/history.ts), [sessions/history-observer.ts](../../src/sessions/history-observer.ts), [sessions/session-error.ts](../../src/sessions/session-error.ts).
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`SessionError`](../../src/sessions/service.ts#L78) | Class |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.status`](../../src/sessions/service.ts#L79) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.code`](../../src/sessions/service.ts#L80) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionError.constructor`](../../src/sessions/service.ts#L81) | Constructor | status, code, message | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionServiceOptions`](../../src/sessions/service.ts#L88) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`HISTORY_UNAVAILABLE`](../../src/sessions/service.ts#L99) | Module value | Inferred from initializer | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`MAX_OPEN_SESSIONS`](../../src/sessions/service.ts#L100) | Module value | Inferred from initializer | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`idleTimeout`](../../src/sessions/service.ts#L109) | Function | value | [Feature context](implementation/session-lifecycle.md#mechanisms) |
-| [`turnPayloadIdentity`](../../src/sessions/service.ts#L117) | Function | message, images | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`validateStored`](../../src/sessions/service.ts#L129) | Function | stored | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`ActiveTurn`](../../src/sessions/service.ts#L145) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`HistoryIdentity`](../../src/sessions/service.ts#L161) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`NativeExecutionRecord`](../../src/sessions/service.ts#L166) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`NativeStateRefreshRequest`](../../src/sessions/service.ts#L177) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`NativeStateRefresh`](../../src/sessions/service.ts#L182) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`isMessageAfterBaseline`](../../src/sessions/service.ts#L187) | Function | key, baseline | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`messageKeysAfterBaseline`](../../src/sessions/service.ts#L199) | Function | entries, baseline | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`messageKeyDelta`](../../src/sessions/service.ts#L209) | Function | baseline, finalCounts | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`turnView`](../../src/sessions/service.ts#L223) | Function | turn | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`active`](../../src/sessions/service.ts#L228) | Function | turn | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`truncateUtf8`](../../src/sessions/service.ts#L232) | Function | value, maxBytes | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService`](../../src/sessions/service.ts#L245) | Class |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#catalog`](../../src/sessions/service.ts#L246) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#dataDir`](../../src/sessions/service.ts#L248) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#env`](../../src/sessions/service.ts#L249) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#extensions`](../../src/sessions/service.ts#L250) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#now`](../../src/sessions/service.ts#L252) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#runtimes`](../../src/sessions/service.ts#L253) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#runtimeObservers`](../../src/sessions/service.ts#L257) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#historyIdentity`](../../src/sessions/service.ts#L258) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeExecutions`](../../src/sessions/service.ts#L259) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeStateRefreshes`](../../src/sessions/service.ts#L260) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#turns`](../../src/sessions/service.ts#L261) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#storageFaults`](../../src/sessions/service.ts#L262) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#events`](../../src/sessions/service.ts#L263) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#historyPages`](../../src/sessions/service.ts#L264) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#reads`](../../src/sessions/service.ts#L269) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#nativeRefreshes`](../../src/sessions/service.ts#L270) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#shutdownController`](../../src/sessions/service.ts#L271) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#modelDiscovery`](../../src/sessions/service.ts#L272) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#modelCapabilityDiscoveries`](../../src/sessions/service.ts#L273) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#sessionModelReads`](../../src/sessions/service.ts#L274) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#checkpoint`](../../src/sessions/service.ts#L275) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#queue`](../../src/sessions/service.ts#L277) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#stopping`](../../src/sessions/service.ts#L278) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.#shutdown`](../../src/sessions/service.ts#L279) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
-| [`SessionService.constructor`](../../src/sessions/service.ts#L281) | Constructor | catalog, dataDir, options | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.create`](../../src/sessions/service.ts#L304) | Method | options | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.runtimeCount`](../../src/sessions/service.ts#L337) | GetAccessor |  | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.configure`](../../src/sessions/service.ts#L341) | Method | configuration | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.listSessions`](../../src/sessions/service.ts#L364) | Method |  | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.getSession`](../../src/sessions/service.ts#L369) | Method | id | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.listDirectories`](../../src/sessions/service.ts#L445) | Method | path | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.listAvailableModels`](../../src/sessions/service.ts#L468) | Method |  | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.listSessionModels`](../../src/sessions/service.ts#L493) | Method | id | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.getSessionModelCapabilities`](../../src/sessions/service.ts#L548) | Method | id, request | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.getModelCapabilities`](../../src/sessions/service.ts#L568) | Method | request | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.subscribeEvents`](../../src/sessions/service.ts#L607) | Method | id, cursor, listener | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.#publishState`](../../src/sessions/service.ts#L638) | Method | id, withTurn | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.#storageFault`](../../src/sessions/service.ts#L661) | Method | id | [Feature context](implementation/models.md#mechanisms) |
-| [`SessionService.createSession`](../../src/sessions/service.ts#L678) | Method | request | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.setSessionModel`](../../src/sessions/service.ts#L764) | Method | id, request | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.openSession`](../../src/sessions/service.ts#L872) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.closeSession`](../../src/sessions/service.ts#L876) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#finishWorkspaceClose`](../../src/sessions/service.ts#L939) | Method | close | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.getContext`](../../src/sessions/service.ts#L948) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.getHistory`](../../src/sessions/service.ts#L961) | Method | id, cursor | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.getHistoryImage`](../../src/sessions/service.ts#L1079) | Method | id, entryId, imageIndex | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.submitTurn`](../../src/sessions/service.ts#L1107) | Method | id, request | [Feature context](implementation/send-message.md#ownership) |
-| [`SessionService.getTurn`](../../src/sessions/service.ts#L1184) | Method | id, runId | [Feature context](implementation/send-message.md#ownership) |
-| [`SessionService.getTurnResult`](../../src/sessions/service.ts#L1190) | Method | id, runId | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.abortTurn`](../../src/sessions/service.ts#L1242) | Method | id, runId | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.abortNativeExecution`](../../src/sessions/service.ts#L1277) | Method | id, executionId | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#storedTurn`](../../src/sessions/service.ts#L1321) | Method | id, runId | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#checkStorage`](../../src/sessions/service.ts#L1329) | Method | id | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#writeTurn`](../../src/sessions/service.ts#L1338) | Method | turn | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#abortRuntime`](../../src/sessions/service.ts#L1377) | Method | slot | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#executeTurn`](../../src/sessions/service.ts#L1392) | Method | slot, message, images | [Feature context](implementation/send-message.md#ownership) |
-| [`SessionService.#completeHandledTurn`](../../src/sessions/service.ts#L1586) | Method | sessionId, runId, runtime, before, historyWasExpected | [Feature context](implementation/send-message.md#ownership) |
-| [`SessionService.shutdown`](../../src/sessions/service.ts#L1649) | Method |  | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#configuration`](../../src/sessions/service.ts#L1723) | Method |  | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#admit`](../../src/sessions/service.ts#L1734) | Method |  | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#mutate`](../../src/sessions/service.ts#L1739) | Method | operation | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#read`](../../src/sessions/service.ts#L1753) | Method | operation | [Feature context](implementation/session-lifecycle.md#ownership) |
-| [`SessionService.#stored`](../../src/sessions/service.ts#L1783) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#view`](../../src/sessions/service.ts#L1791) | Method | stored | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#directory`](../../src/sessions/service.ts#L1845) | Method | path | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#stopRuntime`](../../src/sessions/service.ts#L1861) | Method | id, runtime | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#prune`](../../src/sessions/service.ts#L1869) | Method |  | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#markActivity`](../../src/sessions/service.ts#L1875) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#idleSince`](../../src/sessions/service.ts#L1880) | Method | id, runtime | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#scheduleIdleCheck`](../../src/sessions/service.ts#L1888) | Method |  | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#checkHistory`](../../src/sessions/service.ts#L1912) | Method | stored | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#savedHistory`](../../src/sessions/service.ts#L2170) | Method | stored, options | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#identityForEntries`](../../src/sessions/service.ts#L2188) | Method | entries | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#identityForHistory`](../../src/sessions/service.ts#L2193) | Method | history | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#observeRuntime`](../../src/sessions/service.ts#L2199) | Method | sessionId, runtime | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#nativeExecutionEvent`](../../src/sessions/service.ts#L2234) | Method | sessionId, event, startedLate | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#refreshNativeHistory`](../../src/sessions/service.ts#L2321) | Method | sessionId, executionId | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#scheduleNativeStateRefresh`](../../src/sessions/service.ts#L2352) | Method | sessionId, executionId, runtime | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#refreshNativeSessionState`](../../src/sessions/service.ts#L2382) | Method | sessionId, executionId, runtime | [Feature context](implementation/stop-work.md#mechanisms) |
-| [`SessionService.#holdWorkspace`](../../src/sessions/service.ts#L2433) | Method | stored, signal | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#open`](../../src/sessions/service.ts#L2443) | Method | stored, options | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#rememberHistory`](../../src/sessions/service.ts#L2621) | Method | stored, runtime | [Feature context](implementation/session-lifecycle.md#execution) |
-| [`SessionService.#recordHistoryCheck`](../../src/sessions/service.ts#L2031) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.#historyCheckState`](../../src/sessions/service.ts#L2159) | Method | | [Feature context](implementation/saved-history.md#mechanisms) |
-| [`SessionService.renameSession`](../../src/sessions/service.ts#L374) | Method |  | [Feature context](implementation/session-names.md#mechanisms) |
-| [`SessionService.listLibraryReferences`](../../src/sessions/service.ts#L415) | Method | | [Feature context](implementation/library.md#mechanisms) |
-| [`SessionService.addLibraryReference`](../../src/sessions/service.ts#L421) | Method | | [Feature context](implementation/library.md#mechanisms) |
-| [`SessionService.removeLibraryReference`](../../src/sessions/service.ts#L436) | Method | | [Feature context](implementation/library.md#mechanisms) |
-| [`SessionService.#recordMissingHistory`](../../src/sessions/service.ts#L2066) | Method | | [Feature context](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#retiredHistoryError`](../../src/sessions/service.ts#L2147) | Method | | [Feature context](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#invalidateRetiredHistory`](../../src/sessions/service.ts#L2151) | Method | | [Feature context](implementation/history-retirement.md#mechanisms) |
-| [`SessionService.#staleMissingHistory`](../../src/sessions/service.ts#L2127) | Method | | [Feature context](implementation/history-retirement.md#mechanisms) |
+| [`SessionServiceOptions`](../../src/sessions/service.ts#L78) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`MAX_OPEN_SESSIONS`](../../src/sessions/service.ts#L96) | Module value | Inferred from initializer | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`idleTimeout`](../../src/sessions/service.ts#L98) | Function | value | [Feature context](implementation/session-lifecycle.md#mechanisms) |
+| [`turnPayloadIdentity`](../../src/sessions/service.ts#L106) | Function | message, images | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`validateStored`](../../src/sessions/service.ts#L118) | Function | stored | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`ActiveTurn`](../../src/sessions/service.ts#L134) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`HistoryIdentity`](../../src/sessions/service.ts#L146) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`NativeExecutionRecord`](../../src/sessions/service.ts#L151) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`NativeStateRefreshRequest`](../../src/sessions/service.ts#L162) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`NativeStateRefresh`](../../src/sessions/service.ts#L167) | Interface |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`isMessageAfterBaseline`](../../src/sessions/service.ts#L172) | Function | key, baseline | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`messageKeysAfterBaseline`](../../src/sessions/service.ts#L184) | Function | entries, baseline | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`messageKeyDelta`](../../src/sessions/service.ts#L194) | Function | baseline, finalCounts | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`turnView`](../../src/sessions/service.ts#L208) | Function | turn | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`active`](../../src/sessions/service.ts#L213) | Function | turn | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`truncateUtf8`](../../src/sessions/service.ts#L217) | Function | value, maxBytes | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService`](../../src/sessions/service.ts#L230) | Class |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#catalog`](../../src/sessions/service.ts#L231) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#dataDir`](../../src/sessions/service.ts#L233) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#env`](../../src/sessions/service.ts#L234) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#extensions`](../../src/sessions/service.ts#L235) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#now`](../../src/sessions/service.ts#L237) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#runtimes`](../../src/sessions/service.ts#L238) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#runtimeObservers`](../../src/sessions/service.ts#L242) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyIdentity`](../../src/sessions/service.ts#L243) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeExecutions`](../../src/sessions/service.ts#L244) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeStateRefreshes`](../../src/sessions/service.ts#L245) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#turns`](../../src/sessions/service.ts#L246) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#storageFaults`](../../src/sessions/service.ts#L247) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#events`](../../src/sessions/service.ts#L248) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyPages`](../../src/sessions/service.ts#L249) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#historyObserver`](../../src/sessions/service.ts#L252) | Property |  | [Feature context](implementation/saved-history.md#ownership) |
+| [`SessionService.#reads`](../../src/sessions/service.ts#L253) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#nativeRefreshes`](../../src/sessions/service.ts#L254) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#shutdownController`](../../src/sessions/service.ts#L255) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#modelDiscovery`](../../src/sessions/service.ts#L256) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#modelCapabilityDiscoveries`](../../src/sessions/service.ts#L257) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#sessionModelReads`](../../src/sessions/service.ts#L258) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#checkpoint`](../../src/sessions/service.ts#L259) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#queue`](../../src/sessions/service.ts#L260) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#stopping`](../../src/sessions/service.ts#L261) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.#shutdown`](../../src/sessions/service.ts#L262) | Property |  | [Feature context](implementation/session-lifecycle.md#behavior) |
+| [`SessionService.constructor`](../../src/sessions/service.ts#L264) | Constructor | catalog, dataDir, options | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.create`](../../src/sessions/service.ts#L298) | Method | options | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.runtimeCount`](../../src/sessions/service.ts#L331) | GetAccessor |  | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.configure`](../../src/sessions/service.ts#L335) | Method | configuration | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.listSessions`](../../src/sessions/service.ts#L358) | Method |  | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.getSession`](../../src/sessions/service.ts#L363) | Method | id | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.listDirectories`](../../src/sessions/service.ts#L439) | Method | path | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.listAvailableModels`](../../src/sessions/service.ts#L462) | Method |  | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.listSessionModels`](../../src/sessions/service.ts#L487) | Method | id | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.getSessionModelCapabilities`](../../src/sessions/service.ts#L542) | Method | id, request | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.getModelCapabilities`](../../src/sessions/service.ts#L562) | Method | request | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.subscribeEvents`](../../src/sessions/service.ts#L601) | Method | id, cursor, listener | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.#publishState`](../../src/sessions/service.ts#L632) | Method | id, withTurn | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.#storageFault`](../../src/sessions/service.ts#L655) | Method | id | [Feature context](implementation/models.md#mechanisms) |
+| [`SessionService.createSession`](../../src/sessions/service.ts#L672) | Method | request | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.setSessionModel`](../../src/sessions/service.ts#L758) | Method | id, request | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.openSession`](../../src/sessions/service.ts#L866) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.closeSession`](../../src/sessions/service.ts#L870) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#finishWorkspaceClose`](../../src/sessions/service.ts#L933) | Method | close | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.getContext`](../../src/sessions/service.ts#L942) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.getHistory`](../../src/sessions/service.ts#L955) | Method | id, cursor | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.getHistoryImage`](../../src/sessions/service.ts#L1073) | Method | id, entryId, imageIndex | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.submitTurn`](../../src/sessions/service.ts#L1101) | Method | id, request | [Feature context](implementation/send-message.md#ownership) |
+| [`SessionService.getTurn`](../../src/sessions/service.ts#L1178) | Method | id, runId | [Feature context](implementation/send-message.md#ownership) |
+| [`SessionService.getTurnResult`](../../src/sessions/service.ts#L1184) | Method | id, runId | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.abortTurn`](../../src/sessions/service.ts#L1236) | Method | id, runId | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.abortNativeExecution`](../../src/sessions/service.ts#L1271) | Method | id, executionId | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#storedTurn`](../../src/sessions/service.ts#L1315) | Method | id, runId | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#checkStorage`](../../src/sessions/service.ts#L1323) | Method | id | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#writeTurn`](../../src/sessions/service.ts#L1332) | Method | turn | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#abortRuntime`](../../src/sessions/service.ts#L1371) | Method | slot | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#executeTurn`](../../src/sessions/service.ts#L1386) | Method | slot, message, images | [Feature context](implementation/send-message.md#ownership) |
+| [`SessionService.#completeHandledTurn`](../../src/sessions/service.ts#L1580) | Method | sessionId, runId, runtime, before, historyWasExpected | [Feature context](implementation/send-message.md#ownership) |
+| [`SessionService.shutdown`](../../src/sessions/service.ts#L1643) | Method |  | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#configuration`](../../src/sessions/service.ts#L1717) | Method |  | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#admit`](../../src/sessions/service.ts#L1728) | Method |  | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#mutate`](../../src/sessions/service.ts#L1733) | Method | operation | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#read`](../../src/sessions/service.ts#L1747) | Method | operation | [Feature context](implementation/session-lifecycle.md#ownership) |
+| [`SessionService.#stored`](../../src/sessions/service.ts#L1777) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#view`](../../src/sessions/service.ts#L1785) | Method | stored | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#directory`](../../src/sessions/service.ts#L1839) | Method | path | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#stopRuntime`](../../src/sessions/service.ts#L1855) | Method | id, runtime | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#prune`](../../src/sessions/service.ts#L1863) | Method |  | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#markActivity`](../../src/sessions/service.ts#L1869) | Method | id | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#idleSince`](../../src/sessions/service.ts#L1874) | Method | id, runtime | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#scheduleIdleCheck`](../../src/sessions/service.ts#L1882) | Method |  | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#identityForEntries`](../../src/sessions/service.ts#L1914) | Method | entries | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#identityForHistory`](../../src/sessions/service.ts#L1919) | Method | history | [Feature context](implementation/saved-history.md#mechanisms) |
+| [`SessionService.#observeRuntime`](../../src/sessions/service.ts#L1925) | Method | sessionId, runtime | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#nativeExecutionEvent`](../../src/sessions/service.ts#L1960) | Method | sessionId, event, startedLate | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#refreshNativeHistory`](../../src/sessions/service.ts#L2047) | Method | sessionId, executionId | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#scheduleNativeStateRefresh`](../../src/sessions/service.ts#L2078) | Method | sessionId, executionId, runtime | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#refreshNativeSessionState`](../../src/sessions/service.ts#L2108) | Method | sessionId, executionId, runtime | [Feature context](implementation/stop-work.md#mechanisms) |
+| [`SessionService.#holdWorkspace`](../../src/sessions/service.ts#L2159) | Method | stored, signal | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.#open`](../../src/sessions/service.ts#L2169) | Method | stored, options | [Feature context](implementation/session-lifecycle.md#execution) |
+| [`SessionService.renameSession`](../../src/sessions/service.ts#L368) | Method |  | [Feature context](implementation/session-names.md#mechanisms) |
+| [`SessionService.listLibraryReferences`](../../src/sessions/service.ts#L409) | Method | | [Feature context](implementation/library.md#mechanisms) |
+| [`SessionService.addLibraryReference`](../../src/sessions/service.ts#L415) | Method | | [Feature context](implementation/library.md#mechanisms) |
+| [`SessionService.removeLibraryReference`](../../src/sessions/service.ts#L430) | Method | | [Feature context](implementation/library.md#mechanisms) |
+| [`SessionService.#invalidateRetiredHistory`](../../src/sessions/service.ts#L1906) | Method | | [Feature context](implementation/history-retirement.md#mechanisms) |
 
 
 ## src/shared/discovery.ts

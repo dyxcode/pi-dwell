@@ -11,7 +11,6 @@ import {
 import { prepareDataDirectory } from "../local/files.ts";
 import { savedMessageKeys } from "../runtime/message-identity.ts";
 import { HistoryReadError, readSavedHistory, type SavedHistory } from "../runtime/pi-history.ts";
-import { HistoryReadBudgetError } from "../runtime/pi-history-budget.ts";
 import {
   type NativeExecutionEvent,
   type PiEntry,
@@ -36,8 +35,6 @@ import type { HistoryPage } from "../shared/history.ts";
 import type { ImageContent } from "../shared/images.ts";
 import { isLibraryReference, type LibraryReference } from "../shared/library.ts";
 import {
-  type HistoryCheck,
-  type HistoryCheckState,
   isSessionModelRequest,
   isSessionNameRequest,
   type NativeExecutionInfo,
@@ -66,24 +63,17 @@ import {
   StreamCapacityError,
   SubscriberLimitError,
 } from "./events.ts";
-import { SessionFileError, SessionFiles } from "./files.ts";
-import { HistoryPages } from "./history.ts";
+import { SessionFiles } from "./files.ts";
 import {
-  type MissingSourceObservation,
-  type OpeningSource,
-  SessionSourceAccess,
-  SourceAccessError,
-} from "./source-access.ts";
+  HISTORY_UNAVAILABLE,
+  HistoryObserver,
+  type HistoryObservationCheckpoint,
+} from "./history-observer.ts";
+import { HistoryPages } from "./history.ts";
+import { SessionError } from "./session-error.ts";
+import { type OpeningSource, SessionSourceAccess, SourceAccessError } from "./source-access.ts";
 
-export class SessionError extends Error {
-  readonly status: number;
-  readonly code: string;
-  constructor(status: number, code: string, message: string) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
+export { SessionError } from "./session-error.ts";
 
 export interface SessionServiceOptions {
   distill?: DistillStorage;
@@ -100,10 +90,9 @@ export interface SessionServiceOptions {
     turn: TurnInfo,
   ) => Promise<void>;
   /** Internal ordering barrier for deterministic history-file race tests. */
-  historyCheckCheckpoint?: (state: HistoryCheckState | "runtime-state-read") => Promise<void>;
+  historyCheckCheckpoint?: HistoryObservationCheckpoint;
 }
 
-const HISTORY_UNAVAILABLE = "Saved session history is unavailable.";
 const MAX_OPEN_SESSIONS = 8;
 
 function idleTimeout(value: string | undefined): number | undefined {
@@ -153,10 +142,6 @@ interface ActiveTurn {
   abortFailed: boolean;
   historyMaterialized: boolean;
 }
-
-type CheckedHistory<T> =
-  | { file: string; state: "readable"; value: T }
-  | { file: undefined; state: "missing" | "not-created"; value: undefined };
 
 interface HistoryIdentity {
   known: boolean;
@@ -264,8 +249,7 @@ export class SessionService {
   readonly #historyPages = new HistoryPages();
   readonly #sessionFiles: SessionFiles;
   readonly #sourceAccess: SessionSourceAccess;
-  readonly #historyCheckSequences = new Map<string, number>();
-  readonly #historyCheckSavedSequences = new Map<string, number>();
+  readonly #historyObserver: HistoryObserver;
   readonly #reads = new Set<Promise<unknown>>();
   readonly #nativeRefreshes = new Set<Promise<void>>();
   readonly #shutdownController = new AbortController();
@@ -273,7 +257,6 @@ export class SessionService {
   readonly #modelCapabilityDiscoveries = new Map<string, Promise<ModelCapabilitiesResponse>>();
   readonly #sessionModelReads = new Map<PiProcess, Promise<PiSessionModelOption[]>>();
   readonly #checkpoint: SessionServiceOptions["turnCheckpoint"];
-  readonly #historyCheckCheckpoint: SessionServiceOptions["historyCheckCheckpoint"];
   #queue: Promise<void> = Promise.resolve();
   #stopping = false;
   #shutdown: Promise<void> | undefined;
@@ -298,7 +281,18 @@ export class SessionService {
     this.#rpcExtensions = rpcExtensions(options.rpcStores ?? {});
     this.#now = options.now ?? Date.now;
     this.#checkpoint = options.turnCheckpoint;
-    this.#historyCheckCheckpoint = options.historyCheckCheckpoint;
+    this.#historyObserver = new HistoryObserver({
+      catalog,
+      files: this.#sessionFiles,
+      sourceAccess: this.#sourceAccess,
+      getStored: (id) => this.#stored(id),
+      now: () => this.#now(),
+      shutdownSignal: this.#shutdownController.signal,
+      checkpoint: options.historyCheckCheckpoint?.bind(this),
+      onRetired: (id) => this.#invalidateRetiredHistory(id),
+      onObservation: (id) => this.#publishState(id),
+      onStorageFault: (id) => this.#storageFault(id),
+    });
   }
 
   static async create(options: SessionServiceOptions): Promise<SessionService> {
@@ -891,7 +885,7 @@ export class SessionService {
             "Abort active work before closing its runtime.",
           );
         try {
-          const history = await this.#rememberHistory(stored, runtime);
+          const history = await this.#historyObserver.remember(stored, runtime);
           const native = this.#nativeExecutions.get(id);
           if (
             history.state === "readable" &&
@@ -921,7 +915,7 @@ export class SessionService {
         return this.#view(closed);
       }
       // Read the final saved boundary only after the child can no longer append.
-      const history = await this.#savedHistory(this.#stored(id), {
+      const history = await this.#historyObserver.saved(this.#stored(id), {
         signal: this.#shutdownController.signal,
         cancelQueuedOnly: true,
       });
@@ -952,7 +946,7 @@ export class SessionService {
       if (!runtime)
         throw new SessionError(503, "runtime_unavailable", "Pi runtime is unavailable.");
       const messages = await runtime.getMessages();
-      await this.#rememberHistory(this.#stored(id), runtime);
+      await this.#historyObserver.remember(this.#stored(id), runtime);
       this.#markActivity(id);
       return { messages };
     });
@@ -964,7 +958,7 @@ export class SessionService {
       const slot = this.#turns.get(id);
       const pending =
         slot !== undefined && !slot.historyMaterialized && active(this.#storedTurn(id, slot.runId));
-      const checked = await this.#checkHistory(
+      const checked = await this.#historyObserver.check(
         stored,
         (file) =>
           this.#historyPages.read({
@@ -1084,7 +1078,7 @@ export class SessionService {
     return this.#read(async (signal) => {
       if (!Number.isSafeInteger(imageIndex) || imageIndex < 0) return null;
       const stored = this.#stored(id);
-      const checked = await this.#checkHistory(stored, (file) =>
+      const checked = await this.#historyObserver.check(stored, (file) =>
         this.#historyPages.image({
           sessionId: id,
           file,
@@ -1198,7 +1192,7 @@ export class SessionService {
         throw new SessionError(410, "result_unavailable", "Saved turn result is unavailable.");
       }
       const stored = this.#stored(id);
-      const checked = await this.#checkHistory(stored, (file) =>
+      const checked = await this.#historyObserver.check(stored, (file) =>
         readSavedHistory({
           file,
           piSessionId: stored.piSessionId,
@@ -1430,7 +1424,7 @@ export class SessionService {
           "unsupported_image_model",
           "The selected Pi model does not accept image input.",
         );
-      const historyBefore = await this.#savedHistory(source, { signal: historySignal });
+      const historyBefore = await this.#historyObserver.saved(source, { signal: historySignal });
       const savedBefore = historyBefore?.entries ?? [];
       const identityBefore = this.#identityForHistory(historyBefore);
       this.#historyIdentity.set(id, identityBefore);
@@ -1491,7 +1485,7 @@ export class SessionService {
         return;
       }
       checkingSettledHistory = true;
-      const historyAfter = await this.#rememberHistory(this.#stored(id), runtime);
+      const historyAfter = await this.#historyObserver.remember(this.#stored(id), runtime);
       checkingSettledHistory = false;
       if (historyAfter.state !== "readable")
         throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
@@ -1602,7 +1596,7 @@ export class SessionService {
       model: state.model?.id ?? latest.model,
       thinkingLevel: state.thinkingLevel,
     };
-    const checked = await this.#checkHistory(
+    const checked = await this.#historyObserver.check(
       { ...withState, historyExpected: historyWasExpected },
       (file) =>
         readSavedHistory({
@@ -1909,280 +1903,12 @@ export class SessionService {
     this.#idleTimer.unref();
   }
 
-  async #checkHistory<T>(
-    stored: StoredSession,
-    read: (file: string) => Promise<T>,
-    allowPendingCreation = false,
-  ): Promise<CheckedHistory<T>> {
-    const sequence = (this.#historyCheckSequences.get(stored.id) ?? 0) + 1;
-    this.#historyCheckSequences.set(stored.id, sequence);
-    const latest = this.#stored(stored.id);
-    const current = {
-      ...latest,
-      piSessionFile: stored.piSessionFile,
-      historyExpected: stored.historyExpected,
-      historyCheck: latest.historyCheck,
-    };
-
-    let file: string | undefined;
-    try {
-      file = await this.#sessionFiles.resolve(current);
-    } catch (error) {
-      if (error instanceof SessionFileError) {
-        await this.#recordHistoryCheck(current, sequence, "invalid");
-        throw new SessionError(409, "invalid_history", error.message);
-      }
-      throw error;
-    }
-    if (file === undefined) {
-      const state = await this.#recordMissingHistory(current, sequence, allowPendingCreation);
-      if ((this.#historyCheckSavedSequences.get(stored.id) ?? 0) > sequence)
-        return this.#staleMissingHistory(this.#stored(stored.id), allowPendingCreation);
-      if (state === "retired") throw this.#retiredHistoryError();
-      return { file: undefined, value: undefined, state };
-    }
-
-    try {
-      const previousObservation = this.#catalog.sourceObservation(stored.id);
-      const observation = await this.#sourceAccess.read(
-        current,
-        file,
-        () => read(file),
-        previousObservation?.generation,
-      );
-      const sourceGeneration =
-        observation.sourceGeneration ?? previousObservation?.generation ?? null;
-      const generationChanged =
-        observation.sourceGeneration !== null &&
-        previousObservation?.generation !== undefined &&
-        observation.sourceGeneration !== previousObservation.generation;
-      const deletionIntent =
-        observation.completedDeletion?.intentId ??
-        (generationChanged ? null : (previousObservation?.deletionIntent ?? null));
-      const recorded = await this.#recordHistoryCheck(
-        current,
-        sequence,
-        "readable",
-        file,
-        sourceGeneration === null && deletionIntent === null
-          ? undefined
-          : { generation: sourceGeneration, deletionIntent },
-      );
-      if (!recorded) {
-        const hasNewerObservation =
-          (this.#historyCheckSavedSequences.get(stored.id) ?? 0) > sequence;
-        if (hasNewerObservation) {
-          const latest = this.#stored(stored.id);
-          const latestState = latest.historyCheck?.state;
-          if (latestState === "retired") throw this.#retiredHistoryError();
-          if (latestState === "missing")
-            throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
-          if (latestState === "invalid")
-            throw new SessionError(409, "invalid_history", "Saved session history is invalid.");
-          if (latestState === "not-created" && !latest.historyExpected)
-            return { file: undefined, value: undefined, state: "not-created" };
-        }
-      }
-      return { file, value: observation.value, state: "readable" };
-    } catch (error) {
-      if (error instanceof SourceAccessError)
-        throw new SessionError(503, "source_busy", error.message);
-      let state = this.#historyCheckState(error);
-      if (error instanceof HistoryReadError && error.code === "history_unavailable") {
-        let resolved: string | undefined;
-        let resolutionFailed = false;
-        try {
-          resolved = await this.#sessionFiles.resolve(current);
-        } catch {
-          resolutionFailed = true;
-        }
-        if (!resolutionFailed && resolved === undefined) {
-          const missingState = await this.#recordMissingHistory(
-            current,
-            sequence,
-            allowPendingCreation,
-          );
-          if ((this.#historyCheckSavedSequences.get(stored.id) ?? 0) > sequence) {
-            const checked = this.#staleMissingHistory(
-              this.#stored(stored.id),
-              allowPendingCreation,
-            );
-            if (checked.state === "not-created") return checked;
-          }
-          if (missingState === "retired") throw this.#retiredHistoryError();
-          throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
-        }
-        state = "invalid";
-      }
-      if (state !== undefined && state !== "retired")
-        await this.#recordHistoryCheck(current, sequence, state, file);
-      if (error instanceof HistoryReadError)
-        throw new SessionError(error.status, error.code, error.message);
-      if (error instanceof HistoryReadBudgetError)
-        throw new SessionError(
-          429,
-          "history_busy",
-          "Two history reads are already active. Try again shortly.",
-        );
-      throw error;
-    }
-  }
-
-  async #recordHistoryCheck(
-    stored: StoredSession,
-    sequence: number,
-    state: HistoryCheckState,
-    file?: string,
-    sourceObservation?: { generation: string | null; deletionIntent: string | null },
-  ): Promise<boolean> {
-    await this.#historyCheckCheckpoint?.(state);
-    if (this.#historyCheckSequences.get(stored.id) !== sequence) return false;
-    const latest = this.#stored(stored.id);
-    const check: HistoryCheck = { state, checkedAt: this.#now() };
-    const clearError =
-      latest.error === HISTORY_UNAVAILABLE && (state === "readable" || state === "not-created")
-        ? HISTORY_UNAVAILABLE
-        : undefined;
-    try {
-      this.#catalog.recordHistoryCheck(stored.id, check, {
-        ...(file === undefined ? {} : { file }),
-        ...(clearError === undefined ? {} : { clearError }),
-        ...(sourceObservation === undefined ? {} : { sourceObservation }),
-      });
-    } catch {
-      this.#storageFault(stored.id);
-      throw new SessionError(
-        503,
-        "storage_unavailable",
-        "The session history check could not be saved. Repair storage and restart the host.",
-      );
-    }
-    this.#historyCheckSavedSequences.set(stored.id, sequence);
-    if (state === "retired") this.#invalidateRetiredHistory(stored.id);
-    this.#publishState(stored.id);
-    return true;
-  }
-
-  async #recordMissingHistory(
-    stored: StoredSession,
-    sequence: number,
-    allowPendingCreation: boolean,
-  ): Promise<"missing" | "not-created" | "retired"> {
-    const latest = this.#stored(stored.id);
-    const previousState = latest.historyCheck?.state;
-    const previousObservation = this.#catalog.sourceObservation(stored.id);
-    let accessObservation: MissingSourceObservation | undefined;
-    if (stored.piSessionFile !== null) {
-      try {
-        accessObservation = await this.#sourceAccess.missing(
-          stored,
-          stored.piSessionFile,
-          previousObservation?.generation,
-        );
-      } catch (error) {
-        if (error instanceof SourceAccessError)
-          throw new SessionError(503, "source_busy", error.message);
-        throw error;
-      }
-    }
-    const sourceGeneration =
-      accessObservation?.sourceGeneration ?? previousObservation?.generation ?? null;
-    const generationChanged =
-      accessObservation?.sourceGeneration !== null &&
-      accessObservation?.sourceGeneration !== undefined &&
-      previousObservation?.generation !== undefined &&
-      accessObservation.sourceGeneration !== previousObservation.generation;
-    const priorDeletionIntent = generationChanged
-      ? null
-      : (previousObservation?.deletionIntent ?? null);
-    const receipt = accessObservation?.completedDeletion;
-    const deletionIntent = receipt?.intentId ?? priorDeletionIntent;
-    const previouslyObserved =
-      previousState === "readable" ||
-      previousState === "missing" ||
-      previousState === "invalid" ||
-      previousState === "retired";
-    const expected = previouslyObserved || (stored.historyExpected && !allowPendingCreation);
-    const state: "missing" | "not-created" | "retired" =
-      (previousState === "retired" && !generationChanged) ||
-      (receipt !== undefined && receipt.intentId !== priorDeletionIntent)
-        ? "retired"
-        : expected
-          ? "missing"
-          : "not-created";
-    const sourceObservation =
-      sourceGeneration === null && deletionIntent === null
-        ? previousObservation
-        : { generation: sourceGeneration, deletionIntent };
-    await this.#recordHistoryCheck(
-      stored,
-      sequence,
-      state,
-      stored.piSessionFile ?? undefined,
-      sourceObservation,
-    );
-    return state;
-  }
-
-  #staleMissingHistory(
-    stored: StoredSession,
-    allowPendingCreation: boolean,
-  ): CheckedHistory<never> {
-    const latest = this.#stored(stored.id);
-    const state = latest.historyCheck?.state;
-    if (state === "retired") throw this.#retiredHistoryError();
-    if (state === "invalid")
-      throw new SessionError(409, "invalid_history", "Saved session history is invalid.");
-    const expected =
-      state === "readable" ||
-      state === "missing" ||
-      (latest.historyExpected && !allowPendingCreation);
-    return {
-      file: undefined,
-      value: undefined,
-      state: expected ? "missing" : "not-created",
-    };
-  }
-
-  #retiredHistoryError(): SessionError {
-    return new SessionError(410, "history_retired", "Saved history was deleted by Pi Distill.");
-  }
-
   #invalidateRetiredHistory(sessionId: string): void {
     this.#historyIdentity.delete(sessionId);
     this.#nativeExecutions.delete(sessionId);
     this.#nativeStateRefreshes.delete(sessionId);
     this.#historyPages.invalidateSession(sessionId);
     this.#events.clearHistory(sessionId);
-  }
-
-  #historyCheckState(error: unknown): HistoryCheckState | undefined {
-    if (error instanceof HistoryReadError) {
-      if (error.code === "invalid_history") return "invalid";
-    }
-    if (error instanceof SessionError) {
-      if (error.code === "invalid_history") return "invalid";
-      if (error.code === "history_unavailable") return "missing";
-    }
-    return undefined;
-  }
-
-  async #savedHistory(
-    stored: StoredSession,
-    options: { signal?: AbortSignal; cancelQueuedOnly?: boolean } = {},
-  ): Promise<SavedHistory | undefined> {
-    const checked = await this.#checkHistory(stored, (file) =>
-      readSavedHistory({
-        file,
-        piSessionId: stored.piSessionId,
-        directory: stored.directory,
-        ...(options.signal ? { signal: options.signal } : {}),
-        ...(options.cancelQueuedOnly ? { cancelQueuedOnly: true } : {}),
-      }),
-    );
-    if (checked.state === "missing")
-      throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
-    return checked.state === "readable" ? checked.value : undefined;
   }
 
   #identityForEntries(entries: readonly PiEntry[]): HistoryIdentity {
@@ -2325,7 +2051,7 @@ export class SessionService {
   ): Promise<void> {
     const history =
       snapshot ??
-      (await this.#savedHistory(this.#stored(sessionId), {
+      (await this.#historyObserver.saved(this.#stored(sessionId), {
         signal: this.#shutdownController.signal,
         cancelQueuedOnly: true,
       }));
@@ -2488,7 +2214,7 @@ export class SessionService {
       throw error;
     }
     try {
-      const history = await this.#checkHistory(
+      const history = await this.#historyObserver.check(
         stored,
         (file) =>
           readSavedHistory({
@@ -2616,31 +2342,5 @@ export class SessionService {
     } finally {
       opening?.abandon();
     }
-  }
-
-  async #rememberHistory(
-    stored: StoredSession,
-    runtime: PiProcess,
-  ): Promise<CheckedHistory<SavedHistory>> {
-    const latest = this.#stored(stored.id);
-    const state =
-      runtime.state === "failed" || runtime.state === "exited"
-        ? undefined
-        : await runtime.getState();
-    const current = {
-      ...latest,
-      piSessionFile: state?.sessionFile ?? latest.piSessionFile,
-    };
-    await this.#historyCheckCheckpoint?.("runtime-state-read");
-    const checked = await this.#checkHistory(current, (file) =>
-      readSavedHistory({
-        file,
-        piSessionId: current.piSessionId,
-        directory: current.directory,
-        signal: this.#shutdownController.signal,
-        cancelQueuedOnly: true,
-      }),
-    );
-    return checked;
   }
 }

@@ -18,7 +18,7 @@ Host 最多允许同时运行 8 个 Pi 子进程。显式关闭前必须先停�
 
 Dwell 的私有 SQLite Catalog 保存 Dwell 与 Pi 身份、规范化项目路径、Pi 可执行文件配置、已选模型与 thinking level，以及生命周期状态、工作区打开状态与时间、轮次元数据。运行中的进程、RPC 连接和观察器只存在于内存中，Host 停止后随之消失。配置 Distill 后，持久的工作区 hold 会独立于子进程租约保护会话源。
 
-[`RuntimePool`](../source-map.md#srcsessionsruntime-poolts) 负责子进程启动和重开、进程跟踪、订阅与空闲回收。Host 重启时，它会恢复工作区 hold、补做已记录的关闭，但不会启动 Pi。`SessionService` 将生命周期操作（包括空闲检查）串行化，负责取消轮次并发布会话事件。关闭 Host 时，它会等活动轮次收尾，再解除子进程订阅。
+[`RuntimePool`](../source-map.md#srcsessionsruntime-poolts) 负责子进程启动和重开、进程跟踪、订阅与空闲回收。Host 重启时，它会恢复工作区 hold、补做已记录的关闭，但不会启动 Pi。`SessionService` 将生命周期操作（包括空闲检查）串行化，并发布会话事件。关闭 Host 时，它会与轮次模块协调取消流程，等活动轮次收尾后再解除子进程订阅。
 
 Pi 拥有 agent loop、provider 调用、tools、extensions、有效 prompt 上下文、当前分支，以及原生 JSONL 对话。Dwell 记录会话文件的预期位置和身份，不另存对话记录。项目目录仍是 Pi 的工作目录；Pi 配置目录与凭据来自 Host 环境。SQLite 与 Pi 文件有各自的提交边界。
 

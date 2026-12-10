@@ -18,7 +18,7 @@ Closing a runtime retains the session, records the latest native history state, 
 
 ## Ownership
 
-SQLite owns each Dwell turn's lifecycle and persisted cancellation intent. The session service is the authority that decides whether a requested turn is still active and coordinates its Pi runtime.
+SQLite stores each Dwell turn's lifecycle and persisted cancellation intent. The turn coordinator checks whether the requested execution is still active and sends cancellation to its owning Pi runtime. The session service orders shutdown across turn cancellation, child exit, and read draining.
 
 Pi owns the execution loop and its abort response. The Pi process adapter owns one child process, its RPC connection, and the runtime's active execution. Native execution records are ephemeral observations, separate from durable turns and request identities. The browser sends the current turn or native execution identity so the host can reject stale stop requests.
 
@@ -36,7 +36,7 @@ Native cancellation checks that the supplied identity still names the active nat
 
 Session close is serialized with catalog mutations. It requires no active Dwell turn and an idle Pi runtime. The service refreshes native history and session state, stops the runtime, releases observers, and publishes the closed state.
 
-Host shutdown stops new admission, marks pre-dispatch turns aborted, requests cancellation for dispatched turns, and stops all Pi children. It waits for turn cleanup and admitted history reads before closing the event hub and catalog. After restart, remaining nonterminal turns are interrupted and never launched automatically.
+Host shutdown stops new admission, marks pre-dispatch turns aborted, requests cancellation for dispatched turns, and stops all Pi children. It waits for turn cleanup before closing the event hub, then drains admitted history reads before closing the catalog. After restart, remaining nonterminal turns are interrupted and never launched automatically.
 
 <a id="mechanisms"></a>
 

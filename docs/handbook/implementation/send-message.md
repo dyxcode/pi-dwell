@@ -20,7 +20,7 @@ The initial response confirms durable admission; execution continues after it an
 
 The browser owns the unsent draft, attachment previews, and any submission whose acceptance remains unknown. It freezes that submission while confirmation is pending, then retries the same content and identity.
 
-The HTTP boundary authenticates the caller, validates the bounded request, and delegates admission. The session service serializes catalog mutations through a global queue and uses a per-session active slot to prevent overlapping turns. SQLite owns durable request identity, turn status, cancellation intent, and references to native history entries. Pi owns prompt interpretation, extensions, model calls, tools, and the transcript that records resulting messages. The event hub keeps a bounded live projection while the Pi child continues under host ownership.
+The HTTP boundary authenticates the caller, validates the bounded request, and delegates admission. The session service supplies the shared mutation queue. [`SessionTurns`](../source-map.md#srcsessionsturnsts) owns turn admission, execution, cancellation, and recovery. It uses a per-session active slot to prevent overlapping turns. SQLite owns durable request identity, turn status, cancellation intent, and references to native history entries. Pi owns prompt interpretation, extensions, model calls, tools, and the transcript that records resulting messages. The event hub keeps a bounded live projection while the Pi child continues under host ownership.
 
 <a id="execution"></a>
 

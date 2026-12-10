@@ -18,7 +18,7 @@
 
 ## 所有权
 
-SQLite 持久化 Dwell 轮次的 lifecycle 和取消意图。会话服务负责判断目标轮次是否仍 active，并协调其 Pi 运行实例。
+SQLite 持久化 Dwell 轮次的 lifecycle 和取消意图。轮次模块判断目标执行是否仍活跃，并向持有该执行的 Pi 运行实例发出取消请求。关闭 Host 时，会话服务协调轮次取消、子进程退出及读取任务收尾的顺序。
 
 Pi 拥有 execution loop，并返回 abort 结果。Pi 进程适配层管理一个子进程、它的 RPC connection，以及当前执行。原生执行记录只反映进程内观察到的状态，不属于持久化轮次或请求标识。浏览器提交当前轮次或原生执行的标识，Host 据此识别过期的停止请求。
 
@@ -36,7 +36,7 @@ Pi 拥有 execution loop，并返回 abort 结果。Pi 进程适配层管理一�
 
 关闭会话与目录变更串行执行。要求没有活动中的 Dwell 轮次，且 Pi 运行实例处于 idle。服务会尽力刷新原生历史和会话状态，然后停止运行实例、移除观察器并发布关闭状态。
 
-Host 关闭流程会停止新的准入，把 dispatch 前的轮次标为 aborted，为已 dispatch 的轮次请求 cancellation，并停止全部 Pi 子进程。关闭事件中心和目录数据库前，它会等待轮次清理以及已准入的 history reads。Host 重启后，仍未结束的轮次会标记为 interrupted，且不会自动重新启动。
+Host 关闭流程会停止新的准入，把 dispatch 前的轮次标为 aborted，为已 dispatch 的轮次请求 cancellation，并停止全部 Pi 子进程。它先等轮次清理完成，再关闭事件中心；已准入的 history reads 收尾后才关闭目录数据库。Host 重启后，仍未结束的轮次会标记为 interrupted，且不会自动重新启动。
 
 <a id="mechanisms"></a>
 

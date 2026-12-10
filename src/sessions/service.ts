@@ -4,14 +4,8 @@ import { type CurrentLibrary, CurrentLibraryError } from "../integrations/curren
 import type { DistillStorage } from "../integrations/distill.ts";
 import type { RpcStores } from "../integrations/rpc-extensions.ts";
 import { prepareDataDirectory } from "../local/files.ts";
-import { savedMessageKeys } from "../runtime/message-identity.ts";
-import { HistoryReadError, readSavedHistory, type SavedHistory } from "../runtime/pi-history.ts";
-import {
-  type NativeExecutionEvent,
-  type PiEntry,
-  type PiProcess,
-  verifyPiConfiguration,
-} from "../runtime/pi-process.ts";
+import { HistoryReadError } from "../runtime/pi-history.ts";
+import { type PiEntry, type PiProcess, verifyPiConfiguration } from "../runtime/pi-process.ts";
 import { RpcCommandError } from "../runtime/pi-rpc.ts";
 import {
   discoverPiModelCapabilities,
@@ -26,12 +20,10 @@ import type {
 } from "../shared/discovery.ts";
 import type { StreamFrame } from "../shared/events.ts";
 import type { HistoryPage } from "../shared/history.ts";
-import type { ImageContent } from "../shared/images.ts";
 import { isLibraryReference, type LibraryReference } from "../shared/library.ts";
 import {
   isSessionModelRequest,
   isSessionNameRequest,
-  type NativeExecutionInfo,
   type RuntimeConfiguration,
   SESSION_ID,
   type SessionCreateRequest,
@@ -44,8 +36,8 @@ import {
   type ModelCapabilitiesResponse,
   type ThinkingLevel,
 } from "../shared/thinking.ts";
-import { isTurnCreateRequest, type TurnCreateRequest, type TurnInfo } from "../shared/turns.ts";
-import { SessionCatalog, type StoredSession, type StoredTurn } from "../storage/catalog.ts";
+import type { TurnCreateRequest, TurnInfo } from "../shared/turns.ts";
+import { SessionCatalog, type StoredSession } from "../storage/catalog.ts";
 import {
   InvalidCursorError,
   SessionEvents,
@@ -62,6 +54,7 @@ import {
 import { RuntimePool } from "./runtime-pool.ts";
 import { SessionError } from "./session-error.ts";
 import { SessionSourceAccess } from "./source-access.ts";
+import { SessionTurns } from "./turns.ts";
 
 export { SessionError } from "./session-error.ts";
 
@@ -83,18 +76,6 @@ export interface SessionServiceOptions {
   historyCheckCheckpoint?: HistoryObservationCheckpoint;
 }
 
-function turnPayloadIdentity(message: string, images: readonly ImageContent[]): string {
-  const hash = createHash("sha256");
-  if (images.length === 0) return hash.update(message).digest("hex");
-  const canonicalImages = images.map((image) => ({
-    type: image.type,
-    mimeType: image.mimeType,
-    data: image.data,
-  }));
-  hash.update(JSON.stringify({ version: 1, message, images: canonicalImages }));
-  return hash.digest("hex");
-}
-
 function validateStored(stored: StoredSession): void {
   if (
     !SESSION_ID.test(stored.id) ||
@@ -111,102 +92,7 @@ function validateStored(stored: StoredSession): void {
   }
 }
 
-interface ActiveTurn {
-  sessionId: string;
-  runId: string;
-  done: Promise<void>;
-  historyAbort: AbortController;
-  runtime?: PiProcess;
-  dispatched: boolean;
-  abort?: Promise<void>;
-  abortFailed: boolean;
-  historyMaterialized: boolean;
-}
-
-interface HistoryIdentity {
-  known: boolean;
-  counts: Map<string, number>;
-}
-
-interface NativeExecutionRecord {
-  info: NativeExecutionInfo;
-  /** Full assistant identity counts captured immediately before this execution, when known. */
-  messageBaseline?: Map<string, number>;
-  expectedMessageKeys?: string[];
-  coverageBlocked: boolean;
-  coverageFromFile: boolean;
-  settledLeafId?: string;
-  abort?: Promise<void>;
-}
-
-interface NativeStateRefreshRequest {
-  runtime: PiProcess;
-  executionId: string;
-}
-
-interface NativeStateRefresh {
-  pending: NativeStateRefreshRequest | undefined;
-  promise: Promise<void>;
-}
-
-function isMessageAfterBaseline(key: string, baseline: ReadonlyMap<string, number>): boolean {
-  const separator = key.lastIndexOf(":");
-  if (separator < 0) return false;
-  const digest = key.slice(0, separator);
-  const occurrence = Number(key.slice(separator + 1));
-  return (
-    /^[a-f0-9]{64}$/.test(digest) &&
-    Number.isSafeInteger(occurrence) &&
-    occurrence > (baseline.get(digest) ?? 0)
-  );
-}
-
-function messageKeysAfterBaseline(
-  entries: readonly PiEntry[],
-  baseline: ReadonlyMap<string, number>,
-): string[] | undefined {
-  const keys = [...savedMessageKeys(entries).keys.values()].filter((key) =>
-    isMessageAfterBaseline(key, baseline),
-  );
-  return keys.length <= 1024 ? keys : undefined;
-}
-
-function messageKeyDelta(
-  baseline: ReadonlyMap<string, number>,
-  finalCounts: ReadonlyMap<string, number>,
-): string[] | undefined {
-  const keys: string[] = [];
-  for (const [digest, finalCount] of finalCounts) {
-    const first = (baseline.get(digest) ?? 0) + 1;
-    if (finalCount < first - 1 || finalCount - first + 1 + keys.length > 1024) return undefined;
-    for (let occurrence = first; occurrence <= finalCount; occurrence += 1)
-      keys.push(`${digest}:${occurrence}`);
-  }
-  return keys;
-}
-
-function turnView(turn: StoredTurn): TurnInfo {
-  const { payloadIdentity: _identity, ...view } = turn;
-  return view;
-}
-
-function active(turn: TurnInfo): boolean {
-  return ["accepted", "dispatching", "running"].includes(turn.status);
-}
-
-function truncateUtf8(value: string, maxBytes: number): string {
-  let bytes = 0;
-  let result = "";
-  for (const character of value) {
-    const size = Buffer.byteLength(character, "utf8");
-    if (bytes + size > maxBytes) break;
-    bytes += size;
-    result += character;
-  }
-  return result;
-}
-
-/** Durable session/turn identities and host-owned runtime execution. */
+/** Coordinates session admission, runtimes, turns, history, and observation. */
 export class SessionService {
   readonly #catalog: SessionCatalog;
   readonly #library: CurrentLibrary | undefined;
@@ -214,22 +100,16 @@ export class SessionService {
   readonly #env: NodeJS.ProcessEnv;
   readonly #now: () => number;
   readonly #pool: RuntimePool;
-  readonly #historyIdentity = new Map<string, HistoryIdentity>();
-  readonly #nativeExecutions = new Map<string, NativeExecutionRecord>();
-  readonly #nativeStateRefreshes = new Map<string, NativeStateRefresh>();
-  readonly #turns = new Map<string, ActiveTurn>();
-  readonly #storageFaults = new Set<string>();
+  readonly #turns: SessionTurns;
   readonly #events = new SessionEvents();
   readonly #historyPages = new HistoryPages();
   readonly #sourceAccess: SessionSourceAccess;
   readonly #historyObserver: HistoryObserver;
   readonly #reads = new Set<Promise<unknown>>();
-  readonly #nativeRefreshes = new Set<Promise<void>>();
   readonly #shutdownController = new AbortController();
   #modelDiscovery: Promise<PiModelOption[]> | undefined;
   readonly #modelCapabilityDiscoveries = new Map<string, Promise<ModelCapabilitiesResponse>>();
   readonly #sessionModelReads = new Map<PiProcess, Promise<PiSessionModelOption[]>>();
-  readonly #checkpoint: SessionServiceOptions["turnCheckpoint"];
   #queue: Promise<void> = Promise.resolve();
   #stopping = false;
   #shutdown: Promise<void> | undefined;
@@ -242,7 +122,7 @@ export class SessionService {
     this.#sourceAccess = new SessionSourceAccess(options.distill);
     this.#env = { ...(options.env ?? process.env) };
     this.#now = options.now ?? Date.now;
-    this.#checkpoint = options.turnCheckpoint;
+    const checkpoint = options.turnCheckpoint?.bind(this);
     this.#historyObserver = new HistoryObserver({
       catalog,
       files,
@@ -253,7 +133,7 @@ export class SessionService {
       checkpoint: options.historyCheckCheckpoint?.bind(this),
       onRetired: (id) => this.#invalidateRetiredHistory(id),
       onObservation: (id) => this.#publishState(id),
-      onStorageFault: (id) => this.#storageFault(id),
+      onStorageFault: (id) => this.#turns.recordStorageFault(id),
     });
     this.#pool = new RuntimePool({
       catalog,
@@ -270,17 +150,30 @@ export class SessionService {
       enqueue: (operation) => this.#mutate(operation),
       getStored: (id) => this.#stored(id),
       sessionView: (stored) => this.#view(stored),
-      hasActiveWork: (id) =>
-        this.#turns.has(id) || this.#nativeExecutions.get(id)?.info.status === "running",
-      prepareHistory: (id, history) => {
-        const identity = this.#identityForHistory(history);
-        return () => this.#historyIdentity.set(id, identity);
-      },
+      hasActiveWork: (id) => this.#turns.hasActiveWork(id),
+      prepareHistory: (id, history) => this.#turns.prepareHistory(id, history),
       onState: (id) => this.#publishState(id),
       onNativeExecution: (id, event, startedLate) =>
-        this.#nativeExecutionEvent(id, event, startedLate),
+        this.#turns.nativeExecutionEvent(id, event, startedLate),
       onNativeRecord: (id, executionId, event) => this.#events.observe(id, executionId, event),
-      onDetach: (id, runtime) => this.#detachRuntimeObservation(id, runtime),
+      onDetach: (id, runtime) => this.#turns.detachRuntimeObservation(id, runtime),
+    });
+    this.#turns = new SessionTurns({
+      catalog,
+      pool: this.#pool,
+      events: this.#events,
+      history: this.#historyObserver,
+      now: () => this.#now(),
+      shutdownSignal: this.#shutdownController.signal,
+      isStopping: () => this.#stopping,
+      checkpoint,
+      getStored: (id) => this.#stored(id),
+      sessionView: (stored) => this.#view(stored),
+      admit: () => this.#admit(),
+      mutate: (operation) => this.#mutate(operation),
+      read: (operation) => this.#read(operation),
+      trackRead: (read) => this.#trackRead(read),
+      publishState: (id, withTurn) => this.#publishState(id, withTurn),
     });
   }
 
@@ -294,12 +187,7 @@ export class SessionService {
         throw new CurrentLibraryError("library_binding_mismatch");
       }
       catalog.interruptCreating((options.now ?? Date.now)());
-      const interrupted = catalog.interruptTurns((options.now ?? Date.now)());
-      if (interrupted > 0) {
-        console.error(
-          JSON.stringify({ event: "turn_recovery", status: "interrupted", count: interrupted }),
-        );
-      }
+      SessionTurns.recoverInterrupted(catalog, (options.now ?? Date.now)());
       const service = new SessionService(catalog, dataDir, options);
       if (service.#sourceAccess.managesWorkspace) await service.#pool.restoreWorkspaces();
       service.#pool.scheduleIdleCheck();
@@ -316,7 +204,7 @@ export class SessionService {
 
   configure(configuration: RuntimeConfiguration): Promise<RuntimeConfiguration> {
     return this.#mutate(async () => {
-      if (this.#pool.size > 0 || this.#turns.size > 0)
+      if (this.#pool.size > 0 || this.#turns.hasActiveTurns)
         throw new SessionError(
           409,
           "runtime_busy",
@@ -470,7 +358,7 @@ export class SessionService {
     try {
       this.#admit();
       const stored = this.#stored(id);
-      this.#checkStorage(id);
+      this.#turns.checkStorage(id);
       if (stored.workspaceOpen && !this.#pool.has(id)) {
         await this.#mutate(async () => {
           const latest = this.#stored(id);
@@ -587,19 +475,10 @@ export class SessionService {
   ): { initial: StreamFrame[]; unsubscribe(): void } {
     this.#admit();
     const session = this.#view(this.#stored(id));
-    this.#checkStorage(id);
-    const current = session.activeTurnId
-      ? this.#catalog.getTurn(id, session.activeTurnId)
-      : undefined;
-    const latest = this.#catalog.latestTurn(id);
+    this.#turns.checkStorage(id);
+    const { current, latest } = this.#turns.snapshots(id, session.activeTurnId);
     try {
-      return this.#events.connect(
-        session,
-        current ? turnView(current) : null,
-        latest ? turnView(latest) : null,
-        cursor,
-        listener,
-      );
+      return this.#events.connect(session, current, latest, cursor, listener);
     } catch (error) {
       if (error instanceof InvalidCursorError)
         throw new SessionError(400, "invalid_cursor", error.message);
@@ -615,15 +494,8 @@ export class SessionService {
     try {
       const session = this.#view(this.#stored(id));
       if (withTurn) {
-        const current = session.activeTurnId
-          ? this.#catalog.getTurn(id, session.activeTurnId)
-          : undefined;
-        const latest = this.#catalog.latestTurn(id);
-        this.#events.publishTurn(
-          session,
-          current ? turnView(current) : null,
-          latest ? turnView(latest) : null,
-        );
+        const { current, latest } = this.#turns.snapshots(id, session.activeTurnId);
+        this.#events.publishTurn(session, current, latest);
       } else this.#events.publishSession(session);
     } catch {
       this.#events.fail(
@@ -632,23 +504,6 @@ export class SessionService {
         "Session observation could not be synchronized. Reconnect to refresh state.",
       );
     }
-  }
-
-  #storageFault(id: string): void {
-    if (this.#storageFaults.has(id)) return;
-    this.#storageFaults.add(id);
-    console.error(
-      JSON.stringify({
-        event: "session_storage_error",
-        code: "storage_unavailable",
-        sessionId: id,
-      }),
-    );
-    this.#events.fail(
-      id,
-      "storage_unavailable",
-      "Durable state could not be saved. Execution will not be replayed; repair storage and restart the host.",
-    );
   }
 
   createSession(request: SessionCreateRequest): Promise<SessionInfo> {
@@ -742,10 +597,10 @@ export class SessionService {
         );
 
       const stored = this.#stored(id);
-      this.#checkStorage(id);
+      this.#turns.checkStorage(id);
       if (stored.status !== "ready")
         throw new SessionError(409, "session_not_ready", "Only a ready session can change model.");
-      if (this.#turns.has(id))
+      if (this.#turns.hasActiveTurn(id))
         throw new SessionError(409, "session_busy", "Abort active work before changing model.");
       if (
         stored.provider === request.provider &&
@@ -812,7 +667,7 @@ export class SessionService {
       try {
         this.#catalog.update(updated);
       } catch {
-        this.#storageFault(id);
+        this.#turns.recordStorageFault(id);
         await this.#pool.discard(id, runtime);
         throw new SessionError(
           503,
@@ -833,7 +688,7 @@ export class SessionService {
   closeSession(id: string): Promise<SessionInfo> {
     return this.#mutate(async () => {
       const stored = this.#stored(id);
-      if (this.#turns.has(id) || this.#nativeExecutions.get(id)?.info.status === "running")
+      if (this.#turns.hasActiveWork(id))
         throw new SessionError(
           409,
           "session_busy",
@@ -849,14 +704,10 @@ export class SessionService {
           );
         try {
           const history = await this.#historyObserver.remember(stored, runtime);
-          const native = this.#nativeExecutions.get(id);
-          if (
-            history.state === "readable" &&
-            native &&
-            native.info.status !== "running" &&
-            native.messageBaseline
-          )
-            await this.#refreshNativeHistory(id, native.info.id, history.value);
+          if (history.state === "readable") {
+            const refresh = this.#turns.refreshNativeHistoryBeforeClose(id, history.value);
+            if (refresh) await refresh;
+          }
         } catch (error) {
           if (!(error instanceof SessionError)) throw error;
           // File observations remain available after this optional refresh fails.
@@ -884,9 +735,7 @@ export class SessionService {
   getHistory(id: string, cursor?: string): Promise<HistoryPage> {
     return this.#read(async (signal) => {
       const stored = this.#stored(id);
-      const slot = this.#turns.get(id);
-      const pending =
-        slot !== undefined && !slot.historyMaterialized && active(this.#storedTurn(id, slot.runId));
+      const { pending, markMaterialized } = this.#turns.observePendingHistory(id);
       const checked = await this.#historyObserver.check(
         stored,
         (file) =>
@@ -921,66 +770,10 @@ export class SessionService {
           contextSourcesTruncated: false,
         };
       }
-      if (slot) slot.historyMaterialized = true;
+      markMaterialized();
       const slice = checked.value;
       const session = this.#view(this.#stored(id));
-      const latest = this.#catalog.latestTurn(id);
-      const covered =
-        !this.#storageFaults.has(id) &&
-        latest &&
-        !active(latest) &&
-        latest.entryIds.length > 0 &&
-        latest.entryIds.every((entryId) => slice.branchIds.has(entryId));
-      const native = this.#nativeExecutions.get(id);
-      if (
-        native &&
-        native.info.status !== "running" &&
-        !native.coverageBlocked &&
-        native.expectedMessageKeys === undefined &&
-        native.messageBaseline &&
-        !slice.history.incompleteTail
-      ) {
-        const expected = messageKeysAfterBaseline(slice.history.entries, native.messageBaseline);
-        if (expected === undefined) native.coverageBlocked = true;
-        else {
-          native.expectedMessageKeys = expected;
-          native.coverageBlocked = expected.length === 0;
-          delete native.messageBaseline;
-        }
-      }
-      const savedMessageKeyEntries = savedMessageKeys(slice.history.entries).keys;
-      const branchMessageKeys = new Set(
-        [...savedMessageKeyEntries]
-          .filter(([entryId]) => slice.branchIds.has(entryId))
-          .map(([, key]) => key),
-      );
-      if (
-        native &&
-        native.info.status !== "running" &&
-        !native.coverageBlocked &&
-        native.expectedMessageKeys !== undefined &&
-        native.expectedMessageKeys.length > 0 &&
-        !slice.history.incompleteTail &&
-        native.expectedMessageKeys.every((key) => branchMessageKeys.has(key)) &&
-        slice.history.leafId !== null
-      ) {
-        native.settledLeafId = slice.history.leafId;
-        delete native.expectedMessageKeys;
-        delete native.messageBaseline;
-      }
-      const coveredNative =
-        !this.#storageFaults.has(id) &&
-        native &&
-        native.info.status !== "running" &&
-        !slice.history.incompleteTail &&
-        native.settledLeafId !== undefined &&
-        slice.branchIds.has(native.settledLeafId);
-      if (
-        native?.info.status !== "running" &&
-        !slice.history.incompleteTail &&
-        this.#pool.isObserved(id)
-      )
-        this.#historyIdentity.set(id, this.#identityForHistory(slice.history));
+      const coverage = this.#turns.reconcileHistory(id, slice.history, slice.branchIds);
       return {
         sessionId: id,
         status: "available",
@@ -993,8 +786,7 @@ export class SessionService {
         contextSourcesTruncated: slice.contextSourcesTruncated,
         activeTurnId: session.activeTurnId,
         latestTurnId: session.latestTurnId,
-        coveredTurnId: covered && latest ? latest.runId : null,
-        ...(coveredNative && native ? { coveredNativeExecutionId: native.info.id } : {}),
+        ...coverage,
       };
     });
   }
@@ -1031,594 +823,44 @@ export class SessionService {
     id: string,
     request: TurnCreateRequest,
   ): Promise<{ turn: TurnInfo; created: boolean }> {
-    return this.#mutate(async () => {
-      this.#stored(id);
-      if (!isTurnCreateRequest(request))
-        throw new SessionError(
-          400,
-          "invalid_input",
-          "Provide a request UUID and message text or supported images (no slash commands).",
-        );
-      const images = request.images ?? [];
-      const identity = turnPayloadIdentity(request.message, images);
-      const existing = this.#catalog.findTurnRequest(id, request.requestId);
-      if (existing) {
-        if (existing.payloadIdentity !== identity)
-          throw new SessionError(
-            409,
-            "request_conflict",
-            "This request ID was used with different content.",
-          );
-        this.#checkStorage(id);
-        return { turn: turnView(existing), created: false };
-      }
-      this.#checkStorage(id);
-      if (this.#turns.has(id) || this.#catalog.activeTurn(id))
-        throw new SessionError(409, "session_busy", "The session is busy with another turn.");
-      const runtime = this.#pool.get(id);
-      const native = this.#nativeExecutions.get(id);
-      if (runtime?.activeExecution?.source === "native" || native?.info.status === "running")
-        throw new SessionError(409, "session_busy", "The session is busy with native Pi work.");
-      this.#pool.configuration();
-      const now = this.#now();
-      const turn: StoredTurn = {
-        runId: randomUUID(),
-        sessionId: id,
-        requestId: request.requestId,
-        payloadIdentity: identity,
-        status: "accepted",
-        cancellationRequested: false,
-        createdAt: now,
-        updatedAt: now,
-        error: null,
-        entryIds: [],
-      };
-      this.#catalog.insertTurn(turn);
-      // A new durable turn becomes the selected live result; the previous native run
-      // remains only in Pi's saved transcript and is never relabeled as this turn.
-      this.#nativeExecutions.delete(id);
-      let finish!: () => void;
-      const done = new Promise<void>((resolve) => {
-        finish = resolve;
-      });
-      const slot: ActiveTurn = {
-        sessionId: id,
-        runId: turn.runId,
-        done,
-        historyAbort: new AbortController(),
-        dispatched: false,
-        abortFailed: false,
-        historyMaterialized: this.#stored(id).historyExpected,
-      };
-      this.#turns.set(id, slot);
-      this.#pool.markActivity(id);
-      this.#publishState(id, true);
-      setImmediate(() => {
-        void this.#executeTurn(slot, request.message, images)
-          .catch(() => {
-            this.#storageFault(id);
-          })
-          .finally(finish);
-      });
-      return { turn: turnView(turn), created: true };
-    });
+    return this.#turns.submitTurn(id, request);
   }
 
   getTurn(id: string, runId: string): TurnInfo {
-    this.#admit();
-    this.#checkStorage(id);
-    return turnView(this.#storedTurn(id, runId));
+    return this.#turns.getTurn(id, runId);
   }
 
   getTurnResult(id: string, runId: string): Promise<{ runId: string; entries: PiEntry[] }> {
-    return this.#read(async (signal) => {
-      this.#checkStorage(id);
-      const turn = this.#storedTurn(id, runId);
-      if (active(turn))
-        throw new SessionError(409, "turn_pending", "The turn has not settled yet.");
-      if (!turn.entryIds.length) {
-        if (turn.status === "completed") return { runId, entries: [] };
-        throw new SessionError(410, "result_unavailable", "Saved turn result is unavailable.");
-      }
-      const stored = this.#stored(id);
-      const checked = await this.#historyObserver.check(stored, (file) =>
-        readSavedHistory({
-          file,
-          piSessionId: stored.piSessionId,
-          directory: stored.directory,
-          signal,
-          cancelQueuedOnly: true,
-        }),
-      );
-      if (checked.state !== "readable")
-        throw new SessionError(410, "result_unavailable", "Saved turn result is unavailable.");
-      const { entries } = checked.value;
-      const byId = new Map(entries.map((entry) => [entry.id, entry]));
-      const selected: PiEntry[] = [];
-      for (const entryId of turn.entryIds) {
-        const entry = byId.get(entryId);
-        if (!entry)
-          throw new SessionError(410, "result_unavailable", "Saved turn entries are unavailable.");
-        selected.push(entry);
-      }
-      let serialized: string;
-      try {
-        serialized = JSON.stringify(selected);
-      } catch (error) {
-        if (!(error instanceof RangeError)) throw error;
-        throw new SessionError(
-          413,
-          "result_limit",
-          "Saved result is too deeply nested; use paginated history.",
-        );
-      }
-      if (Buffer.byteLength(serialized) > 8 * 1024 * 1024)
-        throw new SessionError(
-          413,
-          "result_limit",
-          "Saved result exceeds the response limit; use paginated history.",
-        );
-      return { runId, entries: selected };
-    });
+    return this.#turns.getTurnResult(id, runId);
   }
 
-  async abortTurn(id: string, runId: string): Promise<TurnInfo> {
-    this.#admit();
-    const slot = this.#turns.get(id);
-    try {
-      this.#checkStorage(id);
-      const turn = this.#storedTurn(id, runId);
-      if (!active(turn)) return turnView(turn);
-      if (!slot || slot.runId !== runId)
-        throw new SessionError(409, "turn_interrupted", "The turn has no live execution owner.");
-      this.#writeTurn({
-        ...turn,
-        cancellationRequested: true,
-        status: slot.dispatched ? turn.status : "aborted",
-        updatedAt: this.#now(),
-      });
-      if (slot.dispatched) await this.#abortRuntime(slot);
-      else slot.historyAbort.abort();
-      return turnView(this.#storedTurn(id, runId));
-    } catch (error) {
-      // Persistence failure must not strand work behind a now-unusable cancel endpoint.
-      if (
-        slot?.runId === runId &&
-        (!(error instanceof SessionError) || error.code === "storage_unavailable")
-      ) {
-        this.#storageFault(id);
-        try {
-          await slot.runtime?.stop();
-        } catch {
-          /* Preserve the storage error. */
-        }
-      }
-      throw error;
-    }
+  abortTurn(id: string, runId: string): Promise<TurnInfo> {
+    return this.#turns.abortTurn(id, runId);
   }
 
-  async abortNativeExecution(id: string, executionId: string): Promise<SessionInfo> {
-    this.#admit();
-    this.#stored(id);
-    if (!SESSION_ID.test(executionId))
-      throw new SessionError(400, "invalid_input", "Invalid native execution ID.");
-    const record = this.#nativeExecutions.get(id);
-    if (!record || record.info.id !== executionId)
-      throw new SessionError(
-        409,
-        "native_execution_stale",
-        "This native execution is no longer the current session execution.",
-      );
-    if (record.info.status !== "running") return this.#view(this.#stored(id));
-
-    const runtime = this.#pool.get(id);
-    const current = runtime?.activeExecution;
-    if (!runtime || current?.source !== "native" || current.executionId !== executionId) {
-      if (record.info.status !== "running") return this.#view(this.#stored(id));
-      throw new SessionError(
-        409,
-        "native_execution_stale",
-        "This native execution is no longer active in Pi.",
-      );
-    }
-
-    record.abort ??= (async () => {
-      try {
-        await runtime.abort();
-      } catch {
-        try {
-          await runtime.stop();
-        } catch {
-          throw new SessionError(
-            503,
-            "native_abort_failed",
-            "Pi could not stop the native execution reliably.",
-          );
-        }
-      }
-    })();
-    await record.abort;
-    return this.#view(this.#stored(id));
-  }
-
-  #storedTurn(id: string, runId: string): StoredTurn {
-    this.#stored(id);
-    if (!SESSION_ID.test(runId)) throw new SessionError(400, "invalid_input", "Invalid run ID.");
-    const turn = this.#catalog.getTurn(id, runId);
-    if (!turn) throw new SessionError(404, "turn_not_found", "Unknown turn in this session.");
-    return turn;
-  }
-
-  #checkStorage(id: string): void {
-    if (this.#storageFaults.has(id))
-      throw new SessionError(
-        503,
-        "storage_unavailable",
-        "Turn state could not be saved. Restart the host after repairing storage; execution will not be replayed.",
-      );
-  }
-
-  #writeTurn(turn: StoredTurn): void {
-    try {
-      this.#catalog.updateTurn(turn);
-      if (turn.status === "failed" || turn.status === "interrupted") {
-        const code = turn.error?.code ?? "unknown";
-        console.error(
-          JSON.stringify({
-            event: "turn_error",
-            status: turn.status,
-            code: [
-              "execution_rejected",
-              "outcome_unknown",
-              "provider_error",
-              "history_busy",
-              "source_busy",
-              "history_unavailable",
-              "invalid_history",
-              "storage_unavailable",
-              "runtime_unavailable",
-              "runtime_mismatch",
-            ].includes(code)
-              ? code
-              : "unclassified",
-            sessionId: turn.sessionId,
-            runId: turn.runId,
-          }),
-        );
-      }
-      this.#publishState(turn.sessionId, true);
-    } catch {
-      this.#storageFault(turn.sessionId);
-      throw new SessionError(
-        503,
-        "storage_unavailable",
-        "Turn state could not be saved. Execution will not be replayed.",
-      );
-    }
-  }
-
-  #abortRuntime(slot: ActiveTurn): Promise<void> {
-    if (slot.abort) return slot.abort;
-    slot.abort = (async () => {
-      try {
-        await slot.runtime?.abort();
-      } catch {
-        slot.abortFailed = true;
-        await slot.runtime?.stop();
-      }
-    })();
-    // Observe immediately, including when shutdown requests cancellation without awaiting it.
-    void slot.abort.catch(() => {});
-    return slot.abort;
-  }
-
-  async #executeTurn(
-    slot: ActiveTurn,
-    message: string,
-    images: readonly ImageContent[],
-  ): Promise<void> {
-    const id = slot.sessionId;
-    let markedHistory = false;
-    let historyWasExpected = false;
-    let checkingSettledHistory = false;
-    let unobserve: (() => void) | undefined;
-    try {
-      await this.#checkpoint?.("accepted", turnView(this.#storedTurn(id, slot.runId)));
-      this.#checkStorage(id);
-      const accepted = this.#storedTurn(id, slot.runId);
-      if (!active(accepted)) return;
-      if (this.#stopping) {
-        this.#writeTurn({
-          ...accepted,
-          cancellationRequested: true,
-          status: "aborted",
-          updatedAt: this.#now(),
-        });
-        return;
-      }
-      const historySignal = AbortSignal.any([
-        this.#shutdownController.signal,
-        slot.historyAbort.signal,
-      ]);
-      await this.#mutate(() => this.#pool.open(this.#stored(id), { signal: historySignal }));
-      const runtime = this.#pool.get(id);
-      if (!runtime)
-        throw new SessionError(503, "runtime_unavailable", "Pi runtime is unavailable.");
-      slot.runtime = runtime;
-      this.#checkStorage(id);
-      const source = this.#stored(id);
-      if (images.length > 0 && !(await runtime.supportsImages()))
-        throw new SessionError(
-          400,
-          "unsupported_image_model",
-          "The selected Pi model does not accept image input.",
-        );
-      const historyBefore = await this.#historyObserver.saved(source, { signal: historySignal });
-      const savedBefore = historyBefore?.entries ?? [];
-      const identityBefore = this.#identityForHistory(historyBefore);
-      this.#historyIdentity.set(id, identityBefore);
-      const before = new Set(savedBefore.map((entry) => entry.id));
-      let turn = this.#storedTurn(id, slot.runId);
-      if (!active(turn)) return;
-      const stored = this.#stored(id);
-      historyWasExpected = stored.historyExpected;
-      turn = { ...turn, status: "dispatching", updatedAt: this.#now() };
-      this.#catalog.markTurnDispatching(turn, {
-        ...stored,
-        historyExpected: true,
-        updatedAt: this.#now(),
-      });
-      markedHistory = true;
-      this.#publishState(id, true);
-      await this.#checkpoint?.("dispatching", turnView(turn));
-      turn = this.#storedTurn(id, slot.runId);
-      this.#checkStorage(id);
-      if (!active(turn)) return;
-      if (this.#stopping || turn.cancellationRequested) {
-        this.#writeTurn({
-          ...turn,
-          status: "aborted",
-          cancellationRequested: true,
-          updatedAt: this.#now(),
-        });
-        return;
-      }
-      this.#events.beginTurn(id, slot.runId, identityBefore.counts, identityBefore.known);
-      unobserve = runtime.subscribe(
-        (event) => {
-          this.#events.observe(id, slot.runId, event);
-        },
-        { interactive: false },
-      );
-      const run = runtime.startRun(message, images);
-      slot.dispatched = true;
-      const disposition = await run.accepted;
-      if (disposition === "handled") {
-        unobserve?.();
-        unobserve = undefined;
-      }
-      if (disposition === "started") {
-        this.#writeTurn({
-          ...this.#storedTurn(id, slot.runId),
-          status: "running",
-          updatedAt: this.#now(),
-        });
-        await this.#checkpoint?.("running", turnView(this.#storedTurn(id, slot.runId)));
-      }
-      const result = await run.settled;
-      await this.#checkpoint?.("settled", turnView(this.#storedTurn(id, slot.runId)));
-      if (slot.abort) await slot.abort;
-      if (slot.abortFailed) throw new Error("Cancellation outcome is uncertain.");
-      if (result.outcome === "handled") {
-        await this.#completeHandledTurn(id, slot.runId, runtime, before, historyWasExpected);
-        return;
-      }
-      checkingSettledHistory = true;
-      const historyAfter = await this.#historyObserver.remember(this.#stored(id), runtime);
-      checkingSettledHistory = false;
-      if (historyAfter.state !== "readable")
-        throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
-      const savedAfter = historyAfter.value.entries;
-      this.#historyIdentity.set(id, this.#identityForHistory(historyAfter.value));
-      const entries = savedAfter.filter((entry) => !before.has(entry.id));
-      this.#writeTurn({
-        ...this.#storedTurn(id, slot.runId),
-        status: result.outcome,
-        entryIds: entries.map((entry) => entry.id),
-        updatedAt: this.#now(),
-        error:
-          result.outcome === "failed"
-            ? { code: "provider_error", message: result.error ?? "Pi execution failed." }
-            : null,
-      });
-    } catch (error) {
-      const rejectedPrompt = error instanceof RpcCommandError && error.command === "prompt";
-      const historyBusy =
-        checkingSettledHistory &&
-        error instanceof SessionError &&
-        (error.code === "history_busy" || error.code === "source_busy");
-      if (historyBusy) this.#historyIdentity.delete(id); // The pre-turn baseline is no longer current.
-      try {
-        const turn = this.#storedTurn(id, slot.runId);
-        const shutdownBeforeDispatch = this.#stopping && !slot.dispatched;
-        if (active(turn))
-          this.#writeTurn({
-            ...turn,
-            status: shutdownBeforeDispatch
-              ? "aborted"
-              : slot.dispatched && !rejectedPrompt
-                ? "interrupted"
-                : "failed",
-            cancellationRequested: shutdownBeforeDispatch ? true : turn.cancellationRequested,
-            updatedAt: this.#now(),
-            error: shutdownBeforeDispatch
-              ? null
-              : {
-                  code:
-                    error instanceof SessionError
-                      ? error.code
-                      : slot.dispatched && !rejectedPrompt
-                        ? "outcome_unknown"
-                        : "execution_rejected",
-                  message: historyBusy
-                    ? "Pi finished, but saved turn entries could not be verified. The prompt was not replayed."
-                    : error instanceof SessionError
-                      ? error.message
-                      : "Execution did not complete reliably. No automatic retry was performed.",
-                },
-          });
-      } catch {
-        this.#storageFault(id);
-      }
-      // The ledger still reports unverified settlement, but read contention cannot damage Pi.
-      if ((slot.dispatched && !historyBusy) || this.#storageFaults.has(id)) {
-        try {
-          await slot.runtime?.stop();
-        } catch {
-          /* Slot remains held through cleanup. */
-        }
-      }
-    } finally {
-      // A known cancellation before sending cannot have created a new transcript.
-      if (markedHistory && !slot.dispatched && !historyWasExpected) {
-        try {
-          this.#catalog.update({
-            ...this.#stored(id),
-            historyExpected: false,
-            updatedAt: this.#now(),
-          });
-        } catch {
-          this.#storageFault(id);
-        }
-      }
-      if (slot.abort) {
-        try {
-          await slot.abort;
-        } catch {
-          /* The runtime is already being stopped. */
-        }
-      }
-      unobserve?.();
-      if (this.#turns.get(id) === slot) this.#turns.delete(id);
-      this.#pool.markActivity(id);
-      this.#events.endTurn(id, slot.runId);
-      this.#publishState(id, true);
-    }
-  }
-
-  async #completeHandledTurn(
-    sessionId: string,
-    runId: string,
-    runtime: PiProcess,
-    before: ReadonlySet<string>,
-    historyWasExpected: boolean,
-  ): Promise<void> {
-    const state = await runtime.getState();
-    const latest = this.#stored(sessionId);
-    if (state.sessionId !== latest.piSessionId)
-      throw new SessionError(503, "runtime_mismatch", "Pi returned a different session state.");
-    const sessionFile = state.sessionFile ?? latest.piSessionFile;
-    const withState: StoredSession = {
-      ...latest,
-      piSessionFile: sessionFile,
-      provider: state.model?.provider ?? latest.provider,
-      model: state.model?.id ?? latest.model,
-      thinkingLevel: state.thinkingLevel,
-    };
-    const checked = await this.#historyObserver.check(
-      { ...withState, historyExpected: historyWasExpected },
-      (file) =>
-        readSavedHistory({
-          file,
-          piSessionId: withState.piSessionId,
-          directory: withState.directory,
-          signal: this.#shutdownController.signal,
-          cancelQueuedOnly: true,
-        }),
-    );
-    if (checked.state === "missing")
-      throw new SessionError(410, "history_unavailable", HISTORY_UNAVAILABLE);
-    const history = checked.state === "readable" ? checked.value : undefined;
-    const entries = history?.entries.filter((entry) => !before.has(entry.id)) ?? [];
-    try {
-      this.#catalog.update({
-        ...this.#stored(sessionId),
-        piSessionFile: sessionFile,
-        historyExpected: historyWasExpected,
-        provider: withState.provider,
-        model: withState.model,
-        thinkingLevel: withState.thinkingLevel,
-        error: null,
-        updatedAt: this.#now(),
-      });
-    } catch {
-      this.#storageFault(sessionId);
-      throw new SessionError(
-        503,
-        "storage_unavailable",
-        "Handled session state could not be saved.",
-      );
-    }
-    this.#historyIdentity.set(sessionId, this.#identityForHistory(history));
-    this.#writeTurn({
-      ...this.#storedTurn(sessionId, runId),
-      status: "completed",
-      entryIds: entries.map((entry) => entry.id),
-      updatedAt: this.#now(),
-      error: null,
-    });
+  abortNativeExecution(id: string, executionId: string): Promise<SessionInfo> {
+    return this.#turns.abortNativeExecution(id, executionId);
   }
 
   shutdown(): Promise<void> {
     if (this.#shutdown) return this.#shutdown;
     this.#stopping = true;
     this.#pool.stopIdleChecks();
-    let failedBeforeQueue = false;
-    for (const slot of this.#turns.values()) {
-      if (slot.dispatched) continue;
-      try {
-        const turn = this.#storedTurn(slot.sessionId, slot.runId);
-        if (active(turn))
-          this.#writeTurn({
-            ...turn,
-            cancellationRequested: true,
-            status: "aborted",
-            updatedAt: this.#now(),
-          });
-        slot.historyAbort.abort();
-      } catch {
-        failedBeforeQueue = true;
-        slot.historyAbort.abort();
-      }
-    }
+    const failedBeforeQueue = this.#turns.cancelUndispatchedForShutdown();
     this.#shutdownController.abort();
     this.#shutdown = (async () => {
       await this.#queue;
       let failed = failedBeforeQueue;
-      const slots = [...this.#turns.values()];
-      for (const slot of slots) {
-        try {
-          const turn = this.#storedTurn(slot.sessionId, slot.runId);
-          if (active(turn))
-            this.#writeTurn({
-              ...turn,
-              cancellationRequested: true,
-              status: slot.dispatched ? turn.status : "aborted",
-              updatedAt: this.#now(),
-            });
-          if (slot.dispatched) void this.#abortRuntime(slot).catch(() => {});
-        } catch {
-          failed = true;
-        }
-      }
+      const { failed: cancellationFailed, settlements } = this.#turns.cancelRemainingForShutdown();
+      if (cancellationFailed) failed = true;
       // Stop uses stdin EOF and bounded TERM/KILL escalation, concurrently across children.
       if ((await this.#pool.stopChildren()).some((stopped) => !stopped)) failed = true;
-      await Promise.all(slots.map((slot) => slot.done));
+      await Promise.all(settlements);
       this.#pool.clear();
       this.#events.close();
       await Promise.allSettled([
         ...this.#reads,
-        ...this.#nativeRefreshes,
+        ...this.#turns.pendingNativeRefreshes(),
         ...(this.#modelDiscovery ? [this.#modelDiscovery] : []),
         ...this.#modelCapabilityDiscoveries.values(),
         ...this.#sessionModelReads.values(),
@@ -1674,12 +916,17 @@ export class SessionService {
           throw new SessionError(503, "shutting_down", "Dwell sessions are stopping.");
         throw error;
       });
+    this.#trackRead(result);
+    return result;
+  }
+
+  // Native history refreshes count toward the same read limit and shutdown drain.
+  #trackRead(result: Promise<unknown>): void {
     this.#reads.add(result);
     void result.then(
       () => this.#reads.delete(result),
       () => this.#reads.delete(result),
     );
-    return result;
   }
 
   #stored(id: string): StoredSession {
@@ -1734,242 +981,16 @@ export class SessionService {
                     ? "available"
                     : "empty",
       ...(stored.historyCheck === null ? {} : { historyCheck: stored.historyCheck }),
-      error: this.#storageFaults.has(stored.id)
+      error: this.#turns.hasStorageFault(stored.id)
         ? "Turn state could not be saved. Repair storage and restart the host."
         : stored.error,
-      nativeExecution: this.#nativeExecutions.get(stored.id)?.info ?? null,
-      activeTurnId:
-        this.#turns.get(stored.id)?.runId ?? this.#catalog.activeTurn(stored.id)?.runId ?? null,
-      latestTurnId: this.#catalog.latestTurn(stored.id)?.runId ?? null,
+      ...this.#turns.summary(stored.id),
     };
   }
 
   #invalidateRetiredHistory(sessionId: string): void {
-    this.#historyIdentity.delete(sessionId);
-    this.#nativeExecutions.delete(sessionId);
-    this.#nativeStateRefreshes.delete(sessionId);
+    this.#turns.invalidateHistory(sessionId);
     this.#historyPages.invalidateSession(sessionId);
     this.#events.clearHistory(sessionId);
-  }
-
-  #identityForEntries(entries: readonly PiEntry[]): HistoryIdentity {
-    const { counts } = savedMessageKeys(entries);
-    return { known: true, counts };
-  }
-
-  #identityForHistory(history: SavedHistory | undefined): HistoryIdentity {
-    if (!history) return { known: true, counts: new Map() };
-    if (history.incompleteTail) return { known: false, counts: new Map() };
-    return this.#identityForEntries(history.entries);
-  }
-
-  #detachRuntimeObservation(sessionId: string, runtime: PiProcess): void {
-    if (this.#pool.get(sessionId) === runtime) this.#historyIdentity.delete(sessionId);
-    const native = this.#nativeExecutions.get(sessionId);
-    if (native?.info.status !== "running" && native?.messageBaseline) {
-      native.coverageBlocked = true;
-      delete native.messageBaseline;
-    }
-  }
-
-  #nativeExecutionEvent(
-    sessionId: string,
-    event: NativeExecutionEvent,
-    startedLate: boolean,
-  ): void {
-    if (event.type === "started") {
-      const current = this.#nativeExecutions.get(sessionId);
-      if (current?.info.id === event.executionId && current.info.status === "running") return;
-      const identity = this.#historyIdentity.get(sessionId);
-      const record: NativeExecutionRecord = {
-        info: { id: event.executionId, status: "running", error: null },
-        coverageBlocked: !identity?.known,
-        coverageFromFile: startedLate,
-        ...(identity?.known ? { messageBaseline: new Map(identity.counts) } : {}),
-      };
-      this.#nativeExecutions.set(sessionId, record);
-      const observedBaseline = this.#events.beginNativeExecution(
-        sessionId,
-        event.executionId,
-        identity?.known ? identity.counts : undefined,
-      );
-      if (observedBaseline) {
-        if (observedBaseline.messageIdentityKnown) {
-          record.messageBaseline = observedBaseline.messageCounts;
-          record.coverageBlocked = false;
-        } else {
-          delete record.messageBaseline;
-          record.coverageBlocked = true;
-        }
-      } else if (this.#turns.has(sessionId)) {
-        delete record.messageBaseline;
-        record.coverageBlocked = true;
-      }
-      this.#publishState(sessionId);
-      return;
-    }
-
-    let record = this.#nativeExecutions.get(sessionId);
-    if (!record || record.info.id !== event.executionId) {
-      const identity = this.#historyIdentity.get(sessionId);
-      record = {
-        info: { id: event.executionId, status: "running", error: null },
-        coverageBlocked: !identity?.known,
-        coverageFromFile: true,
-        ...(identity?.known ? { messageBaseline: new Map(identity.counts) } : {}),
-      };
-      this.#nativeExecutions.set(sessionId, record);
-    }
-    if (record.info.status !== "running") return;
-
-    const error = event.result.error;
-    record.info = {
-      id: event.executionId,
-      status: event.result.outcome,
-      error: error === undefined ? null : truncateUtf8(error, 2048),
-    };
-    this.#publishState(sessionId);
-    const liveBaseline = this.#events.endNativeExecution(sessionId, event.executionId);
-    if (liveBaseline && !record.coverageFromFile) {
-      if (
-        !record.messageBaseline ||
-        !liveBaseline.messageIdentityKnown ||
-        liveBaseline.unidentifiedMessages > 0
-      ) {
-        record.coverageBlocked = true;
-        delete record.messageBaseline;
-      } else {
-        const expected = messageKeyDelta(record.messageBaseline, liveBaseline.messageCounts);
-        if (expected === undefined || expected.length === 0) record.coverageBlocked = true;
-        else record.expectedMessageKeys = expected;
-        record.coverageFromFile = false;
-        delete record.messageBaseline;
-      }
-    }
-    if (liveBaseline?.messageIdentityKnown) {
-      this.#historyIdentity.set(sessionId, {
-        known: true,
-        counts: liveBaseline.messageCounts,
-      });
-    }
-    const refresh = this.#refreshNativeHistory(sessionId, event.executionId);
-    this.#reads.add(refresh);
-    void refresh.then(
-      () => this.#reads.delete(refresh),
-      () => this.#reads.delete(refresh),
-    );
-    const runtime = this.#pool.get(sessionId);
-    if (runtime) this.#scheduleNativeStateRefresh(sessionId, event.executionId, runtime);
-  }
-
-  async #refreshNativeHistory(
-    sessionId: string,
-    executionId: string,
-    snapshot?: SavedHistory,
-  ): Promise<void> {
-    const history =
-      snapshot ??
-      (await this.#historyObserver.saved(this.#stored(sessionId), {
-        signal: this.#shutdownController.signal,
-        cancelQueuedOnly: true,
-      }));
-    const record = this.#nativeExecutions.get(sessionId);
-    if (record?.info.id !== executionId || record.info.status === "running") return;
-    if (!this.#pool.isObserved(sessionId)) return;
-    if (
-      history &&
-      !history.incompleteTail &&
-      !record.coverageBlocked &&
-      record.expectedMessageKeys === undefined &&
-      record.messageBaseline
-    ) {
-      const expected = messageKeysAfterBaseline(history.entries, record.messageBaseline);
-      if (expected === undefined || expected.length === 0) record.coverageBlocked = true;
-      else record.expectedMessageKeys = expected;
-      record.coverageFromFile = false;
-      delete record.messageBaseline;
-    }
-    if (history && !history.incompleteTail)
-      this.#historyIdentity.set(sessionId, this.#identityForHistory(history));
-  }
-
-  #scheduleNativeStateRefresh(sessionId: string, executionId: string, runtime: PiProcess): void {
-    const current = this.#nativeStateRefreshes.get(sessionId);
-    if (current) {
-      current.pending = { runtime, executionId };
-      return;
-    }
-
-    const refresh: NativeStateRefresh = { pending: undefined, promise: Promise.resolve() };
-    const run = async (): Promise<void> => {
-      let request: NativeStateRefreshRequest | undefined = { runtime, executionId };
-      while (request) {
-        await this.#refreshNativeSessionState(sessionId, request.executionId, request.runtime);
-        request = refresh.pending;
-        refresh.pending = undefined;
-      }
-    };
-    refresh.promise = run()
-      .catch(() => {})
-      .finally(() => {
-        if (this.#nativeStateRefreshes.get(sessionId) === refresh)
-          this.#nativeStateRefreshes.delete(sessionId);
-      });
-    this.#nativeStateRefreshes.set(sessionId, refresh);
-    this.#nativeRefreshes.add(refresh.promise);
-    void refresh.promise.then(
-      () => this.#nativeRefreshes.delete(refresh.promise),
-      () => this.#nativeRefreshes.delete(refresh.promise),
-    );
-  }
-
-  async #refreshNativeSessionState(
-    sessionId: string,
-    executionId: string,
-    runtime: PiProcess,
-  ): Promise<void> {
-    const before = this.#nativeExecutions.get(sessionId);
-    if (before?.info.id !== executionId || before.info.status === "running") return;
-    try {
-      const storedBefore = this.#stored(sessionId);
-      const state = await runtime.getState();
-      const current = this.#nativeExecutions.get(sessionId);
-      if (
-        !this.#pool.isObserved(sessionId, runtime) ||
-        current?.info.id !== executionId ||
-        current.info.status === "running"
-      )
-        return;
-      const stored = this.#stored(sessionId);
-      if (
-        state.sessionId !== stored.piSessionId ||
-        !state.model ||
-        stored.provider !== storedBefore.provider ||
-        stored.model !== storedBefore.model ||
-        stored.thinkingLevel !== storedBefore.thinkingLevel
-      )
-        return;
-      if (
-        state.model.provider === stored.provider &&
-        state.model.id === stored.model &&
-        state.thinkingLevel === stored.thinkingLevel
-      )
-        return;
-      try {
-        this.#catalog.update({
-          ...stored,
-          provider: state.model.provider,
-          model: state.model.id,
-          thinkingLevel: state.thinkingLevel,
-          updatedAt: this.#now(),
-        });
-      } catch {
-        this.#storageFault(sessionId);
-        return;
-      }
-      this.#publishState(sessionId);
-    } catch {
-      /* Native state observation does not change the execution's settled outcome. */
-    }
   }
 }

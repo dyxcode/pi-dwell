@@ -22,7 +22,7 @@ Pi owns the native session file, its branch, saved messages, images, and the run
 
 The native-history reader validates the v3 header against the Pi session and project directory, checks entry identity and parent order, and projects supported content. The page service builds the active branch, signs cursors, and resolves images; the browser combines those pages with temporary live output.
 
-The history observer resolves the native file, coordinates short Distill read leases, and records which source state was observed. It does not own runtime lifetimes, turn coverage, or the event stream. The session service still admits history requests and publishes updates.
+The history observer resolves the native file, coordinates short Distill read leases, and records the observed source state. The turn coordinator checks whether the saved branch covers a settled Dwell turn or native execution. The session service admits history requests, assembles responses, and publishes updates.
 
 Turn status and saved content have separate lifetimes. A completed SQLite turn can outlive an unavailable native entry; Pi's file must still provide the referenced content.
 

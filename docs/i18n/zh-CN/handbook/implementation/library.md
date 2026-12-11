@@ -12,7 +12,7 @@
 
 在侧栏浏览或搜索 **Library**。同时配置两项集成时，**Library** 位于 **Memory** 旁。选择条目后，主阅读栏会打开其精确版本；桌面保留侧栏，手机关闭抽屉。发现候选条目显示发现日期、可用的摘要，以及 **Article text has not been saved.** 提示。点击 **Source ↗** 可打开原始页面。未选中会话也可以阅读；选中会话后，可用 **Attach** 和 **Attached** 添加或移除引用。
 
-附加到会话的引用包含内容库绑定、条目身份和准确版本。Current 可以确认 candidate reference，也可以确认已保存版本。添加引用会为所选会话保存这些身份，Pi 上下文保持不变；它不会获取 candidate text，也不会将内容加入 prompt。Current 仍管理 discovery metadata 和已保存 article body。Current 不可用时，Host 仍可显示并移除已保存的引用；浏览内容、打开准确版本和添加新引用则必须连接到可用的内容库。
+附加到会话的引用包含内容库绑定、条目身份和准确版本。Current 可以确认 candidate reference，也可以确认已保存版本。添加引用会为所选会话保存这些身份，Pi 上下文保持不变；它不会获取 candidate text，也不会将内容加入 prompt。Current 仍管理 discovery metadata 和已保存 article body。Current 不可用时，Library 面板内显示简短状态，Host 仍可显示并移除已保存的引用；浏览内容、打开准确版本和添加新引用则必须连接到可用的内容库。
 
 <a id="ownership"></a>
 

@@ -12,7 +12,7 @@ English | [简体中文](../../i18n/zh-CN/handbook/implementation/library.md)
 
 Browse and search **Library** in the sidebar. When both integrations are configured, find it next to **Memory**. Selecting an item opens its exact version in the main reading column; the desktop sidebar stays open, and the mobile drawer closes. A discovery candidate shows its discovery date, summary when available, and **Article text has not been saved.** The **Source ↗** link opens the original page. You can read without a selected conversation; **Attach** and **Attached** add or remove a reference for the selected conversation.
 
-An attached reference identifies a library binding, item, and exact version. Current can confirm a candidate reference as well as a saved version. Attaching stores that identity for the selected session and leaves Pi context unchanged; it does not fetch candidate text or add content to the prompt. Current remains the owner of discovery metadata and saved article bodies. The host can keep displaying and removing saved references while Current is unavailable, although browsing, exact-version reads, and new attachments require the library to be open.
+An attached reference identifies a library binding, item, and exact version. Current can confirm a candidate reference as well as a saved version. Attaching stores that identity for the selected session and leaves Pi context unchanged; it does not fetch candidate text or add content to the prompt. Current remains the owner of discovery metadata and saved article bodies. When Current is unavailable, the Library panel shows a short status. The host can still display and remove saved references; browsing, exact-version reads, and new attachments require the library to be open.
 
 <a id="ownership"></a>
 

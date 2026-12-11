@@ -115,17 +115,25 @@ Open **Memory** to see recently updated records, with a preview and date for
 each. Select **More** for older records or clear the search box to return to
 recents. Selecting a result opens that revision in the main reading column. The desktop sidebar stays open; the mobile drawer closes. Use **More** in the reader for a long memory. **← Back**, **Esc**, or the current session tab returns you to the same spot in the conversation with your draft and attachments intact. Use another session tab to switch conversations. Search pages
 can be empty and still have more results, so continue while the page offers
-that option. If the reader is temporarily unavailable, Memory offers **Retry**.
+that option. If the reader is temporarily unavailable, Memory shows a short status inside the panel.
 
 Reading a memory does not add it to the Pi prompt or saved conversation. Use
 [Library](#current-library) in the same sidebar for collected external sources
 and exact-version references.
 
+<a id="stay-connected"></a>
+
 ## Stay connected
 
-The browser reconnects its live event stream after a connection interruption
-and refreshes the session list periodically. The host owns active Pi work, so
-closing a tab or losing the browser connection does not cancel a response.
+The status button at the bottom of the sidebar displays **Connected** or
+**Reconnecting…**. If the Host confirms that an integration is unavailable
+while connected, it displays **Integrations** instead. Open the button to see
+Host mode, live updates, and Memory and Library availability. Use **Retry** there
+to check integration status again when available.
+
+The browser reconnects the live stream, refreshes the session list, and quietly
+rechecks missing integration status after connectivity returns. The host owns
+active Pi work, so losing the browser connection does not cancel a response.
 When the page becomes active again, Dwell reconnects and refreshes history.
 
 Closing the tab disconnects only that page; host-owned work continues. To block remote devices, change the private network’s access policy.
@@ -164,7 +172,7 @@ Dwell includes the Distill storage adapter. No separate build is required. For a
 
 Point `database` at the Distill store that manages these Pi sessions, then restart Dwell. Web Memory, hosted chat's `memory_search` and `memory_read`, and cleanup coordination all use that database. Omitting `distill` disables those features.
 
-If the configured store cannot open for source coordination, the host stops rather than running without that protection. If only the Memory reader fails, the host remains available and the sidebar shows **Retry**. See [Memory](implementation/memory.md) and [the access lifecycle](implementation/history-retirement.md#behavior).
+If the configured store cannot open for source coordination, the host stops rather than running without that protection. If only the Memory reader fails, the host remains available. Open the [sidebar status button](#stay-connected) to retry the integration check. See [Memory](implementation/memory.md) and [the access lifecycle](implementation/history-retirement.md#behavior).
 
 <a id="current-library"></a>
 

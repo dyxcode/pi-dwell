@@ -9,11 +9,6 @@ import type { LiveMessage } from "../../shared/events.ts";
 import { type ContextSource, type HistoryEntry, isHistoryPage } from "../../shared/history.ts";
 import type { ImageContent } from "../../shared/images.ts";
 import {
-  MEMORY_QUERY_CODEPOINTS,
-  isClientCapabilities,
-  type ClientCapabilities,
-} from "../../shared/memory.ts";
-import {
   isLibraryItemsResponse,
   isLibraryItemView,
   isLibraryLatestResponse,
@@ -22,6 +17,11 @@ import {
   type LibraryReference,
   libraryItemPath,
 } from "../../shared/library.ts";
+import {
+  type ClientCapabilities,
+  isClientCapabilities,
+  MEMORY_QUERY_CODEPOINTS,
+} from "../../shared/memory.ts";
 import { isHostStatus } from "../../shared/protocol.ts";
 import { isSessionInfo, mergeSessionMetadata, type SessionInfo } from "../../shared/sessions.ts";
 import {
@@ -48,8 +48,8 @@ import {
 } from "./events.ts";
 import { actionIcon, labelWithIcon } from "./icons.ts";
 import { setupComposer } from "./input.ts";
-import { MemoryPanel, type MemoryPanelState } from "./memory.ts";
 import { renderMarkdown } from "./markdown.ts";
+import { MemoryPanel, type MemoryPanelState } from "./memory.ts";
 import { appendToolCommand } from "./tool-command.ts";
 import { ApiError, api, headers, message, responseError } from "./transport.ts";
 
@@ -109,6 +109,8 @@ let drawerOpen = false;
 const libraryItems = el("library-items", HTMLElement);
 const libraryReferences = el("library-references", HTMLElement);
 const libraryError = el("library-error", HTMLElement);
+const libraryCapabilityStatus = el("library-capability-status", HTMLElement);
+const librarySearch = el("library-search", HTMLButtonElement);
 const memoryView = el("memory-view", HTMLElement);
 const memoryQuery = el("memory-query", HTMLInputElement);
 const memoryResults = el("memory-results", HTMLElement);
@@ -118,7 +120,9 @@ const memoryDate = el("memory-reader-date", HTMLTimeElement);
 let renderedMemorySource = "";
 const memorySearchMore = el("memory-search-more", HTMLButtonElement);
 const memoryReadMore = el("memory-read-more", HTMLButtonElement);
-const memoryRetry = el("memory-retry", HTMLButtonElement);
+const connectionBadge = el("connection-badge", HTMLButtonElement);
+const hostDialog = el("host-dialog", HTMLDialogElement);
+const hostRetry = el("host-retry", HTMLButtonElement);
 const knowledgeReader = el("knowledge-reader", HTMLElement);
 const chatContent = el("chat-content", HTMLElement);
 const libraryReader = el("library-reader", HTMLElement);
@@ -139,10 +143,7 @@ let currentLibraryReferences: LibraryReference[] = [];
 let clientCapabilities: ClientCapabilities | null = null;
 let clientCapabilityGeneration = 0;
 let clientCapabilityRequestPending = false;
-let clientCapabilitiesError: string | null = null;
-let capabilityRetryPending = false;
-const CLIENT_CAPABILITY_NOTICE =
-  "Integration status could not be checked. Open navigation and select Retry integration status.";
+let clientCapabilityState: "unchecked" | "ready" | "failed" = "unchecked";
 const memoryPanel = new MemoryPanel(async (path, body) => {
   try {
     return await api(path, body);
@@ -208,8 +209,7 @@ let historyGeneration = 0,
 let reconnectTimer: number | undefined, pollTimer: number | undefined;
 let polling = false,
   suspended = false;
-let streamRecoveryPending = false,
-  pollRecoveryPending = false;
+let streamRecoveryPending = false;
 interface HistoryReadRecovery {
   failures: number;
   timer: number | undefined;
@@ -255,6 +255,8 @@ let openIntentGeneration = 0;
 let authAttempt = 0,
   browseAttempt = 0,
   modelAttempt = 0;
+type ConnectionStatus = "connecting" | "connected" | "reconnecting";
+let connectionStatus: ConnectionStatus = "connecting";
 let hostMode = "",
   hostInstanceId: string | null = null,
   streamConnected = false;
@@ -445,6 +447,7 @@ async function loadLibraryItems(query: string): Promise<void> {
   const attempt = ++librarySearchGeneration;
   libraryError.textContent = "";
   libraryItems.replaceChildren();
+  if (clientCapabilities?.library.state !== "ready") return;
   try {
     const value = query
       ? await api("/api/v1/library/search", { query })
@@ -556,8 +559,7 @@ function renderMemoryPanel(state: MemoryPanelState = memoryPanel.state): void {
   const capability = clientCapabilities?.memory;
   const available = capability?.state === "ready";
   const capabilityStatus = el("memory-capability-status", HTMLElement);
-  const retryCapabilities = el("client-capabilities-retry", HTMLButtonElement);
-  const capabilityError = el("client-capabilities-error", HTMLElement);
+  const unavailable = capability?.state === "unavailable";
   const queryLength = Array.from(state.query.trim()).length;
   const queryTooLong = queryLength > MEMORY_QUERY_CODEPOINTS;
   const recent = queryLength === 0;
@@ -565,25 +567,16 @@ function renderMemoryPanel(state: MemoryPanelState = memoryPanel.state): void {
   const searchError = el("memory-search-error", HTMLElement);
   const readError = el("memory-read-error", HTMLElement);
 
-  capabilityError.hidden = clientCapabilitiesError === null;
-  capabilityError.textContent = clientCapabilitiesError ?? "";
-  retryCapabilities.hidden = capabilityError.hidden;
-  capabilityStatus.hidden = capability?.state !== "unavailable";
-  capabilityStatus.textContent =
-    capability?.state === "unavailable" ? "Memory is temporarily unavailable." : "";
-  memoryRetry.hidden =
-    !memoryConfigured() ||
-    (capability?.state !== "unavailable" &&
-      state.searchError !== "Memory is temporarily unavailable. Retry when Distill is ready." &&
-      state.readError !== "Memory is temporarily unavailable. Retry when Distill is ready.");
-  memoryRetry.disabled = capabilityRetryPending;
+  capabilityStatus.hidden = !unavailable;
+  capabilityStatus.textContent = unavailable ? "Memory is temporarily unavailable." : "";
   memoryQuery.disabled = !available;
   searchButton.disabled =
     !available || state.searchPending || state.query.trim().length === 0 || queryTooLong;
   memoryResults.setAttribute("aria-busy", String(state.searchPending));
-  searchError.textContent =
-    state.searchError ??
-    (queryTooLong ? `Search queries can be at most ${MEMORY_QUERY_CODEPOINTS} characters.` : "");
+  searchError.textContent = unavailable
+    ? ""
+    : (state.searchError ??
+      (queryTooLong ? `Search queries can be at most ${MEMORY_QUERY_CODEPOINTS} characters.` : ""));
   readError.textContent = state.readError ?? "";
 
   const focusedResult =
@@ -720,7 +713,20 @@ function updateClientCapabilityView(): void {
     memoryQuery.value = "";
     memoryPanel.clear();
   }
+  const libraryState = clientCapabilities?.library.state;
+  const libraryUnavailable = library && libraryState === "unavailable";
+  libraryCapabilityStatus.hidden = !libraryUnavailable;
+  libraryCapabilityStatus.textContent = libraryUnavailable
+    ? "Library is temporarily unavailable."
+    : "";
+  libraryQuery.disabled = librarySearch.disabled = libraryState !== "ready";
   if (!library) libraryQuery.value = "";
+  if (libraryUnavailable) {
+    librarySearchGeneration++;
+    libraryResults = [];
+    libraryItems.replaceChildren();
+    libraryError.textContent = "";
+  }
   setSidebarView(
     library && sidebarView === "library"
       ? "library"
@@ -733,37 +739,47 @@ function updateClientCapabilityView(): void {
   renderMemoryPanel();
   navigation();
 }
-async function reloadClientCapabilities(force = false): Promise<void> {
-  if (clientCapabilityRequestPending && !force) return;
+function invalidateClientCapabilities(): void {
+  clientCapabilityGeneration++;
+  clientCapabilityRequestPending = false;
+  clientCapabilityState = "unchecked";
+}
+async function reloadClientCapabilities(): Promise<void> {
+  if (!authenticated || clientCapabilityRequestPending) return;
   clientCapabilityRequestPending = true;
   const authentication = authAttempt;
   const attempt = ++clientCapabilityGeneration;
-  capabilityRetryPending = true;
-  renderMemoryPanel();
+  renderConnectionStatus();
   try {
     const value = await api("/api/v1/client-capabilities");
     if (authentication !== authAttempt || attempt !== clientCapabilityGeneration || !authenticated)
       return;
     if (!isClientCapabilities(value)) throw new Error("Invalid client capabilities.");
+    const previous = clientCapabilities;
     clientCapabilities = value;
-    clientCapabilitiesError = null;
-    if (notice.textContent === CLIENT_CAPABILITY_NOTICE) clearNotice();
+    clientCapabilityState = "ready";
     updateClientCapabilityView();
+    if (
+      sidebarView === "library" &&
+      previous?.library.state === "unavailable" &&
+      value.library.state === "ready"
+    )
+      void loadLibraryItems(libraryQuery.value.trim());
+    if (
+      sidebarView === "memory" &&
+      previous?.memory.state === "unavailable" &&
+      memoryReady() &&
+      memoryPanel.state.searchError !== null
+    )
+      void memoryPanel.search(memoryQuery.value);
   } catch (error) {
     if (authentication !== authAttempt || attempt !== clientCapabilityGeneration) return;
-    if (error instanceof ApiError && error.status === 401) {
-      showError(error);
-      return;
-    }
-    clientCapabilitiesError = CLIENT_CAPABILITY_NOTICE;
-    notice.textContent = CLIENT_CAPABILITY_NOTICE;
-    notice.hidden = false;
-    updateClientCapabilityView();
+    if (error instanceof ApiError && error.status === 401) showError(error);
+    else clientCapabilityState = "failed";
   } finally {
     if (attempt === clientCapabilityGeneration) {
       clientCapabilityRequestPending = false;
-      capabilityRetryPending = false;
-      renderMemoryPanel();
+      renderConnectionStatus();
     }
   }
 }
@@ -2118,6 +2134,7 @@ async function loadHistory(more = false): Promise<void> {
 function stopStream(): void {
   controller?.abort();
   controller = null;
+  streamConnected = false;
   window.clearTimeout(reconnectTimer);
 }
 let renderFrame: number | undefined;
@@ -2149,11 +2166,8 @@ async function stream(id: string, epoch: number): Promise<void> {
     if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream"))
       throw new Error("Invalid event stream.");
     streamConnected = true;
-    connection("Connected");
-    if (streamRecoveryPending) {
-      streamRecoveryPending = false;
-      void reloadClientCapabilities();
-    }
+    streamRecoveryPending = false;
+    connection("connected");
     const reader = response.body.getReader(),
       text = new TextDecoder(),
       decoder = new SSEDecoder();
@@ -2259,7 +2273,7 @@ async function stream(id: string, epoch: number): Promise<void> {
     if (abort.signal.aborted || epoch !== generation) return;
     streamConnected = false;
     streamRecoveryPending = true;
-    connection("Reconnecting…");
+    connection("reconnecting");
     state = { ...state, cursor: null };
     if (error instanceof ApiError && error.status === 401) {
       showError(error);
@@ -2283,6 +2297,8 @@ async function select(id: string | null): Promise<void> {
   stopStream();
   generation++;
   selected = id;
+  streamRecoveryPending = false;
+  renderConnectionStatus();
   resetCapabilities();
   attachments.select(id);
   releaseImages();
@@ -2307,8 +2323,48 @@ async function select(id: string | null): Promise<void> {
     await loadHistory();
   }
 }
-function connection(text: string): void {
-  el("connection-badge", HTMLElement).textContent = text;
+function renderConnectionStatus(): void {
+  const reconnecting = connectionStatus === "reconnecting" || streamRecoveryPending;
+  const connected = connectionStatus === "connected" && !reconnecting;
+  const known = connected && clientCapabilityState === "ready";
+  const degraded =
+    known &&
+    (clientCapabilities?.memory.state === "unavailable" ||
+      clientCapabilities?.library.state === "unavailable");
+  const badge = reconnecting ? "reconnecting" : degraded ? "degraded" : connectionStatus;
+  connectionBadge.dataset.state = badge;
+  connectionBadge.textContent = {
+    connecting: "Connecting…",
+    connected: "Connected",
+    reconnecting: "Reconnecting…",
+    degraded: "Integrations",
+  }[badge];
+
+  const labels = { ready: "Ready", unavailable: "Unavailable", disabled: "Not configured" };
+  const unknown = !connected ? "—" : clientCapabilityRequestPending ? "Checking…" : "Unknown";
+  el("host-mode", HTMLElement).textContent =
+    hostMode === "development" ? "Development" : hostMode === "production" ? "Production" : "—";
+  el("host-live", HTMLElement).textContent = reconnecting
+    ? "Reconnecting…"
+    : streamConnected
+      ? "Connected"
+      : selected === null
+        ? "No open conversation"
+        : "Connecting…";
+  el("host-memory", HTMLElement).textContent =
+    known && clientCapabilities ? labels[clientCapabilities.memory.state] : unknown;
+  el("host-library", HTMLElement).textContent =
+    known && clientCapabilities ? labels[clientCapabilities.library.state] : unknown;
+  const retry = connected && (degraded || clientCapabilityState === "failed");
+  if (!retry && document.activeElement === hostRetry) el("close-host", HTMLButtonElement).focus();
+  hostRetry.hidden = !retry;
+  hostRetry.disabled = clientCapabilityRequestPending;
+}
+function connection(status: ConnectionStatus): void {
+  connectionStatus = status;
+  renderConnectionStatus();
+  if (status === "connected" && !app.hidden && clientCapabilityState !== "ready")
+    void reloadClientCapabilities();
 }
 async function refresh(): Promise<void> {
   const attempt = authAttempt,
@@ -2320,13 +2376,10 @@ async function refresh(): Promise<void> {
   const result = await api("/api/v1/sessions");
   if (!Array.isArray(result) || !result.every(isSessionInfo))
     throw new Error("Invalid session list.");
-  if (
-    attempt !== authAttempt ||
-    !authenticated ||
-    refreshGeneration !== sessionRefreshGeneration ||
-    stateGeneration !== sessionStateGeneration
-  )
+  if (attempt !== authAttempt || !authenticated || refreshGeneration !== sessionRefreshGeneration)
     return;
+  connection("connected");
+  if (stateGeneration !== sessionStateGeneration) return;
   const currentSessions = new Map(sessions.map((session) => [session.id, session]));
   sessions = result.map((session) => {
     const current = currentSessions.get(session.id);
@@ -2386,23 +2439,15 @@ async function poll(): Promise<void> {
     const hostStatus = await api("/api/v1/status");
     if (!isHostStatus(hostStatus)) throw new Error("Incompatible Dwell host.");
     if (attempt !== authAttempt || !authenticated) return;
-    const hostRestarted = hostInstanceId !== null && hostStatus.instanceId !== hostInstanceId;
+    if (hostInstanceId !== null && hostStatus.instanceId !== hostInstanceId)
+      invalidateClientCapabilities();
     hostInstanceId = hostStatus.instanceId;
+    hostMode = hostStatus.mode;
     await refresh();
-    if (attempt === authAttempt && authenticated) {
-      if (hostRestarted || pollRecoveryPending) {
-        pollRecoveryPending = false;
-        void reloadClientCapabilities(hostRestarted);
-      }
-      if (!selected) connection("Connected");
-    }
   } catch (error) {
     if (attempt === authAttempt) {
       if (error instanceof ApiError && error.status === 401) showError(error);
-      else {
-        pollRecoveryPending = true;
-        connection("Connection lost");
-      }
+      else if (!streamConnected) connection("reconnecting");
     }
   } finally {
     polling = false;
@@ -2417,14 +2462,11 @@ async function poll(): Promise<void> {
 function disconnect(reason: string): void {
   attachments.dispose();
   resetCapabilities();
-  clientCapabilityGeneration++;
-  clientCapabilityRequestPending = false;
+  invalidateClientCapabilities();
   hostInstanceId = null;
+  hostMode = "";
   clientCapabilities = null;
-  clientCapabilitiesError = null;
-  capabilityRetryPending = false;
   streamRecoveryPending = false;
-  pollRecoveryPending = false;
   drawerOpen = false;
   renderSidebar();
   releaseImages();
@@ -2439,8 +2481,9 @@ function disconnect(reason: string): void {
   preparingCloseSession = null;
   closeTarget = null;
   modelAttempt++;
-  el("host-dialog", HTMLDialogElement).close();
+  hostDialog.close();
   stopStream();
+  connection("connecting");
   resetHistoryRecovery();
   window.clearTimeout(pollTimer);
   app.hidden = true;
@@ -2461,7 +2504,6 @@ async function connect(): Promise<void> {
     hostInstanceId = value.instanceId;
     authenticated = true;
     clearNotice();
-    connection("Connected");
     await refresh();
     await reloadClientCapabilities();
     if (attempt !== authAttempt || !authenticated) return;
@@ -2898,9 +2940,6 @@ el("scrim", HTMLButtonElement).onclick = () => nav(false);
 el("new-mobile", HTMLButtonElement).onclick = () => {
   void newSession();
 };
-el("client-capabilities-retry", HTMLButtonElement).onclick = () => {
-  void reloadClientCapabilities();
-};
 el("memory-search-form", HTMLFormElement).onsubmit = (event) => {
   event.preventDefault();
   if (memoryReady()) void memoryPanel.search(memoryQuery.value);
@@ -2914,12 +2953,6 @@ memoryReadMore.onclick = () => {
   if (memoryReady()) void memoryPanel.continueReading();
 };
 el("knowledge-back", HTMLButtonElement).onclick = () => closeKnowledgeReader();
-memoryRetry.onclick = async () => {
-  await reloadClientCapabilities();
-  if (!memoryReady()) return;
-  if (memoryPanel.state.searchError !== null) void memoryPanel.search(memoryQuery.value);
-  else loadRecentMemory();
-};
 el("library-search-form", HTMLFormElement).onsubmit = (event) => {
   event.preventDefault();
   void loadLibraryItems(libraryQuery.value.trim());
@@ -2976,13 +3009,11 @@ el("dismiss-notice", HTMLButtonElement).onclick = clearNotice;
 el("retry-button", HTMLButtonElement).onclick = () => {
   void connect();
 };
-el("connection-badge", HTMLButtonElement).onclick = () => {
-  const info = el("host-dialog", HTMLDialogElement);
-  el("host-info", HTMLElement).textContent =
-    `${hostMode} host · ${streamConnected ? "Live updates connected" : "Checking live connection"}`;
-  info.showModal();
+connectionBadge.onclick = () => hostDialog.showModal();
+el("close-host", HTMLButtonElement).onclick = () => hostDialog.close();
+hostRetry.onclick = () => {
+  if (!hostRetry.hidden) void reloadClientCapabilities();
 };
-el("close-host", HTMLButtonElement).onclick = () => el("host-dialog", HTMLDialogElement).close();
 form.onsubmit = (event) => {
   event.preventDefault();
   void submit();
@@ -3060,7 +3091,6 @@ renderSidebar();
 window.addEventListener("pagehide", () => {
   suspended = true;
   generation++;
-  streamConnected = false;
   stopStream();
   window.clearTimeout(pollTimer);
 });
@@ -3075,10 +3105,10 @@ function resume(): void {
   modelDialog.close();
   availableModels = [];
   thinkingChoice = null;
-  void reloadClientCapabilities();
+  clientCapabilityState = "unchecked";
   releaseImages();
-  streamConnected = false;
-  connection("Reconnecting…");
+  streamRecoveryPending = selected !== null;
+  connection("reconnecting");
   state = { ...state, cursor: null };
   if (selected) {
     probeCurrentModel(selected);

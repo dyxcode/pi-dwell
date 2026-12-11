@@ -143,6 +143,13 @@ The selected session's event stream is independent of this list poll. A
 the next poll also detects changes made by another browser or a Pi process.
 The poll refreshes catalog state; opening a closed session requires a sidebar action.
 
+The sidebar status button opens the Host details dialog. A failed check of
+`/api/v1/client-capabilities` stays out of the chat notice and does not remove the
+last known navigation. A successful session refresh or SSE reconnect triggers a
+quiet recheck when capability status is missing or failed. Only an authenticated,
+current response updates integration state; one request at a time is used per
+connection. The dialog can also recheck on demand if connected.
+
 ## Session creation and model selection
 
 The new-session dialog asks for a directory. `browse()` reads the host's
@@ -265,8 +272,9 @@ coverage marker triggers bounded re-reads. Failed history reads schedule one
 retry; after repeated failure the conversation shows a retry row. The “Load
 earlier messages” control appears when a next cursor exists.
 
-Transport and ordinary action failures appear in the notice region; model,
-creation, and close failures also use their dialog-specific feedback. A 401
+User action failures may appear in the notice region; model, creation, and
+close failures also use their dialog-specific feedback. Background connection
+and integration status stay in the sidebar badge and Host dialog. A 401
 returns the browser to the connection screen. Turn/native execution error metadata is shown
 beside the conversation projection, separate from assistant text.
 

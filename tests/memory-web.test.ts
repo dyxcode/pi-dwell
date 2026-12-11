@@ -22,7 +22,6 @@ test("the browser exposes a real Memory search and reader surface", () => {
     "memory-reader",
     "memory-text",
     "memory-read-more",
-    "memory-retry",
   ])
     assert.match(HOST_PAGE, new RegExp(`id="${id}"`));
   assert.match(HOST_PAGE, /aria-labelledby="memory-title"/);
@@ -38,6 +37,21 @@ test("the browser exposes a real Memory search and reader surface", () => {
   assert.match(HOST_PAGE, /id="knowledge-back"[^>]*>← Back<\/button>/);
   assert.ok(HOST_PAGE.indexOf('id="conversation"') > HOST_PAGE.indexOf("<main id="));
   assert.match(HOST_PAGE, /id="composer"/);
+});
+
+test("the navigation footer has one status button and Retry belongs to the Host dialog", () => {
+  const footer = HOST_PAGE.match(/<div class="rail-foot">([\s\S]*?)<\/div>/u)?.[1];
+  assert.ok(footer);
+  assert.deepEqual(
+    [...footer.matchAll(/id="([^"]+)"/gu)].map((match) => match[1]),
+    ["connection-badge"],
+  );
+  assert.match(footer, /aria-haspopup="dialog"/u);
+  const details = HOST_PAGE.match(/<dialog id="host-dialog"[\s\S]*?<\/dialog>/u)?.[0];
+  assert.ok(details);
+  for (const id of ["host-mode", "host-live", "host-memory", "host-library", "host-retry"])
+    assert.match(details, new RegExp(`id="${id}"`, "u"));
+  assert.doesNotMatch(HOST_PAGE, /id="(?:client-capabilities-(?:retry|error)|memory-retry)"/u);
 });
 
 test("Memory uses the authenticated client API and ships its controller module", () => {

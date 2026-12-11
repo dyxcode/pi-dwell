@@ -122,7 +122,7 @@ Local dependencies： [clients/web/icons.ts](../../../../src/clients/web/icons.t
 
 功能背景：[Read and navigate a conversation](implementation/read-conversation.md)
 
-[查看源码](../../../../src/clients/web/client.ts) · 3098 行
+[查看源码](../../../../src/clients/web/client.ts) · 3128 行
 
 Local dependencies： [shared/discovery.ts](../../../../src/shared/discovery.ts), [shared/history.ts](../../../../src/shared/history.ts), [shared/protocol.ts](../../../../src/shared/protocol.ts), [shared/sessions.ts](../../../../src/shared/sessions.ts), [shared/turns.ts](../../../../src/shared/turns.ts), [clients/web/events.ts](../../../../src/clients/web/events.ts), [clients/web/tool-command.ts](../../../../src/clients/web/tool-command.ts), [clients/web/icons.ts](../../../../src/clients/web/icons.ts), [clients/web/attachments.ts](../../../../src/clients/web/attachments.ts), [clients/web/markdown.ts](../../../../src/clients/web/markdown.ts), [clients/web/conversation.ts](../../../../src/clients/web/conversation.ts), [clients/web/dom.ts](../../../../src/clients/web/dom.ts), [shared/images.ts](../../../../src/shared/images.ts), [shared/events.ts](../../../../src/shared/events.ts), [shared/thinking.ts](../../../../src/shared/thinking.ts), [clients/web/input.ts](../../../../src/clients/web/input.ts), [clients/web/transport.ts](../../../../src/clients/web/transport.ts).
 
@@ -156,33 +156,33 @@ Local dependencies： [shared/discovery.ts](../../../../src/shared/discovery.ts)
 | [`modelDialog`](../../../../src/clients/web/client.ts#L95) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
 | [`modelSearch`](../../../../src/clients/web/client.ts#L96) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
 | [`chooseModel`](../../../../src/clients/web/client.ts#L97) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
-| [`availableModels`](../../../../src/clients/web/client.ts#L154) | Module value | `PiModelOption[]` | [文字解释](implementation/models.md#mechanisms) |
-| [`capabilities`](../../../../src/clients/web/client.ts#L155) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
-| [`capabilityRequests`](../../../../src/clients/web/client.ts#L156) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
-| [`capabilityErrors`](../../../../src/clients/web/client.ts#L157) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
-| [`capabilityGeneration`](../../../../src/clients/web/client.ts#L158) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
-| [`resetCapabilities`](../../../../src/clients/web/client.ts#L159) | Function |  | [文字解释](implementation/models.md#mechanisms) |
-| [`thinkingChoice`](../../../../src/clients/web/client.ts#L165) | Module value | `PiModelOption \| null` | [文字解释](implementation/models.md#mechanisms) |
-| [`levelNames`](../../../../src/clients/web/client.ts#L166) | Module value | `Record<ThinkingLevel, string>` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`modelSession`](../../../../src/clients/web/client.ts#L175) | Module value | `string \| null` | [文字解释](implementation/models.md#mechanisms) |
-| [`changingModel`](../../../../src/clients/web/client.ts#L175) | Module value | `string \| null` | [文字解释](implementation/models.md#mechanisms) |
-| [`older`](../../../../src/clients/web/client.ts#L177) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`drafts`](../../../../src/clients/web/client.ts#L194) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`turns`](../../../../src/clients/web/client.ts#L195) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`sessions`](../../../../src/clients/web/client.ts#L196) | Module value | `SessionInfo[]` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`selected`](../../../../src/clients/web/client.ts#L196) | Module value | `string \| null` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`state`](../../../../src/clients/web/client.ts#L198) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`contextSources`](../../../../src/clients/web/client.ts#L199) | Module value | `ContextSource[]` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`contextSourcesTruncated`](../../../../src/clients/web/client.ts#L200) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`entries`](../../../../src/clients/web/client.ts#L201) | Module value | `HistoryEntry[]` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`nextCursor`](../../../../src/clients/web/client.ts#L201) | Module value | `string \| null` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`controller`](../../../../src/clients/web/client.ts#L203) | Module value | `AbortController \| null` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`generation`](../../../../src/clients/web/client.ts#L203) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`authenticated`](../../../../src/clients/web/client.ts#L203) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`reconnectTimer`](../../../../src/clients/web/client.ts#L208) | Module value | `number \| undefined` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`pollTimer`](../../../../src/clients/web/client.ts#L208) | Module value | `number \| undefined` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`polling`](../../../../src/clients/web/client.ts#L209) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`suspended`](../../../../src/clients/web/client.ts#L209) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`availableModels`](../../../../src/clients/web/client.ts#L155) | Module value | `PiModelOption[]` | [文字解释](implementation/models.md#mechanisms) |
+| [`capabilities`](../../../../src/clients/web/client.ts#L156) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
+| [`capabilityRequests`](../../../../src/clients/web/client.ts#L157) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
+| [`capabilityErrors`](../../../../src/clients/web/client.ts#L158) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
+| [`capabilityGeneration`](../../../../src/clients/web/client.ts#L159) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
+| [`resetCapabilities`](../../../../src/clients/web/client.ts#L160) | Function |  | [文字解释](implementation/models.md#mechanisms) |
+| [`thinkingChoice`](../../../../src/clients/web/client.ts#L166) | Module value | `PiModelOption \| null` | [文字解释](implementation/models.md#mechanisms) |
+| [`levelNames`](../../../../src/clients/web/client.ts#L167) | Module value | `Record<ThinkingLevel, string>` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`modelSession`](../../../../src/clients/web/client.ts#L176) | Module value | `string \| null` | [文字解释](implementation/models.md#mechanisms) |
+| [`changingModel`](../../../../src/clients/web/client.ts#L176) | Module value | `string \| null` | [文字解释](implementation/models.md#mechanisms) |
+| [`older`](../../../../src/clients/web/client.ts#L178) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`drafts`](../../../../src/clients/web/client.ts#L195) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`turns`](../../../../src/clients/web/client.ts#L196) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`sessions`](../../../../src/clients/web/client.ts#L197) | Module value | `SessionInfo[]` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`selected`](../../../../src/clients/web/client.ts#L197) | Module value | `string \| null` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`state`](../../../../src/clients/web/client.ts#L199) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`contextSources`](../../../../src/clients/web/client.ts#L200) | Module value | `ContextSource[]` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`contextSourcesTruncated`](../../../../src/clients/web/client.ts#L201) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`entries`](../../../../src/clients/web/client.ts#L202) | Module value | `HistoryEntry[]` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`nextCursor`](../../../../src/clients/web/client.ts#L202) | Module value | `string \| null` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`controller`](../../../../src/clients/web/client.ts#L204) | Module value | `AbortController \| null` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`generation`](../../../../src/clients/web/client.ts#L204) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`authenticated`](../../../../src/clients/web/client.ts#L204) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`reconnectTimer`](../../../../src/clients/web/client.ts#L209) | Module value | `number \| undefined` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`pollTimer`](../../../../src/clients/web/client.ts#L209) | Module value | `number \| undefined` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`polling`](../../../../src/clients/web/client.ts#L210) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`suspended`](../../../../src/clients/web/client.ts#L210) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
 | [`HistoryReadRecovery`](../../../../src/clients/web/client.ts#L213) | Interface |  | [文字解释](implementation/read-conversation.md#behavior) |
 | [`historyRecovery`](../../../../src/clients/web/client.ts#L218) | Module value | `Record<"latest" \| "older", HistoryReadRecovery>` | [文字解释](implementation/read-conversation.md#behavior) |
 | [`historyContentFailed`](../../../../src/clients/web/client.ts#L222) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
@@ -208,126 +208,133 @@ Local dependencies： [shared/discovery.ts](../../../../src/shared/discovery.ts)
 | [`authAttempt`](../../../../src/clients/web/client.ts#L255) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
 | [`browseAttempt`](../../../../src/clients/web/client.ts#L255) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
 | [`modelAttempt`](../../../../src/clients/web/client.ts#L255) | Module value | 由 initializer 推断 | [文字解释](implementation/models.md#mechanisms) |
-| [`hostMode`](../../../../src/clients/web/client.ts#L258) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`streamConnected`](../../../../src/clients/web/client.ts#L258) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`imageDialog`](../../../../src/clients/web/client.ts#L261) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`showImage`](../../../../src/clients/web/client.ts#L262) | Function | url, name | [文字解释](implementation/read-conversation.md#ownership) |
-| [`attachments`](../../../../src/clients/web/client.ts#L770) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`attachButton`](../../../../src/clients/web/client.ts#L778) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`imageFiles`](../../../../src/clients/web/client.ts#L779) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`imageCache`](../../../../src/clients/web/client.ts#L817) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`imageQueue`](../../../../src/clients/web/client.ts#L818) | Module value | `Promise<unknown>` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`liveOrder`](../../../../src/clients/web/client.ts#L819) | Module value | `{ kind: "message" \| "tool"; id: string }[]` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`releaseImages`](../../../../src/clients/web/client.ts#L820) | Function |  | [文字解释](implementation/read-conversation.md#ownership) |
-| [`historyImage`](../../../../src/clients/web/client.ts#L856) | Function | entryId, index, mimeType | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`localPreferences`](../../../../src/clients/web/client.ts#L935) | Module value | `Record<string, string>` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`savePreference`](../../../../src/clients/web/client.ts#L944) | Function | key, value | [文字解释](implementation/models.md#ownership) |
-| [`activeSession`](../../../../src/clients/web/client.ts#L952) | Function |  | [文字解释](implementation/models.md#ownership) |
-| [`modelCapabilityKey`](../../../../src/clients/web/client.ts#L955) | Function | provider, model, sessionId | [文字解释](implementation/models.md#mechanisms) |
-| [`requestModelCapabilities`](../../../../src/clients/web/client.ts#L964) | Function | choice, sessionId | [文字解释](implementation/models.md#mechanisms) |
-| [`probeCurrentModel`](../../../../src/clients/web/client.ts#L1004) | Function | sessionId | [文字解释](implementation/models.md#mechanisms) |
-| [`label`](../../../../src/clients/web/client.ts#L1032) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`directoryName`](../../../../src/clients/web/client.ts#L1041) | Function | directory | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`workspaceTabs`](../../../../src/clients/web/client.ts#L1056) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`nativeRunning`](../../../../src/clients/web/client.ts#L1066) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`sessionBusy`](../../../../src/clients/web/client.ts#L1069) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`status`](../../../../src/clients/web/client.ts#L1072) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`TabStatus`](../../../../src/clients/web/client.ts#L1094) | TypeAlias |  | [文字解释](implementation/read-conversation.md#behavior) |
-| [`tabStatus`](../../../../src/clients/web/client.ts#L1095) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`tabStatusLabel`](../../../../src/clients/web/client.ts#L1104) | Function | value | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`SVG_NS`](../../../../src/clients/web/client.ts#L1115) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`statusPaths`](../../../../src/clients/web/client.ts#L1116) | Module value | `Record<   "ready" \| "working" \| "attention" \| "stopped" \| "opening" \| "close",   string >` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`tabSymbol`](../../../../src/clients/web/client.ts#L1127) | Function | value | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`synchronizeTabSlots`](../../../../src/clients/web/client.ts#L1143) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`openTabIds`](../../../../src/clients/web/client.ts#L1156) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`closeBlockedReason`](../../../../src/clients/web/client.ts#L1159) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`showError`](../../../../src/clients/web/client.ts#L1169) | Function | error | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`clearNotice`](../../../../src/clients/web/client.ts#L1177) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`nav`](../../../../src/clients/web/client.ts#L1197) | Function | open | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`sidebarOpen`](../../../../src/clients/web/client.ts#L1181) | Function |  | [文字解释](implementation/memory.md#behavior) |
-| [`renderSidebar`](../../../../src/clients/web/client.ts#L1184) | Function |  | [文字解释](implementation/memory.md#behavior) |
-| [`navigation`](../../../../src/clients/web/client.ts#L1204) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`updatedSession`](../../../../src/clients/web/client.ts#L1398) | Function | session | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`neighborAfterClose`](../../../../src/clients/web/client.ts#L1410) | Function | id, previousTabs | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`reconcileClosedWorkspace`](../../../../src/clients/web/client.ts#L1425) | Function | id, previousTabs | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`userMessageSnippet`](../../../../src/clients/web/client.ts#L1434) | Function | values | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`showCloseError`](../../../../src/clients/web/client.ts#L1447) | Function | error | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`prepareClose`](../../../../src/clients/web/client.ts#L1451) | Function | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`sessionSnapshot`](../../../../src/clients/web/client.ts#L1535) | Function | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`turnSnapshot`](../../../../src/clients/web/client.ts#L1541) | Function | id, runId | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`turnIsActive`](../../../../src/clients/web/client.ts#L1547) | Function | turn | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`waitForTurnAndRuntime`](../../../../src/clients/web/client.ts#L1550) | Function | id, runId, authentication | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`finishClose`](../../../../src/clients/web/client.ts#L1571) | Function | id, previousTabs | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`confirmSessionClose`](../../../../src/clients/web/client.ts#L1577) | Function |  | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`openFromSidebar`](../../../../src/clients/web/client.ts#L1689) | Function | id | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`identifyLiveThinking`](../../../../src/clients/web/client.ts#L1725) | Function | message | [文字解释](implementation/models.md#mechanisms) |
-| [`renderConversation`](../../../../src/clients/web/client.ts#L1741) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`historyProblem`](../../../../src/clients/web/client.ts#L1972) | Function |  | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`resetHistoryRecovery`](../../../../src/clients/web/client.ts#L1976) | Function | more | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`uncoveredHistoryRun`](../../../../src/clients/web/client.ts#L1992) | Function |  | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`scheduleHistoryRecovery`](../../../../src/clients/web/client.ts#L2003) | Function | more | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`loadHistory`](../../../../src/clients/web/client.ts#L2012) | Function | more | [文字解释](implementation/saved-history.md#mechanisms) |
-| [`stopStream`](../../../../src/clients/web/client.ts#L2118) | Function |  | [文字解释](implementation/stop-work.md#mechanisms) |
-| [`renderFrame`](../../../../src/clients/web/client.ts#L2123) | Module value | `number \| undefined` | [文字解释](implementation/read-conversation.md#behavior) |
-| [`scheduleStreamRender`](../../../../src/clients/web/client.ts#L2124) | Function |  | [文字解释](implementation/reconnect.md#execution) |
-| [`stream`](../../../../src/clients/web/client.ts#L2132) | Function | id, epoch | [文字解释](implementation/reconnect.md#execution) |
-| [`select`](../../../../src/clients/web/client.ts#L2273) | Function | id | [文字解释](implementation/reconnect.md#execution) |
-| [`connection`](../../../../src/clients/web/client.ts#L2310) | Function | text | [文字解释](implementation/reconnect.md#execution) |
-| [`refresh`](../../../../src/clients/web/client.ts#L2313) | Function |  | [文字解释](implementation/reconnect.md#execution) |
-| [`poll`](../../../../src/clients/web/client.ts#L2381) | Function |  | [文字解释](implementation/reconnect.md#execution) |
-| [`disconnect`](../../../../src/clients/web/client.ts#L2417) | Function | reason | [文字解释](implementation/reconnect.md#execution) |
-| [`connect`](../../../../src/clients/web/client.ts#L2452) | Function |  | [文字解释](implementation/reconnect.md#execution) |
-| [`submit`](../../../../src/clients/web/client.ts#L2489) | Function |  | [文字解释](implementation/send-message.md#mechanisms) |
-| [`browse`](../../../../src/clients/web/client.ts#L2592) | Function | path | [文字解释](implementation/models.md#execution) |
-| [`renderModels`](../../../../src/clients/web/client.ts#L2641) | Function |  | [文字解释](implementation/models.md#mechanisms) |
-| [`showModels`](../../../../src/clients/web/client.ts#L2669) | Function |  | [文字解释](implementation/models.md#mechanisms) |
-| [`showThinking`](../../../../src/clients/web/client.ts#L2720) | Function | choice | [文字解释](implementation/models.md#mechanisms) |
-| [`changeModel`](../../../../src/clients/web/client.ts#L2781) | Function | choice, thinkingLevel | [文字解释](implementation/models.md#mechanisms) |
-| [`newSession`](../../../../src/clients/web/client.ts#L2826) | Function |  | [文字解释](implementation/models.md#execution) |
-| [`createSession`](../../../../src/clients/web/client.ts#L2834) | Function |  | [文字解释](implementation/models.md#execution) |
-| [`resetCloseDialog`](../../../../src/clients/web/client.ts#L2939) | Function |  | [文字解释](implementation/session-lifecycle.md#execution) |
-| [`dismissCloseDialog`](../../../../src/clients/web/client.ts#L2952) | Function |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`hostMode`](../../../../src/clients/web/client.ts#L260) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`streamConnected`](../../../../src/clients/web/client.ts#L260) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`imageDialog`](../../../../src/clients/web/client.ts#L263) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`showImage`](../../../../src/clients/web/client.ts#L264) | Function | url, name | [文字解释](implementation/read-conversation.md#ownership) |
+| [`attachments`](../../../../src/clients/web/client.ts#L786) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`attachButton`](../../../../src/clients/web/client.ts#L794) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`imageFiles`](../../../../src/clients/web/client.ts#L795) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`imageCache`](../../../../src/clients/web/client.ts#L833) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`imageQueue`](../../../../src/clients/web/client.ts#L834) | Module value | `Promise<unknown>` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`liveOrder`](../../../../src/clients/web/client.ts#L835) | Module value | `{ kind: "message" \| "tool"; id: string }[]` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`releaseImages`](../../../../src/clients/web/client.ts#L836) | Function |  | [文字解释](implementation/read-conversation.md#ownership) |
+| [`historyImage`](../../../../src/clients/web/client.ts#L872) | Function | entryId, index, mimeType | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`localPreferences`](../../../../src/clients/web/client.ts#L951) | Module value | `Record<string, string>` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`savePreference`](../../../../src/clients/web/client.ts#L960) | Function | key, value | [文字解释](implementation/models.md#ownership) |
+| [`activeSession`](../../../../src/clients/web/client.ts#L968) | Function |  | [文字解释](implementation/models.md#ownership) |
+| [`modelCapabilityKey`](../../../../src/clients/web/client.ts#L971) | Function | provider, model, sessionId | [文字解释](implementation/models.md#mechanisms) |
+| [`requestModelCapabilities`](../../../../src/clients/web/client.ts#L980) | Function | choice, sessionId | [文字解释](implementation/models.md#mechanisms) |
+| [`probeCurrentModel`](../../../../src/clients/web/client.ts#L1020) | Function | sessionId | [文字解释](implementation/models.md#mechanisms) |
+| [`label`](../../../../src/clients/web/client.ts#L1048) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`directoryName`](../../../../src/clients/web/client.ts#L1057) | Function | directory | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`workspaceTabs`](../../../../src/clients/web/client.ts#L1072) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`nativeRunning`](../../../../src/clients/web/client.ts#L1082) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`sessionBusy`](../../../../src/clients/web/client.ts#L1085) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`status`](../../../../src/clients/web/client.ts#L1088) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`TabStatus`](../../../../src/clients/web/client.ts#L1110) | TypeAlias |  | [文字解释](implementation/read-conversation.md#behavior) |
+| [`tabStatus`](../../../../src/clients/web/client.ts#L1111) | Function | s | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`tabStatusLabel`](../../../../src/clients/web/client.ts#L1120) | Function | value | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`SVG_NS`](../../../../src/clients/web/client.ts#L1131) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
+| [`statusPaths`](../../../../src/clients/web/client.ts#L1132) | Module value | `Record<   "ready" \| "working" \| "attention" \| "stopped" \| "opening" \| "close",   string >` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`tabSymbol`](../../../../src/clients/web/client.ts#L1143) | Function | value | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`synchronizeTabSlots`](../../../../src/clients/web/client.ts#L1159) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`openTabIds`](../../../../src/clients/web/client.ts#L1172) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`closeBlockedReason`](../../../../src/clients/web/client.ts#L1175) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`showError`](../../../../src/clients/web/client.ts#L1185) | Function | error | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`clearNotice`](../../../../src/clients/web/client.ts#L1193) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`nav`](../../../../src/clients/web/client.ts#L1213) | Function | open | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`sidebarOpen`](../../../../src/clients/web/client.ts#L1197) | Function |  | [文字解释](implementation/memory.md#behavior) |
+| [`renderSidebar`](../../../../src/clients/web/client.ts#L1200) | Function |  | [文字解释](implementation/memory.md#behavior) |
+| [`navigation`](../../../../src/clients/web/client.ts#L1220) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`updatedSession`](../../../../src/clients/web/client.ts#L1414) | Function | session | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`neighborAfterClose`](../../../../src/clients/web/client.ts#L1426) | Function | id, previousTabs | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`reconcileClosedWorkspace`](../../../../src/clients/web/client.ts#L1441) | Function | id, previousTabs | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`userMessageSnippet`](../../../../src/clients/web/client.ts#L1450) | Function | values | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`showCloseError`](../../../../src/clients/web/client.ts#L1463) | Function | error | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`prepareClose`](../../../../src/clients/web/client.ts#L1467) | Function | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`sessionSnapshot`](../../../../src/clients/web/client.ts#L1551) | Function | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`turnSnapshot`](../../../../src/clients/web/client.ts#L1557) | Function | id, runId | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`turnIsActive`](../../../../src/clients/web/client.ts#L1563) | Function | turn | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`waitForTurnAndRuntime`](../../../../src/clients/web/client.ts#L1566) | Function | id, runId, authentication | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`finishClose`](../../../../src/clients/web/client.ts#L1587) | Function | id, previousTabs | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`confirmSessionClose`](../../../../src/clients/web/client.ts#L1593) | Function |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`openFromSidebar`](../../../../src/clients/web/client.ts#L1705) | Function | id | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`identifyLiveThinking`](../../../../src/clients/web/client.ts#L1741) | Function | message | [文字解释](implementation/models.md#mechanisms) |
+| [`renderConversation`](../../../../src/clients/web/client.ts#L1757) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`historyProblem`](../../../../src/clients/web/client.ts#L1988) | Function |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`resetHistoryRecovery`](../../../../src/clients/web/client.ts#L1992) | Function | more | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`uncoveredHistoryRun`](../../../../src/clients/web/client.ts#L2008) | Function |  | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`scheduleHistoryRecovery`](../../../../src/clients/web/client.ts#L2019) | Function | more | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`loadHistory`](../../../../src/clients/web/client.ts#L2028) | Function | more | [文字解释](implementation/saved-history.md#mechanisms) |
+| [`stopStream`](../../../../src/clients/web/client.ts#L2134) | Function |  | [文字解释](implementation/stop-work.md#mechanisms) |
+| [`renderFrame`](../../../../src/clients/web/client.ts#L2140) | Module value | `number \| undefined` | [文字解释](implementation/read-conversation.md#behavior) |
+| [`scheduleStreamRender`](../../../../src/clients/web/client.ts#L2141) | Function |  | [文字解释](implementation/reconnect.md#execution) |
+| [`stream`](../../../../src/clients/web/client.ts#L2149) | Function | id, epoch | [文字解释](implementation/reconnect.md#execution) |
+| [`select`](../../../../src/clients/web/client.ts#L2287) | Function | id | [文字解释](implementation/reconnect.md#execution) |
+| [`connection`](../../../../src/clients/web/client.ts#L2363) | Function | status | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`refresh`](../../../../src/clients/web/client.ts#L2369) | Function |  | [文字解释](implementation/reconnect.md#execution) |
+| [`poll`](../../../../src/clients/web/client.ts#L2434) | Function |  | [文字解释](implementation/reconnect.md#execution) |
+| [`disconnect`](../../../../src/clients/web/client.ts#L2462) | Function | reason | [文字解释](implementation/reconnect.md#execution) |
+| [`connect`](../../../../src/clients/web/client.ts#L2495) | Function |  | [文字解释](implementation/reconnect.md#execution) |
+| [`submit`](../../../../src/clients/web/client.ts#L2531) | Function |  | [文字解释](implementation/send-message.md#mechanisms) |
+| [`browse`](../../../../src/clients/web/client.ts#L2634) | Function | path | [文字解释](implementation/models.md#execution) |
+| [`renderModels`](../../../../src/clients/web/client.ts#L2683) | Function |  | [文字解释](implementation/models.md#mechanisms) |
+| [`showModels`](../../../../src/clients/web/client.ts#L2711) | Function |  | [文字解释](implementation/models.md#mechanisms) |
+| [`showThinking`](../../../../src/clients/web/client.ts#L2762) | Function | choice | [文字解释](implementation/models.md#mechanisms) |
+| [`changeModel`](../../../../src/clients/web/client.ts#L2823) | Function | choice, thinkingLevel | [文字解释](implementation/models.md#mechanisms) |
+| [`newSession`](../../../../src/clients/web/client.ts#L2868) | Function |  | [文字解释](implementation/models.md#execution) |
+| [`createSession`](../../../../src/clients/web/client.ts#L2876) | Function |  | [文字解释](implementation/models.md#execution) |
+| [`resetCloseDialog`](../../../../src/clients/web/client.ts#L2972) | Function |  | [文字解释](implementation/session-lifecycle.md#execution) |
+| [`dismissCloseDialog`](../../../../src/clients/web/client.ts#L2985) | Function |  | [文字解释](implementation/session-lifecycle.md#execution) |
 | [`viewport`](../../../../src/clients/web/client.ts#L105) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`resume`](../../../../src/clients/web/client.ts#L3067) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
-| [`savedHistoryWarning`](../../../../src/clients/web/client.ts#L1044) | Function | | [Feature context](implementation/read-conversation.md#mechanisms) |
-| [`openKnowledgeReader`](../../../../src/clients/web/client.ts#L271) | Function | kind, key | [文字解释](implementation/memory.md#behavior) |
-| [`closeKnowledgeReader`](../../../../src/clients/web/client.ts#L286) | Function | restoreFocus | [文字解释](implementation/memory.md#behavior) |
-| [`sameLibraryReference`](../../../../src/clients/web/client.ts#L268) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`libraryFailure`](../../../../src/clients/web/client.ts#L317) | Function | error, feedback | [阅读说明](implementation/library.md#mechanisms) |
-| [`libraryMetadata`](../../../../src/clients/web/client.ts#L321) | Function | item | [文字解释](implementation/library.md#behavior) |
-| [`renderLibraryReferences`](../../../../src/clients/web/client.ts#L332) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`renderLibraryItems`](../../../../src/clients/web/client.ts#L361) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`renderLibraryReader`](../../../../src/clients/web/client.ts#L381) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`loadLibraryReferences`](../../../../src/clients/web/client.ts#L415) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`loadLibraryItems`](../../../../src/clients/web/client.ts#L444) | Function | query | [阅读说明](implementation/library.md#mechanisms) |
-| [`readLibraryItem`](../../../../src/clients/web/client.ts#L468) | Function | reference, title, key | [阅读说明](implementation/library.md#mechanisms) |
-| [`changeLibraryReference`](../../../../src/clients/web/client.ts#L496) | Function | | [阅读说明](implementation/library.md#mechanisms) |
-| [`libraryActive`](../../../../src/clients/web/client.ts#L535) | Function |  | [阅读说明](implementation/library.md#mechanisms) |
-| [`clearLibrary`](../../../../src/clients/web/client.ts#L538) | Function |  | [阅读说明](implementation/library.md#mechanisms) |
-| [`clearRetiredHistory`](../../../../src/clients/web/client.ts#L830) | Function | | [阅读说明](implementation/history-retirement.md#mechanisms) |
+| [`resume`](../../../../src/clients/web/client.ts#L3097) | Function |  | [文字解释](implementation/read-conversation.md#mechanisms) |
+| [`savedHistoryWarning`](../../../../src/clients/web/client.ts#L1060) | Function | | [Feature context](implementation/read-conversation.md#mechanisms) |
+| [`openKnowledgeReader`](../../../../src/clients/web/client.ts#L273) | Function | kind, key | [文字解释](implementation/memory.md#behavior) |
+| [`closeKnowledgeReader`](../../../../src/clients/web/client.ts#L288) | Function | restoreFocus | [文字解释](implementation/memory.md#behavior) |
+| [`sameLibraryReference`](../../../../src/clients/web/client.ts#L270) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`libraryFailure`](../../../../src/clients/web/client.ts#L319) | Function | error, feedback | [阅读说明](implementation/library.md#mechanisms) |
+| [`libraryMetadata`](../../../../src/clients/web/client.ts#L323) | Function | item | [文字解释](implementation/library.md#behavior) |
+| [`renderLibraryReferences`](../../../../src/clients/web/client.ts#L334) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`renderLibraryItems`](../../../../src/clients/web/client.ts#L363) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`renderLibraryReader`](../../../../src/clients/web/client.ts#L383) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`loadLibraryReferences`](../../../../src/clients/web/client.ts#L417) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`loadLibraryItems`](../../../../src/clients/web/client.ts#L446) | Function | query | [阅读说明](implementation/library.md#mechanisms) |
+| [`readLibraryItem`](../../../../src/clients/web/client.ts#L471) | Function | reference, title, key | [阅读说明](implementation/library.md#mechanisms) |
+| [`changeLibraryReference`](../../../../src/clients/web/client.ts#L499) | Function | | [阅读说明](implementation/library.md#mechanisms) |
+| [`libraryActive`](../../../../src/clients/web/client.ts#L538) | Function |  | [阅读说明](implementation/library.md#mechanisms) |
+| [`clearLibrary`](../../../../src/clients/web/client.ts#L541) | Function |  | [阅读说明](implementation/library.md#mechanisms) |
+| [`clearRetiredHistory`](../../../../src/clients/web/client.ts#L846) | Function | | [阅读说明](implementation/history-retirement.md#mechanisms) |
 Feature context: [Search and read Memory](implementation/memory.md)
-| [`memoryConfigured`](../../../../src/clients/web/client.ts#L549) | Function |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryReady`](../../../../src/clients/web/client.ts#L552) | Function |  | [Feature context](implementation/memory.md#behavior) |
-| [`renderMemoryPanel`](../../../../src/clients/web/client.ts#L555) | Function | state | [Feature context](implementation/memory.md#behavior) |
-| [`loadRecentMemory`](../../../../src/clients/web/client.ts#L666) | Function | refresh | [Feature context](implementation/memory.md#execution) |
-| [`setSidebarView`](../../../../src/clients/web/client.ts#L678) | Function | view | [Feature context](implementation/memory.md#execution) |
-| [`updateClientCapabilityView`](../../../../src/clients/web/client.ts#L705) | Function |  | [Feature context](implementation/memory.md#execution) |
-| [`reloadClientCapabilities`](../../../../src/clients/web/client.ts#L736) | Function | force | [Feature context](implementation/memory.md#execution) |
-| [`memoryView`](../../../../src/clients/web/client.ts#L112) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryQuery`](../../../../src/clients/web/client.ts#L113) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryResults`](../../../../src/clients/web/client.ts#L114) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryReader`](../../../../src/clients/web/client.ts#L115) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryText`](../../../../src/clients/web/client.ts#L116) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memorySearchMore`](../../../../src/clients/web/client.ts#L119) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryReadMore`](../../../../src/clients/web/client.ts#L120) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryRetry`](../../../../src/clients/web/client.ts#L121) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`clientCapabilities`](../../../../src/clients/web/client.ts#L139) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`clientCapabilityGeneration`](../../../../src/clients/web/client.ts#L140) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`clientCapabilityRequestPending`](../../../../src/clients/web/client.ts#L141) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`clientCapabilitiesError`](../../../../src/clients/web/client.ts#L142) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`capabilityRetryPending`](../../../../src/clients/web/client.ts#L143) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`CLIENT_CAPABILITY_NOTICE`](../../../../src/clients/web/client.ts#L144) | Module value |  | [Feature context](implementation/memory.md#behavior) |
-| [`memoryPanel`](../../../../src/clients/web/client.ts#L146) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryConfigured`](../../../../src/clients/web/client.ts#L552) | Function |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryReady`](../../../../src/clients/web/client.ts#L555) | Function |  | [Feature context](implementation/memory.md#behavior) |
+| [`renderMemoryPanel`](../../../../src/clients/web/client.ts#L558) | Function | state | [Feature context](implementation/memory.md#behavior) |
+| [`loadRecentMemory`](../../../../src/clients/web/client.ts#L659) | Function | refresh | [Feature context](implementation/memory.md#execution) |
+| [`setSidebarView`](../../../../src/clients/web/client.ts#L671) | Function | view | [Feature context](implementation/memory.md#execution) |
+| [`updateClientCapabilityView`](../../../../src/clients/web/client.ts#L698) | Function |  | [Feature context](implementation/memory.md#execution) |
+| [`reloadClientCapabilities`](../../../../src/clients/web/client.ts#L747) | Function |  | [Feature context](implementation/read-conversation.md#connection-status) |
+| [`memoryView`](../../../../src/clients/web/client.ts#L114) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryQuery`](../../../../src/clients/web/client.ts#L115) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryResults`](../../../../src/clients/web/client.ts#L116) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryReader`](../../../../src/clients/web/client.ts#L117) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryText`](../../../../src/clients/web/client.ts#L118) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memorySearchMore`](../../../../src/clients/web/client.ts#L121) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`memoryReadMore`](../../../../src/clients/web/client.ts#L122) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`clientCapabilities`](../../../../src/clients/web/client.ts#L143) | Module value |  | [Feature context](implementation/read-conversation.md#connection-status) |
+| [`clientCapabilityGeneration`](../../../../src/clients/web/client.ts#L144) | Module value |  | [Feature context](implementation/read-conversation.md#connection-status) |
+| [`clientCapabilityRequestPending`](../../../../src/clients/web/client.ts#L145) | Module value |  | [Feature context](implementation/read-conversation.md#connection-status) |
+| [`memoryPanel`](../../../../src/clients/web/client.ts#L147) | Module value |  | [Feature context](implementation/memory.md#behavior) |
+| [`connectionBadge`](../../../../src/clients/web/client.ts#L123) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`hostDialog`](../../../../src/clients/web/client.ts#L124) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`hostRetry`](../../../../src/clients/web/client.ts#L125) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`libraryCapabilityStatus`](../../../../src/clients/web/client.ts#L112) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`librarySearch`](../../../../src/clients/web/client.ts#L113) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`clientCapabilityState`](../../../../src/clients/web/client.ts#L146) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`ConnectionStatus`](../../../../src/clients/web/client.ts#L258) | Type alias |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`connectionStatus`](../../../../src/clients/web/client.ts#L259) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`streamRecoveryPending`](../../../../src/clients/web/client.ts#L212) | Module value |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`invalidateClientCapabilities`](../../../../src/clients/web/client.ts#L742) | Function |  | [文字解释](implementation/read-conversation.md#connection-status) |
+| [`renderConnectionStatus`](../../../../src/clients/web/client.ts#L2326) | Function |  | [文字解释](implementation/read-conversation.md#connection-status) |
 
 ## src/clients/web/conversation.ts
 
@@ -541,13 +548,12 @@ Local dependencies: [shared/memory.ts](../../../../src/shared/memory.ts).
 
 功能背景：[Read and navigate a conversation](implementation/read-conversation.md)
 
-[查看源码](../../../../src/clients/web/page.ts) · 1039 行
+[查看源码](../../../../src/clients/web/page.ts) · 1050 行
 
 | Symbol | 类型 | Parameter 或 type | 文字解释 |
 | --- | --- | --- | --- |
 | [`HOST_PAGE`](../../../../src/clients/web/page.ts#L1) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-| [`STYLE`](../../../../src/clients/web/page.ts#L194) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
-
+| [`STYLE`](../../../../src/clients/web/page.ts#L197) | Module value | 由 initializer 推断 | [文字解释](implementation/read-conversation.md#behavior) |
 
 ## src/clients/web/script.ts
 

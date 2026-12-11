@@ -87,6 +87,8 @@ Main coordinator 将 session catalog、selected session、当前 live stream pro
 
 认证期间，`poll()` 每五秒刷新一次 session list。Selected session 的 event stream 独立于这个 list poll。`session.updated` stream frame 可以更早更新 selected catalog entry；下次 poll 还会检测另一个浏览器或 Pi process 所作的更改。Poll 刷新 catalog；打开 closed session 需要从 sidebar 显式操作。
 
+侧栏的状态按钮打开 Host 详情对话框。`/api/v1/client-capabilities` 检查失败时，不会写入聊天 notice，也不会移除上次可用的导航。会话列表刷新成功或 SSE 重连后，如果集成状态缺失或检查失败，则静默重查。只有当前通过认证的连接能应用最新响应；同一连接同时只发起一个检查。连接正常时，也可以在对话框内按需重查。
+
 <a id="session-creation-and-model-selection"></a>
 
 ## Session 创建与 model 选择
@@ -146,7 +148,7 @@ History request 使用 `/sessions/{id}/history`；读取更早页面时附加 se
 
 浏览器在选择 session、收到 snapshot、resync、terminal turn update 或 native execution settlement 后加载最新 history。若缺少 terminal coverage marker，会进行有界次数的 re-read。History 读取失败时会安排一次 retry；反复失败后，conversation 会显示 retry row。如果存在 next cursor，就会显示 “Load earlier messages” 控件。
 
-Transport 和普通操作失败显示在 notice 区域；model、creation 和 close 失败也会显示在各自 dialog 的反馈区域。401 会让浏览器返回连接页面。Turn/native execution 的 error metadata 显示在 conversation projection 旁，与 assistant text 分开。
+用户主动操作的失败可显示在 notice 区域；model、creation 和 close 失败也会显示在各自 dialog 的反馈区域。后台连接与集成状态只放在侧栏状态按钮和 Host 对话框。401 会让浏览器返回连接页面。Turn/native execution 的 error metadata 显示在 conversation projection 旁，与 assistant text 分开。
 
 <a id="conversation-rendering-and-safe-markdown"></a>
 

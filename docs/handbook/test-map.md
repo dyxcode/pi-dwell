@@ -644,20 +644,25 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 - [reader opening failures are nonfatal and capabilities retain configured state](../../tests/memory-http.test.ts#L206)
 - [the actual Distill reader preserves partial search pages, NUL text, revisions, and errors](../../tests/memory-http.test.ts#L239)
 
+## scripts/check-web.ts
+
+- [Single status control, quiet HTTP and stream recovery, panel-local state, and manual Retry](../../scripts/check-web.ts#L2534)
+
 ## tests/memory-web.test.ts
 
 [Open source](../../tests/memory-web.test.ts)
 
 - [the browser exposes a real Memory search and reader surface](../../tests/memory-web.test.ts#L13)
-- [Memory uses the authenticated client API and ships its controller module](../../tests/memory-web.test.ts#L36)
-- [an empty query pages recent memories and does not reuse a search cursor](../../tests/memory-web.test.ts#L44)
-- [Memory search scans continue across empty batches and reads append bounded pages](../../tests/memory-web.test.ts#L71)
-- [a newer query and disconnect fence delayed search and read responses](../../tests/memory-web.test.ts#L115)
-- [a changed memory revision reports that the user should search again](../../tests/memory-web.test.ts#L153)
-- [invalid search cursors stop offering continuation](../../tests/memory-web.test.ts#L169)
-- [changed reading cursors clear partial text and stop offering continuation](../../tests/memory-web.test.ts#L183)
-- [invalid reading cursors clear partial text and stop offering continuation](../../tests/memory-web.test.ts#L202)
-- [temporary memory failures keep cursors and already read text for retry](../../tests/memory-web.test.ts#L226)
+- [the navigation footer has one status button and Retry belongs to the Host dialog](../../tests/memory-web.test.ts#L42)
+- [Memory uses the authenticated client API and ships its controller module](../../tests/memory-web.test.ts#L57)
+- [an empty query pages recent memories and does not reuse a search cursor](../../tests/memory-web.test.ts#L65)
+- [Memory search scans continue across empty batches and reads append bounded pages](../../tests/memory-web.test.ts#L92)
+- [a newer query and disconnect fence delayed search and read responses](../../tests/memory-web.test.ts#L136)
+- [a changed memory revision reports that the user should search again](../../tests/memory-web.test.ts#L193)
+- [invalid search cursors stop offering continuation](../../tests/memory-web.test.ts#L209)
+- [changed reading cursors clear partial text and stop offering continuation](../../tests/memory-web.test.ts#L223)
+- [invalid reading cursors clear partial text and stop offering continuation](../../tests/memory-web.test.ts#L242)
+- [temporary memory failures keep cursors and already read text for retry](../../tests/memory-web.test.ts#L266)
 
 ## tests/storage-composition.test.ts
 

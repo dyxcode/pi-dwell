@@ -1,11 +1,11 @@
 import {
-  MEMORY_SEARCH_LIMIT,
-  MEMORY_QUERY_CODEPOINTS,
   isMemoryListResponse,
   isMemoryReadRequest,
   isMemoryReadResponse,
   isMemorySearchRequest,
   isMemorySearchResponse,
+  MEMORY_QUERY_CODEPOINTS,
+  MEMORY_SEARCH_LIMIT,
   type MemoryListItem,
   type MemoryListRequest,
   type MemoryReadRequest,
@@ -70,7 +70,7 @@ function errorText(error: unknown): string {
     case "invalid_cursor":
       return "This page is no longer valid. Start a new search or reading.";
     case "memory_unavailable":
-      return "Memory is temporarily unavailable. Retry when Distill is ready.";
+      return "Memory is temporarily unavailable.";
   }
   return error instanceof Error ? error.message : "The memory request could not be completed.";
 }

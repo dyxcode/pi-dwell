@@ -11,7 +11,7 @@
 
 Memory 是只读视图。打开标签或清空搜索框时，侧栏会显示最近更新的记忆，以及各条预览和日期。点击一条，即可在主阅读栏打开所选版本。桌面端保留侧栏，方便连续选读；手机端会关闭抽屉。正文按 Markdown 渲染，不另生成标题；所选结果包含更新时间时，阅读栏才显示日期。长记录可用 **More** 加载下一页。用 **← Back**、**Esc** 或当前会话标签返回对话时，滚动位置和草稿均保留。
 
-如果已经配置 Distill，但 Memory reader 暂不可用，sidebar 仍显示 Memory，并提供 **Retry**。这样可以保持集成入口一致，同时让 reader 状态清晰可见。
+如果已经配置 Distill，但 Memory reader 暂不可用，仍可进入 Memory 面板；面板内只显示一行状态。需要重查时，从侧栏底部打开 [Host 状态对话框](read-conversation.md#connection-status)。
 
 浏览 Memory 不会改变当前 conversation、Pi context 或已保存的 conversation history。
 
@@ -31,7 +31,7 @@ Memory 内容保留在 Distill。Dwell 不会将它复制到 session catalog、t
 2. 没有查询时，浏览器向 Distill 请求一页近期更新；提交查询则请求字面匹配结果。两种模式的结果都包含预览，并标识记录的 revision。
 3. 选中结果后，Browser 会请求 Distill 读取这个特定 revision。内容较长时，可以继续请求该记录的后续页面。
 4. 如果记录在 search result 返回后发生变化，读取会返回 revision conflict。Browser 可以刷新搜索并选中当前 revision。
-5. 如果 Memory 无法打开，Memory view 会显示不可用状态并提供 **Retry**。Reader failure 不会停止 Dwell session host 或已配置的 source coordination。Host 重启后，Browser 会重新请求集成 capabilities，让 sidebar 显示新 Host 的 reader 状态。
+5. Reader 故障不会停止 Dwell 会话 Host 或已配置的来源协调。Host 重启后，浏览器会重新检查哪些集成已配置、哪些可用。
 
 <a id="mechanisms"></a>
 
@@ -65,6 +65,6 @@ Dwell 直接调用内置 Memory 模块的存储接口，使用显式配置的数
 
 ## 验证场景
 
-验证四种集成组合，包括独立运行时的 Conversations 侧栏，以及不离开对话即可在 Memory 与 Library 间切换。桌面端刷新后应保留折叠设置；移动端抽屉应默认关闭。打开 Memory 或清空查询时应显示最近更新；存在下一页时应提供 **More**。空库应显示 **No memories saved yet.**。Reader 无法打开时，Memory 应提供 **Retry**，Host 和 source coordination 仍可用。
+验证四种集成组合，包括独立运行时的 Conversations 侧栏，以及不离开对话即可在 Memory 与 Library 间切换。桌面端刷新后应保留折叠设置；移动端抽屉应默认关闭。打开 Memory 或清空查询时应显示最近更新；存在下一页时应提供 **More**。空库应显示 **No memories saved yet.**。Reader 无法打开时，状态行应留在 Memory 面板，**Retry** 只在 Host 状态对话框中出现。Host 和来源协调仍可用。
 
 Query 应只返回 literal-substring 匹配结果，并遵守 scan、结果数、preview 和页面大小限制。空 response 若带 continuation cursor，应允许继续搜索；没有 cursor 才表示已无更多匹配。Read 应在有界页面中返回所选 revision；search 与 read 之间记录发生变化时，应报告 conflict，而不是返回另一个 revision 的内容。Memory reader 出错时，普通 Dwell session 和 Distill source coordination 仍应可用。在 Web 侧栏搜索和阅读 Memory 不会把内容加入 Pi prompt 或 history。托管聊天显式调用 `memory_search` 或 `memory_read` 时，会从同一配置的数据库返回有界结果。

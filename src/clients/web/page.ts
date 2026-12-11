@@ -44,7 +44,6 @@ export const HOST_PAGE = `<!doctype html>
 <div class="knowledge-results">
 <div id="memory-results" aria-live="polite"></div>
 <button id="memory-search-more" class="text-button memory-more" type="button" hidden>Continue search</button>
-<button id="memory-retry" class="text-button memory-more" type="button" hidden>Retry Memory</button>
 </div>
 </section>
 <section id="library-view" class="knowledge-view" aria-labelledby="library-title" hidden>
@@ -54,6 +53,7 @@ export const HOST_PAGE = `<!doctype html>
 <input id="library-query" type="search" maxlength="200" autocomplete="off">
 <button id="library-search" class="action" type="submit">Search</button>
 </form>
+<p id="library-capability-status" class="feedback" role="status" hidden></p>
 <p id="library-error" class="feedback" role="status"></p>
 <div class="knowledge-results">
 <section id="library-attached" class="library-section" aria-labelledby="library-references-title" hidden>
@@ -64,9 +64,7 @@ export const HOST_PAGE = `<!doctype html>
 </div>
 </section>
 <div class="rail-foot">
-<p id="client-capabilities-error" class="footnote" role="status" hidden></p>
-<button id="client-capabilities-retry" class="text-button" type="button" hidden>Retry integration status</button>
-<button id="connection-badge" class="text-button" type="button">Connecting…</button>
+<button id="connection-badge" class="text-button" type="button" aria-haspopup="dialog" aria-controls="host-dialog" data-state="connecting">Connecting…</button>
 </div>
 </aside>
 <main id="chat-main">
@@ -181,11 +179,16 @@ export const HOST_PAGE = `<!doctype html>
 </dialog>
 <dialog id="host-dialog" aria-labelledby="host-title">
 <div class="panel-heading">
-<h2 id="host-title">Host</h2>
-<button id="close-host" class="icon" aria-label="Close host details">×</button>
+<h2 id="host-title">Host status</h2>
+<button id="close-host" class="icon" type="button" aria-label="Close host details">×</button>
 </div>
-<p id="host-info">
-</p>
+<dl class="host-status">
+<dt>Host mode</dt><dd id="host-mode"></dd>
+<dt>Live updates</dt><dd id="host-live"></dd>
+<dt>Memory</dt><dd id="host-memory"></dd>
+<dt>Library</dt><dd id="host-library"></dd>
+</dl>
+<button id="host-retry" class="text-button" type="button" aria-label="Retry integration status check" hidden>Retry</button>
 </dialog>
 <dialog id="image-dialog" aria-labelledby="image-title"><div class="panel-heading"><h2 id="image-title">Image</h2><button id="close-image" class="icon" type="button" aria-label="Close image preview">×</button></div><img id="preview-image" alt=""></dialog>
 </body>
@@ -721,6 +724,14 @@ button:disabled{opacity:.55;cursor:default}
 .name-row{min-height:54px;padding:10px 9px;gap:8px}
 .selected-directory{margin-top:14px;padding:0 9px}
 .rail-foot{padding-top:22px}
+#connection-badge{display:inline-flex;align-items:center;gap:8px;color:var(--dark)}
+#connection-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+#connection-badge[data-state="connected"]::before{background:var(--teal)}
+#connection-badge[data-state="degraded"]::before{background:var(--close-ink)}
+#host-dialog .panel-heading{margin-bottom:12px}
+.host-status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:0;font:12px/1.7 var(--mono)}
+.host-status dt{color:var(--muted)}
+.host-status dd{margin:0;text-align:right}
 #composer,#composer.expanded{gap:2px}
 .text-editor{padding:5px 9px}
 .composer-context{margin-bottom:1px;padding:0 1px}

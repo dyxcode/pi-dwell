@@ -75,7 +75,7 @@ Assistant 文本使用 Markdown。Tool call 及其结果可以展开；失败的
 
 ## 搜索与阅读 Distill Memory
 
-打开 **Memory** 即可查看最近更新的记录，每条都有预览和日期。点击 **More** 可查看更早的记录，清空搜索框则返回最近更新列表。点击结果可在主阅读栏打开该版本，长记录可用阅读栏内的 **More** 续读。桌面保留侧栏，手机关闭抽屉。用 **← Back**、**Esc** 或当前会话标签返回原对话时，滚动位置、草稿和附件都保留；点击另一个会话标签则切换对话。搜索某一页即使没有结果，也可能还有后续内容；只要页面提供继续选项，就可以继续。Reader 暂不可用时，Memory 会提供 **Retry**。
+打开 **Memory** 即可查看最近更新的记录，每条都有预览和日期。点击 **More** 可查看更早的记录，清空搜索框则返回最近更新列表。点击结果可在主阅读栏打开该版本，长记录可用阅读栏内的 **More** 续读。桌面保留侧栏，手机关闭抽屉。用 **← Back**、**Esc** 或当前会话标签返回原对话时，滚动位置、草稿和附件都保留；点击另一个会话标签则切换对话。搜索某一页即使没有结果，也可能还有后续内容；只要页面提供继续选项，就可以继续。Reader 暂不可用时，Memory 面板内会显示一行简短状态。
 
 阅读不会将记忆加入 Pi prompt 或已保存的对话。同一侧栏中的 [Library](#current-library) 用于浏览收集到的外部资料及附加精确版本引用。
 
@@ -83,7 +83,9 @@ Assistant 文本使用 Markdown。Tool call 及其结果可以展开；失败的
 
 ## 保持连接
 
-连接中断后，浏览器会重新连接 live event stream，并定期刷新 session 列表。host 拥有活动中的 Pi 工作，因此关闭标签页或丢失浏览器连接都不会取消 response。页面重新激活时，Dwell 会重新连接并刷新 history。
+侧边栏底部的状态按钮显示 **Connected** 或 **Reconnecting…**。如果连接正常，但 Host 确认有集成不可用，则显示 **Integrations**。打开按钮可查看 Host 模式、实时更新状态，以及 Memory 和 Library 是否可用；需要重新检查集成时，可在这里使用 **Retry**。
+
+浏览器会重新连接实时事件流、定期刷新会话列表，并在恢复连通后静默重查缺失或检查失败的集成状态。正在执行的 Pi 工作由 Host 管理，因此断开浏览器连接不会取消响应。页面重新激活时，Dwell 会重新连接并刷新历史。
 
 关闭浏览器标签页只会断开当前页面，Host 上的工作会继续。要阻止设备远程访问，请修改私有网络的访问策略。
 
@@ -116,7 +118,7 @@ Dwell 内置 Distill 存储适配器，不需要单独构建。首次配置时�
 
 把 `database` 指向管理这些 Pi 会话的 Distill 数据库，再重启 Dwell。Web Memory、托管聊天中的 `memory_search` 和 `memory_read`，以及来源清理协调都使用这个数据库。省略 `distill` 就不会启用这些功能。
 
-如果无法打开配置的数据库以协调来源访问，Host 会停止启动，而不是跳过保护。如果只有 Memory reader 无法打开，Host 仍可用，侧栏会提示重试（**Retry**）。详见 [Memory](implementation/memory.md) 和 [来源访问流程](implementation/history-retirement.md#behavior)。
+如果无法打开配置的数据库以协调来源访问，Host 会停止启动，而不是跳过保护。如果只有 Memory reader 无法打开，Host 仍可用。打开[侧栏状态按钮](#stay-connected)，可以重查集成状态。详见 [Memory](implementation/memory.md) 和 [来源访问流程](implementation/history-retirement.md#behavior)。
 
 <a id="current-library"></a>
 

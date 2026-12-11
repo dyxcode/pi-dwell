@@ -14,6 +14,14 @@ The conversation view combines Pi's saved active branch with temporary live exec
 
 The sidebar lists sessions, and open Pi sessions also appear as numbered tabs that keep their slots until close. Each user message begins a turn; its assistant text, thinking, tool calls and results, extension messages, and history context form one response group. Consecutive thinking and tool steps share a borderless, collapsed activity row. While work is in progress, the row names the running tool or current thinking step when available and shows the total step count. A finished row describes what it contains, for example “Thought · 2 tools,” and adds a failure count when needed. A single finished thinking block stays directly expandable. Opening a grouped row reveals indented steps without expanding their output. Assistant prose still appears in order outside the summaries. Older history loads in bounded pages.
 
+<a id="connection-status"></a>
+
+## Connection and integration status
+
+The sidebar footer has one status button. It shows **Reconnecting…** when live updates are recovering, **Integrations** only when connected with a confirmed unavailable integration, and otherwise **Connected** once the Host is reachable. The Host status dialog separates live updates from Host mode and the availability of Memory and Library. A failed check leaves the last known navigation intact but marks the integration status as unknown in the dialog; it does not raise a chat notice. The dialog offers one **Retry** when connected and a check failed or an integration is unavailable. When a configured panel is unavailable, its own view shows a short status.
+
+A successful session refresh or restored event stream rechecks missing or failed integration status in the background. Both paths share the same in-flight check. Only the current authenticated connection can apply its latest response. Sending a message and other explicit actions still report their own failures separately.
+
 <a id="ownership"></a>
 
 ## Ownership

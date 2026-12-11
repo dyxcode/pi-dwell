@@ -2531,6 +2531,134 @@ async function assertMemoryFocusOutline(page: BrowserPage): Promise<void> {
   assert.equal(visible, true, "Memory search keeps its entire keyboard focus outline visible");
 }
 
+async function checkBrowserConnectionStatus(page: BrowserPage): Promise<void> {
+  await page.until('document.querySelector("#connection-badge").textContent==="Connected"');
+  assert.equal(
+    await page.evaluate(
+      'getComputedStyle(document.querySelector("#connection-badge"), "::before").content',
+    ),
+    '""',
+  );
+  await page.evaluate(`(()=>{
+    const original=window.fetch.bind(window);
+    const fixture={capabilities:"fail",statusOffline:false,streamOffline:false,blockedStreams:0,count:0,degradedReads:0};
+    fixture.interrupt=()=>{
+      fixture.statusOffline=fixture.streamOffline=true;
+      window.dispatchEvent(new Event("online"));
+    };
+    window.__dwellStatusFixture=fixture;
+    window.__restoreDwellStatus=()=>{window.fetch=original;};
+    window.fetch=async(input,init)=>{
+      const path=new URL(typeof input==="string"?input:input.url,location.href).pathname;
+      if(fixture.statusOffline && path==="/api/v1/status") throw new TypeError("Synthetic HTTP disconnect");
+      if(fixture.streamOffline && path.endsWith("/events")){
+        fixture.blockedStreams++;
+        throw new TypeError("Synthetic event stream disconnect");
+      }
+      if(path==="/api/v1/client-capabilities"){
+        fixture.count++;
+        const json=(body,status)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json"}});
+        if(fixture.capabilities==="fail")
+          return json({error:{code:"fixture_unavailable",message:"Synthetic capability check failure"}},503);
+        if(fixture.capabilities==="degraded"){
+          fixture.degradedReads++;
+          return json({memory:{configured:true,state:"unavailable"},library:{configured:true,state:"unavailable"}},200);
+        }
+      }
+      return original(input,init);
+    };
+    window.dispatchEvent(new Event("online"));
+  })()`);
+  try {
+    await page.until(
+      'window.__dwellStatusFixture.count>=1 && document.querySelector("#connection-badge").textContent==="Connected"',
+    );
+    assert.equal(
+      await page.evaluate('document.querySelector("#notice").hidden'),
+      true,
+      "a capability HTTP failure must not produce a chat notice",
+    );
+    assert.deepEqual(
+      await page.evaluate(
+        'Array.from(document.querySelector(".rail-foot").children, node=>node.id)',
+      ),
+      ["connection-badge"],
+    );
+    await page.click("#connection-badge");
+    await page.until(
+      'document.querySelector("#host-dialog").open && document.querySelector("#host-mode").textContent==="Production" && document.querySelector("#host-live").textContent==="Connected" && document.querySelector("#host-memory").textContent==="Unknown" && !document.querySelector("#host-retry").hidden',
+    );
+    const count = async () => {
+      const value = await page.evaluate("window.__dwellStatusFixture.count");
+      assert.equal(typeof value, "number");
+      return value;
+    };
+    const beforeStream = await count();
+    await page.evaluate("window.__dwellStatusFixture.interrupt()");
+    await page.until(
+      'window.__dwellStatusFixture.blockedStreams>=2 && document.querySelector("#connection-badge").textContent==="Reconnecting…" && document.querySelector("#host-live").textContent==="Reconnecting…" && document.querySelector("#host-retry").hidden',
+    );
+    assert.equal(
+      await count(),
+      beforeStream,
+      "no capability checks while both connections are down",
+    );
+    assert.equal(await page.evaluate('document.querySelector("#notice").hidden'), true);
+    const ready =
+      'document.querySelector("#connection-badge").textContent==="Connected" && document.querySelector("#host-memory").textContent==="Ready" && document.querySelector("#host-library").textContent==="Ready" && document.querySelector("#host-retry").hidden';
+    // Restore only SSE; polling status is still blocked. No click or online event.
+    await page.evaluate(
+      'Object.assign(window.__dwellStatusFixture,{capabilities:"ready",streamOffline:false}) && true',
+    );
+    await page.until(`window.__dwellStatusFixture.count>${beforeStream} && ${ready}`);
+
+    const beforeHttp = await count();
+    await page.evaluate("window.__dwellStatusFixture.interrupt()");
+    // Restore only HTTP; the next refresh must recheck capabilities while SSE is down.
+    await page.evaluate("window.__dwellStatusFixture.statusOffline=false");
+    await page.until(
+      `window.__dwellStatusFixture.count>${beforeHttp} && document.querySelector("#host-live").textContent==="Reconnecting…"`,
+    );
+    await page.evaluate("window.__dwellStatusFixture.streamOffline=false");
+    await page.until(ready);
+    assert.equal(await page.evaluate('document.querySelector("#notice").hidden'), true);
+    console.log(
+      "PASS HTTP Chrome keeps failed capability checks out of chat and silently recovers connection status",
+    );
+
+    await page.evaluate(`(()=>{
+      window.__dwellStatusFixture.capabilities="degraded";
+      window.dispatchEvent(new Event("online"));
+    })()`);
+    await page.until(
+      'window.__dwellStatusFixture.degradedReads===1 && document.querySelector("#connection-badge").textContent==="Integrations" && document.querySelector("#host-memory").textContent==="Unavailable" && document.querySelector("#host-library").textContent==="Unavailable" && !document.querySelector("#host-retry").hidden',
+    );
+    await page.click("#close-host");
+    await page.click("#memory-tab");
+    await page.until(
+      'document.querySelector("#memory-capability-status").textContent==="Memory is temporarily unavailable."',
+    );
+    await page.click("#library-tab");
+    await page.until(
+      'document.querySelector("#library-capability-status").textContent==="Library is temporarily unavailable."',
+    );
+    assert.equal(await page.evaluate('document.querySelector("#notice").hidden'), true);
+    await page.click("#connection-badge");
+    await page.evaluate('window.__dwellStatusFixture.capabilities="ready"');
+    await page.click("#host-retry");
+    await page.until(
+      'document.querySelector("#host-memory").textContent==="Ready" && document.querySelector("#host-library").textContent==="Ready" && document.querySelector("#host-retry").hidden && document.querySelector("#library-capability-status").hidden',
+    );
+    await page.click("#close-host");
+    await page.click("#memory-tab");
+    console.log(
+      "PASS HTTP Chrome shows one Host status control with integration details, panel-local state, and manual Retry",
+    );
+  } finally {
+    await page.evaluate("window.__restoreDwellStatus()");
+  }
+}
+
 async function runMemoryBrowserAcceptance(executable: string): Promise<void> {
   const environment = await createPiEnvironment();
   const dataDir = join(environment.root, "dwell-memory-browser");
@@ -2975,6 +3103,7 @@ async function runMemoryBrowserAcceptance(executable: string): Promise<void> {
     console.log("PASS HTTP Chrome clears stale read pages after a Distill revision change");
 
     await restartIn("both");
+    await checkBrowserConnectionStatus(page);
     await page.until(
       `!document.querySelector('#knowledge-tabs').hidden && document.querySelector('#memory-tab').getAttribute('aria-selected')==='true'`,
     );

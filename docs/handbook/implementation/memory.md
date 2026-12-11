@@ -11,7 +11,7 @@ English | [简体中文](../../i18n/zh-CN/handbook/implementation/memory.md)
 
 Memory is a read-only view. Opening its tab or clearing the search box shows recently updated memories with a preview and date in the sidebar. Selecting a row opens that revision in the main reading column. The sidebar stays open on desktop so you can select another result; on mobile the drawer closes. The body renders as Markdown without a generated title. The reader shows the update date when the selected result includes one. **More** loads the next page of a long record. **← Back**, **Esc**, and the selected session tab return to the conversation without moving its scroll position or clearing the draft.
 
-If Distill is configured but its Memory reader is unavailable, the sidebar remains in Memory and offers **Retry**. This keeps the navigation consistent with the selected integration while making reader availability visible.
+If Distill is configured but its Memory reader is unavailable, the Memory panel stays available for navigation and shows a single status line. To recheck availability, open the [Host status dialog](read-conversation.md#connection-status) from the sidebar footer.
 
 Browsing Memory leaves the selected conversation, Pi context and saved conversation history unchanged.
 
@@ -31,7 +31,7 @@ Memory content remains in Distill. Dwell does not copy it into the session catal
 2. With no query, the browser asks Distill for a page of recent updates. A submitted query instead asks for literal matches. In either mode, each result includes a preview and identifies a record revision.
 3. Selecting a result asks Distill to read that specific revision. The browser can request later pages of the same record when more text is available.
 4. If the selected record has changed since the search result was returned, the read reports a revision conflict. The browser can refresh the search and select the current revision.
-5. If Memory cannot be opened, the Memory view reports its unavailable state and offers **Retry**. A reader failure does not stop Dwell's session host or configured source coordination. After a Host restart, the browser requests integration capabilities again so the sidebar reflects the new Host's reader state.
+5. A reader failure does not stop Dwell's session host or configured source coordination. After a Host restart, the browser rechecks which integrations are configured and available.
 
 <a id="mechanisms"></a>
 
@@ -65,6 +65,6 @@ Source handling shares a protection protocol with retention. A reader reserves a
 
 ## Verification
 
-Verify the four integration combinations, including the standalone Conversations sidebar and switching between Memory and Library without leaving the conversation. The desktop sidebar should remember collapse across reloads; the mobile drawer should start closed. Opening Memory or clearing the query should show recent updates with **More** when another page exists. An empty store should say **No memories saved yet.** If the reader cannot open, Memory should offer **Retry** while the Host and source coordination remain available.
+Verify the four integration combinations, including the standalone Conversations sidebar and switching between Memory and Library without leaving the conversation. The desktop sidebar should remember collapse across reloads; the mobile drawer should start closed. Opening Memory or clearing the query should show recent updates with **More** when another page exists. An empty store should say **No memories saved yet.** If the reader cannot open, the status line stays in Memory and **Retry** is available in the Host status dialog. The Host and source coordination remain available.
 
 A query should return only literal-substring matches, within the scan, result, preview and page limits. An empty response with a continuation cursor should allow the search to continue; only a response without one establishes that no more matches are available. Reading should return the selected revision in bounded pages; changing the record between search and read should produce a conflict rather than content from a different revision. A Memory reader failure should leave ordinary Dwell sessions and Distill source coordination available. Searching or reading in the Web sidebar must not add Memory content to Pi prompts or histories. In hosted chat, explicitly invoking `memory_search` or `memory_read` returns bounded results from the same configured store.

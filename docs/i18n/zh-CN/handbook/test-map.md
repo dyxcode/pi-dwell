@@ -706,7 +706,7 @@
 - [an unavailable configured Current store leaves Dwell running](../../../../tests/library-http.test.ts#L180)
 - [malformed integration configuration prevents host startup](../../../../tests/library-http.test.ts#L206)
 - [a Current close failure still closes the host listener](../../../../tests/library-http.test.ts#L222)
-- [Web Library 在写事务打开时仍读取已提交的 v5 快照](../../../../tests/library-http.test.ts#L261)
+- [Web Library 在写事务打开时仍读取已提交的 v5 快照](../../../../tests/library-http.test.ts#L262)
 
 ## tests/library-references.test.ts
 
@@ -766,12 +766,23 @@
 - [ranking signals are a read-only view of v5 history, with one vote per item](../../../../tests/reading/library/store.test.mjs#L66)
 - [同一 adapter 的写操作等待 SQLite 锁时仍可读取](../../../../tests/reading/library/store.test.mjs#L663)
 
+## tests/reading-background.test.ts
+
+[查看源码](../../../../tests/reading-background.test.ts)
+
+- [零会话时 Host 也会刷新，到期前不发送请求](../../../../tests/reading-background.test.ts#L135)
+- [失败后恢复、任务不重叠、关闭时取消抓取](../../../../tests/reading-background.test.ts#L155)
+- [两个托管 Pi 会话共用 Host 快照，显式新增只抓取新来源](../../../../tests/reading-background.test.ts#L202)
+
 ## tests/reading/sources/prepare.test.mjs
 
 [查看源码](../../../../tests/reading/sources/prepare.test.mjs)
 
-- [刷新失败时保留上次成功快照](../../../../tests/reading/sources/prepare.test.mjs#L128)
-- [失败退避翻倍至一小时，不阻塞健康来源](../../../../tests/reading/sources/prepare.test.mjs#L232)
+- [刷新失败时保留上次成功快照](../../../../tests/reading/sources/prepare.test.mjs#L131)
+- [失败退避翻倍至一小时，不阻塞健康来源](../../../../tests/reading/sources/prepare.test.mjs#L235)
+- [只刷新从未准备过或已过期的启用来源，重用新鲜快照](../../../../tests/reading/sources/prepare.test.mjs#L283)
+- [TTL 与退避同时生效，离线读取不改写数据库](../../../../tests/reading/sources/prepare.test.mjs#L319)
+- [取消进行中的抓取，不记录失败或开启下一组](../../../../tests/reading/sources/prepare.test.mjs#L382)
 
 ## tests/reading/web/arxiv.test.mjs
 

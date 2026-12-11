@@ -62,7 +62,7 @@ test("authenticated library routes search and read an exact saved Current versio
     error: "Synthetic session for library reference routes.",
   });
   catalog.close();
-  const host = await startHost({ port: 0, dataDir });
+  const host = await startHost({ port: 0, dataDir, readingPreparation: false });
   closeHost = () => host.close();
   assert.equal((await stat(join(dataDir, "integrations.json"))).mode & 0o777, 0o600);
   const token = (await readFile(join(dataDir, "auth-token"), "utf8")).trim();
@@ -191,7 +191,7 @@ test("an unavailable configured Current store leaves Dwell running", async (t) =
   const root = join(environment.root, "not-a-directory");
   await writeFile(root, "not a directory");
   await writeCurrentConfiguration(dataDir, root, "current-test");
-  const host = await startHost({ port: 0, dataDir });
+  const host = await startHost({ port: 0, dataDir, readingPreparation: false });
   closeHost = () => host.close();
 
   assert.equal((await fetch(`${host.url}/healthz`)).status, 200);
@@ -240,6 +240,7 @@ test("a Current close failure still closes the host listener", async (t) => {
   const host = await startHost({
     port: 0,
     dataDir,
+    readingPreparation: false,
     integrationOpeners: {
       library: (config) =>
         CurrentLibrary.open(config, () => ({
@@ -283,7 +284,7 @@ test("Web Library reads a committed v5 snapshot while a feed writer holds a tran
   });
   await mkdir(dataDir, { mode: 0o700 });
   await writeFile(join(dataDir, "integrations.json"), config, { mode: 0o600 });
-  host = await startHost({ port: 0, dataDir });
+  host = await startHost({ port: 0, dataDir, readingPreparation: false });
   const token = (await readFile(join(dataDir, "auth-token"), "utf8")).trim();
   const headers = { Authorization: `Bearer ${token}` };
   const db = new DatabaseSync(join(root, "content.sqlite"), { enableForeignKeyConstraints: true });

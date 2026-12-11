@@ -14,9 +14,11 @@ if (
   );
   process.exitCode = 1;
 } else {
-  const tests = ["runtime.test.ts", "storage-composition.test.ts"].map((file) =>
-    fileURLToPath(new URL(`../tests/${file}`, import.meta.url)),
-  );
+  const tests = [
+    "runtime.test.ts",
+    "storage-composition.test.ts",
+    "reading-background.test.ts",
+  ].map((file) => fileURLToPath(new URL(`../tests/${file}`, import.meta.url)));
   // The installed binary suite starts Pi repeatedly; keep each test's explicit timeout.
   const child = spawn(process.execPath, ["--test", "--test-timeout=60000", ...tests], {
     stdio: "inherit",

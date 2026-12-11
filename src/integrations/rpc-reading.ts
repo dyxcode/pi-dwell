@@ -3,5 +3,5 @@ import registerReading from "../reading/index.ts";
 import { rpcStorePath } from "./rpc-extensions.ts";
 
 export default function hostedReading(pi: ExtensionAPI): void {
-  registerReading(pi, rpcStorePath("reading"));
+  registerReading(pi, rpcStorePath("reading"), { backgroundPreparation: false });
 }

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fetchFeedWithDeadline, normalizeFeedUrl } from "../sources/import.ts";
 import { discoverFeed, type FeedCandidate } from "../sources/feed-discovery.ts";
-import type { SourceFetchResult } from "../sources/types.ts";
+import { fetchFeedWithDeadline, normalizeFeedUrl } from "../sources/import.ts";
 import { safeRoot } from "../sources/paths.ts";
+import type { SourceFetchResult } from "../sources/types.ts";
 
 export type ReadingSource = { name: string; url: string; enabled: boolean };
 export type AddSourceResult =
@@ -70,11 +70,11 @@ function freshDefaults(): ReadingSource[] {
 }
 
 /** Read the locally configured discovery feeds, returning defaults only when no file exists. */
-export async function readSources(root: string): Promise<ReadingSource[]> {
+export async function readSources(root: string, signal?: AbortSignal): Promise<ReadingSource[]> {
   const sourcePath = join(safeRoot(root), sourceFileName);
   let serialized: string;
   try {
-    serialized = await readFile(sourcePath, "utf8");
+    serialized = await readFile(sourcePath, { encoding: "utf8", signal });
   } catch (error) {
     if (isRecord(error) && error.code === "ENOENT") return freshDefaults();
     throw error;
@@ -117,7 +117,7 @@ export async function writeSources(
 /** Serialize local read-modify-write updates for one runtime data directory. */
 export async function updateSources(
   root: string,
-  update: (sources: ReadingSource[]) => ReadingSource[],
+  update: (sources: ReadingSource[]) => ReadingSource[] | Promise<ReadingSource[]>,
   signal?: AbortSignal,
 ): Promise<void> {
   const safeDirectory = safeRoot(root);
@@ -128,7 +128,7 @@ export async function updateSources(
       if (signal?.aborted) throw new Error("CANCELLED");
       const current = await readSources(safeDirectory);
       if (signal?.aborted) throw new Error("CANCELLED");
-      const updated = update(current);
+      const updated = await update(current);
       if (signal?.aborted) throw new Error("CANCELLED");
       if (updated !== current) await writeSources(safeDirectory, updated, signal);
     });
@@ -146,6 +146,7 @@ export async function addSource(
   root: string,
   input: { name: string; url: string },
   signal?: AbortSignal,
+  initialize?: (source: ReadingSource, fetched: SourceFetchResult) => Promise<void>,
 ): Promise<AddSourceResult> {
   if (signal?.aborted) throw new Error("CANCELLED");
   const candidate = sourceList([{ name: input.name, url: input.url, enabled: true }])[0];
@@ -179,12 +180,14 @@ export async function addSource(
 
   await updateSources(
     root,
-    (sources) => {
+    async (sources) => {
       const concurrent = sources.find((source) => source.url === resolved.url);
       if (concurrent) {
         result = { source: concurrent, added: false, issues };
         return sources;
       }
+      // Publish only after the initial snapshot exists, so a Host tick cannot refetch it.
+      await initialize?.(resolved, fetched);
       return [...sources, resolved];
     },
     signal,

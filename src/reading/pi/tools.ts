@@ -1,12 +1,14 @@
-import { Type } from "typebox";
 import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import { SQLiteContentLibrary } from "../library/store.ts";
 import { type LibraryItem, readingActions } from "../library/types.ts";
 import { readingResponse } from "../library/validation.mjs";
 import { type DiscoveryResult, rankPreparedReading } from "../reading/discover.ts";
 import { PreparationRuntime } from "../reading/runtime.ts";
-import { addSource } from "../reading/sources.ts";
+import { addSource, readSources } from "../reading/sources.ts";
+import { sourceIdFor } from "../sources/import.ts";
+import { readPreparedSources, saveFetchedSource } from "../sources/prepare.ts";
 import { markReadingEvidence } from "./reading-mode.ts";
 import { cleanDisplayText, localResultSchema, receipt } from "./tool-results.ts";
 
@@ -20,14 +22,19 @@ const itemIdSchema = Type.String({
 });
 const sourceIdSchema = Type.String({ pattern: "^[a-z][a-z0-9-]{0,63}$" });
 type Operation = { controller: AbortController; signal: AbortSignal };
+export type ReadingOptions = { backgroundPreparation?: boolean };
 
 function savedReferences(items: LibraryItem[]) {
   return items.slice(0, 20).map(({ itemId, versionId }) => ({ itemId, versionId }));
 }
 
-export function registerReadingTools(pi: ExtensionAPI, root: string): void {
+export function registerReadingTools(
+  pi: ExtensionAPI,
+  root: string,
+  { backgroundPreparation = true }: ReadingOptions = {},
+): void {
   const library = new SQLiteContentLibrary(root);
-  const preparation = new PreparationRuntime(root, library);
+  const preparation = backgroundPreparation ? new PreparationRuntime(root, library) : undefined;
   let sessionController = new AbortController();
 
   const operation = (caller?: AbortSignal): Operation => ({
@@ -40,13 +47,13 @@ export function registerReadingTools(pi: ExtensionAPI, root: string): void {
 
   pi.on("session_start", async () => {
     sessionController.abort();
-    await preparation.stop();
+    await preparation?.stop();
     sessionController = new AbortController();
-    preparation.start();
+    preparation?.start();
   });
   pi.on("session_shutdown", async () => {
     sessionController.abort();
-    await preparation.stop();
+    await preparation?.stop();
   });
 
   pi.registerTool({
@@ -92,9 +99,25 @@ export function registerReadingTools(pi: ExtensionAPI, root: string): void {
     ]),
     async execute(_toolCallId, params, signal) {
       const run = operation(signal);
-      const result = await addSource(root, params, run.signal);
+      const result = await addSource(
+        root,
+        params,
+        run.signal,
+        preparation
+          ? undefined
+          : async (source, fetched) => {
+              await saveFetchedSource(
+                library,
+                sourceIdFor(source.url),
+                source.url,
+                fetched,
+                new Date().toISOString(),
+                run.signal,
+              );
+            },
+      );
       current(run);
-      if (result.added) await preparation.sourcesChanged();
+      if (result.added) await preparation?.sourcesChanged();
       current(run);
       const message =
         "candidates" in result
@@ -147,7 +170,9 @@ export function registerReadingTools(pi: ExtensionAPI, root: string): void {
       let decisionId: string;
       let references: ReturnType<typeof savedReferences>;
       try {
-        const prepared = await preparation.ensure(run.signal);
+        const prepared = preparation
+          ? await preparation.ensure(run.signal)
+          : await readPreparedSources(library, await readSources(root, run.signal), run.signal);
         current(run);
         result = await rankPreparedReading(library, prepared, params, run.signal);
         current(run);

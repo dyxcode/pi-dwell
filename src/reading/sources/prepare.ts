@@ -6,16 +6,17 @@ import type {
   PreparedSource,
   SaveRequest,
 } from "../library/types.ts";
+import type { ReadingSource } from "../reading/sources.ts";
 import {
   fetchFeedWithDeadline,
   normalizeFeedUrl,
   prepareFeedEntries,
   sourceIdFor,
 } from "./import.ts";
-import type { ReadingSource } from "../reading/sources.ts";
 import type { SourceFetchResult, SourceInput, SourceIssue } from "./types.ts";
 
 const maxConcurrentFeeds = 3;
+export const sourcePreparationTtlMs = 60 * 60_000;
 const firstRetryMs = 60_000;
 const maxRetryMs = 3_600_000;
 const maxRetryStage = 7;
@@ -28,7 +29,7 @@ export type PreparationResult = {
     source: ReadingSource;
     batch?: LibraryBatch;
     issues: string[];
-    attemptedAt: string;
+    attemptedAt?: string;
   }[];
   enabledSources: number;
   refreshed: number;
@@ -37,6 +38,9 @@ export type PreparationResult = {
 
 type PreparedFeed = PreparationResult["feeds"][number];
 type PreparedLibrary = Pick<ContentLibrary, "prepare" | "prepared">;
+type FeedResult = { feed: PreparedFeed; attempted: boolean; processed: number };
+
+export type DuePreparationOptions = { now?: number; ttlMs?: number };
 
 function sourceError(error: unknown): string {
   return error instanceof Error ? error.message : "Feed retrieval failed.";
@@ -115,12 +119,55 @@ function saveRequest(
   };
 }
 
+function savedFeed(source: ReadingSource, prepared?: PreparedSource): PreparedFeed {
+  return {
+    source,
+    ...(prepared?.batch ? { batch: prepared.batch } : {}),
+    ...(prepared ? { attemptedAt: prepared.attemptedAt } : {}),
+    issues: prepared
+      ? feedBackoff(prepared)
+        ? issuesAfterFailure(prepared)
+        : prepared.issues
+      : [],
+  };
+}
+
+/** Save an already verified feed; subscription uses this before publishing a new source. */
+export async function saveFetchedSource(
+  library: Pick<ContentLibrary, "prepare">,
+  sourceId: string,
+  url: string,
+  fetched: SourceFetchResult,
+  attemptedAt: string,
+  signal?: AbortSignal,
+): Promise<{ prepared: PreparedSource; processed: number }> {
+  if (signal?.aborted) throw cancel();
+  const { items, issues } = prepareFeedEntries(fetched, sourceId, url);
+  const save = saveRequest(sourceId, attemptedAt, items, issues);
+  const prepared = await library.prepare(
+    {
+      sourceId,
+      attemptedAt,
+      issues: entryIssueStrings(issues),
+      ...(fetched.validators ? { validators: fetched.validators } : {}),
+      save,
+    },
+    signal,
+  );
+  if (signal?.aborted) throw cancel();
+  return {
+    prepared,
+    processed: prepared.batch?.id === save.batch.id ? prepared.batch.items.length : 0,
+  };
+}
+
 async function prepareOne(
   library: PreparedLibrary,
   source: ReadingSource,
   attemptedAt: string,
   signal?: AbortSignal,
-): Promise<{ feed: PreparedFeed; attempted: boolean; processed: number }> {
+  ttlMs?: number,
+): Promise<FeedResult> {
   let previous: PreparedSource | undefined;
   let attempted = false;
   try {
@@ -131,17 +178,12 @@ async function prepareOne(
     if (signal?.aborted) throw cancel();
     const backoff = previous && feedBackoff(previous);
     const attemptTime = Date.parse(attemptedAt);
-    if (previous && backoff && attemptTime < backoff.retryAt) {
-      return {
-        feed: {
-          source,
-          ...(previous.batch ? { batch: previous.batch } : {}),
-          issues: issuesAfterFailure(previous),
-          attemptedAt: previous.attemptedAt,
-        },
-        attempted: false,
-        processed: 0,
-      };
+    if (
+      previous &&
+      ((backoff && attemptTime < backoff.retryAt) ||
+        (ttlMs !== undefined && attemptTime - Date.parse(previous.attemptedAt) <= ttlMs))
+    ) {
+      return { feed: savedFeed(source, previous), attempted: false, processed: 0 };
     }
 
     const input: SourceInput = {
@@ -228,30 +270,15 @@ async function prepareOne(
       };
     }
 
-    const { items, issues } = prepareFeedEntries(fetched, sourceId, url);
-    if (signal?.aborted) throw cancel();
-    const save = saveRequest(sourceId, attemptedAt, items, issues);
-    const prepared = await library.prepare(
-      {
-        sourceId,
-        attemptedAt,
-        issues: entryIssueStrings(issues),
-        ...(fetched.validators ? { validators: fetched.validators } : {}),
-        save,
-      },
+    const { prepared, processed } = await saveFetchedSource(
+      library,
+      sourceId,
+      url,
+      fetched,
+      attemptedAt,
       signal,
     );
-    if (signal?.aborted) throw cancel();
-    return {
-      feed: {
-        source,
-        ...(prepared.batch ? { batch: prepared.batch } : {}),
-        issues: prepared.issues,
-        attemptedAt: prepared.attemptedAt,
-      },
-      attempted: true,
-      processed: prepared.batch?.id === save.batch.id ? prepared.batch.items.length : 0,
-    };
+    return { feed: savedFeed(source, prepared), attempted: true, processed };
   } catch (error) {
     if (isCancellation(error, signal)) throw cancel(error);
     return {
@@ -270,16 +297,12 @@ async function prepareOne(
   }
 }
 
-/** Revalidate enabled sources, persisting each refresh and reusing snapshots after failures. */
-export async function prepareSources(
-  library: PreparedLibrary,
+async function collectPreparations(
   sources: ReadingSource[],
+  visit: (source: ReadingSource) => Promise<FeedResult>,
   signal?: AbortSignal,
-  now = Date.now(),
 ): Promise<PreparationResult> {
   if (signal?.aborted) throw cancel();
-  if (!Number.isFinite(now)) throw new Error("Invalid source preparation time.");
-
   const disambiguated = sources.map((source, index) =>
     sources.some((other, otherIndex) => otherIndex !== index && other.name === source.name)
       ? { ...source, name: `${index + 1}. ${source.name}` }
@@ -290,23 +313,84 @@ export async function prepareSources(
     return { feeds: [], enabledSources: 0, refreshed: 0, processed: 0 };
   }
 
-  const attemptedAt = new Date(now).toISOString();
   const feeds: PreparedFeed[] = [];
   let refreshed = 0;
   let processed = 0;
 
   for (let offset = 0; offset < enabled.length; offset += maxConcurrentFeeds) {
+    if (signal?.aborted) throw cancel();
     const group = enabled.slice(offset, offset + maxConcurrentFeeds);
-    const results = await Promise.all(
-      group.map((source) => prepareOne(library, source, attemptedAt, signal)),
-    );
+    const results = await Promise.allSettled(group.map(visit));
     for (const result of results) {
-      feeds.push(result.feed);
-      if (result.attempted) refreshed++;
-      processed += result.processed;
+      if (result.status === "rejected") throw result.reason;
+      feeds.push(result.value.feed);
+      if (result.value.attempted) refreshed++;
+      processed += result.value.processed;
     }
   }
 
   if (signal?.aborted) throw cancel();
   return { feeds, enabledSources: enabled.length, refreshed, processed };
+}
+
+/** Revalidate enabled sources for standalone Pi, preserving the feed backoff. */
+export async function prepareSources(
+  library: PreparedLibrary,
+  sources: ReadingSource[],
+  signal?: AbortSignal,
+  now = Date.now(),
+): Promise<PreparationResult> {
+  if (signal?.aborted) throw cancel();
+  if (!Number.isFinite(now)) throw new Error("Invalid source preparation time.");
+  const attemptedAt = new Date(now).toISOString();
+  return collectPreparations(
+    sources,
+    (source) => prepareOne(library, source, attemptedAt, signal),
+    signal,
+  );
+}
+
+/** Run one bounded pass; only missing or stale attempts outside of backoff touch the network. */
+export async function prepareDueSources(
+  library: PreparedLibrary,
+  sources: ReadingSource[],
+  { now = Date.now(), ttlMs = sourcePreparationTtlMs }: DuePreparationOptions = {},
+  signal?: AbortSignal,
+): Promise<PreparationResult> {
+  if (signal?.aborted) throw cancel();
+  if (!Number.isFinite(now)) throw new Error("Invalid source preparation time.");
+  if (!Number.isFinite(ttlMs) || ttlMs < 0) throw new Error("Invalid source preparation TTL.");
+  const attemptedAt = new Date(now).toISOString();
+  return collectPreparations(
+    sources,
+    (source) => prepareOne(library, source, attemptedAt, signal, ttlMs),
+    signal,
+  );
+}
+
+/** Load enabled snapshots and diagnostics from the local store without fetching or writing. */
+export function readPreparedSources(
+  library: Pick<ContentLibrary, "prepared">,
+  sources: ReadingSource[],
+  signal?: AbortSignal,
+): Promise<PreparationResult> {
+  return collectPreparations(
+    sources,
+    async (source) => {
+      let feed: PreparedFeed;
+      try {
+        const prepared = await library.prepared(sourceIdFor(normalizeFeedUrl(source.url)), signal);
+        if (signal?.aborted) throw cancel();
+        feed = savedFeed(source, prepared);
+      } catch (error) {
+        if (isCancellation(error, signal)) throw cancel(error);
+        feed = {
+          source,
+          issues: [`Could not read the saved feed snapshot: ${sourceError(error)}`],
+        };
+      }
+      return { feed, attempted: false, processed: 0 };
+    },
+    signal,
+  );
 }

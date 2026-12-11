@@ -886,35 +886,43 @@ Local dependencies: [local/files.ts](../../src/local/files.ts), [local/paths.ts]
 | [`LocalAuth.isCli`](../../src/server/auth.ts#L33) | Method | authorization | [Feature context](implementation/browser-access.md#mechanisms) |
 
 
+## src/scheduler/background.ts
+
+[Host feed scheduling](implementation/library.md#host-preparation)
+
+[Open source](../../src/scheduler/background.ts)
+
+| Symbol | Kind | Parameters or type | Explanation |
+| --- | --- | --- | --- |
+| [`BackgroundRunner`](../../src/scheduler/background.ts#L4) | Class |  | [Feature context](implementation/library.md#host-preparation) |
+| [`BackgroundRunner.constructor`](../../src/scheduler/background.ts#L11) | Constructor | intervalMs, run, onError | [Feature context](implementation/library.md#host-preparation) |
+| [`BackgroundRunner.start`](../../src/scheduler/background.ts#L23) | Method |  | [Feature context](implementation/library.md#host-preparation) |
+| [`BackgroundRunner.stop`](../../src/scheduler/background.ts#L29) | Method |  | [Feature context](implementation/library.md#host-preparation) |
+| [`BackgroundRunner.#tick`](../../src/scheduler/background.ts#L37) | Method |  | [Feature context](implementation/library.md#host-preparation) |
+
 ## src/server/http.ts
 
 Feature context: [Run and manage the Host](implementation/host-service.md)
 
-[Open source](../../src/server/http.ts) · 831 lines
+[Open source](../../src/server/http.ts) · 867 lines
 
-Local dependencies: [src/clients/web/page.ts](../../src/clients/web/page.ts), [src/clients/web/script.ts](../../src/clients/web/script.ts), [src/integrations/configuration.ts](../../src/integrations/configuration.ts), [src/integrations/current.ts](../../src/integrations/current.ts), [src/integrations/distill.ts](../../src/integrations/distill.ts), [src/integrations/memory.ts](../../src/integrations/memory.ts), [src/local/files.ts](../../src/local/files.ts), [src/local/paths.ts](../../src/local/paths.ts), [src/sessions/service.ts](../../src/sessions/service.ts), [src/shared/library.ts](../../src/shared/library.ts), [src/shared/memory.ts](../../src/shared/memory.ts), [src/shared/protocol.ts](../../src/shared/protocol.ts), [src/shared/sessions.ts](../../src/shared/sessions.ts), [src/shared/thinking.ts](../../src/shared/thinking.ts), [src/shared/turns.ts](../../src/shared/turns.ts), [src/server/access.ts](../../src/server/access.ts), [src/server/auth.ts](../../src/server/auth.ts), [src/server/sse.ts](../../src/server/sse.ts).
+Local dependencies: [src/clients/web/page.ts](../../src/clients/web/page.ts), [src/clients/web/script.ts](../../src/clients/web/script.ts), [src/integrations/configuration.ts](../../src/integrations/configuration.ts), [src/integrations/current.ts](../../src/integrations/current.ts), [src/integrations/distill.ts](../../src/integrations/distill.ts), [src/integrations/memory.ts](../../src/integrations/memory.ts), [src/local/files.ts](../../src/local/files.ts), [src/local/paths.ts](../../src/local/paths.ts), [src/sessions/service.ts](../../src/sessions/service.ts), [src/shared/library.ts](../../src/shared/library.ts), [src/shared/memory.ts](../../src/shared/memory.ts), [src/shared/protocol.ts](../../src/shared/protocol.ts), [src/shared/sessions.ts](../../src/shared/sessions.ts), [src/shared/thinking.ts](../../src/shared/thinking.ts), [src/shared/turns.ts](../../src/shared/turns.ts), [src/server/access.ts](../../src/server/access.ts), [src/server/auth.ts](../../src/server/auth.ts), [src/server/sse.ts](../../src/server/sse.ts), [src/reading/library/index.ts](../../src/reading/library/index.ts), [src/reading/reading/sources.ts](../../src/reading/reading/sources.ts), [src/reading/sources/prepare.ts](../../src/reading/sources/prepare.ts), [src/scheduler/background.ts](../../src/scheduler/background.ts).
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`HostOptions`](../../src/server/http.ts#L31) | Interface |  | [Feature context](implementation/host-service.md#behavior) |
-| [`RunningHost`](../../src/server/http.ts#L46) | Interface |  | [Feature context](implementation/host-service.md#behavior) |
-| [`fail`](../../src/server/http.ts#L51) | Function | status, code, message | [Feature context](implementation/browser-access.md#mechanisms) |
-| [`browserRequest`](../../src/server/http.ts#L54) | Function | request, origin | [Feature context](implementation/browser-access.md#mechanisms) |
-| [`readJson`](../../src/server/http.ts#L64) | Function | request, limit | [Feature context](implementation/browser-access.md#mechanisms) |
-| [`HTTP_DIAGNOSTIC_CODES`](../../src/server/http.ts#L101) | Module value | Inferred from initializer | [Feature context](implementation/host-service.md#mechanisms) |
-| [`send`](../../src/server/http.ts#L125) | Function | response, status, body | [Feature context](implementation/browser-access.md#mechanisms) |
-| [`parseHistoryCursor`](../../src/server/http.ts#L140) | Function | query | [Feature context](implementation/browser-access.md#mechanisms) |
-| [`startHost`](../../src/server/http.ts#L171) | Function | {   port = DEFAULT_PORT,   mode = "production",   dataDir = dataDirectory(mode),   now = Date.now,   sessions: sessionOptions,   eventHeartbeatMs, } | [Feature context](implementation/host-service.md#mechanisms) |
-| [`startHost.openEventStream`](../../src/server/http.ts#L205) | Nested function | response, sessionId, cursor | [Feature context](implementation/host-service.md#mechanisms) |
-| [`startHost.handle`](../../src/server/http.ts#L231) | Nested function | request, response | [Feature context](implementation/host-service.md#execution) |
-| [`parseLibraryLatestQuery`](../../src/server/http.ts#L154) | Function | | [Feature context](implementation/library.md#mechanisms) |
-  port = DEFAULT_PORT,
-  mode = "production",
-  dataDir = dataDirectory(mode),
-  now = Date.now,
-  sessions: sessionOptions,
-  eventHeartbeatMs,
-} | [Feature context](implementation/host-service.md#mechanisms) |
+| [`HostOptions`](../../src/server/http.ts#L37) | Interface |  | [Feature context](implementation/host-service.md#behavior) |
+| [`RunningHost`](../../src/server/http.ts#L54) | Interface |  | [Feature context](implementation/host-service.md#behavior) |
+| [`fail`](../../src/server/http.ts#L59) | Function | status, code, message | [Feature context](implementation/browser-access.md#mechanisms) |
+| [`browserRequest`](../../src/server/http.ts#L62) | Function | request, origin | [Feature context](implementation/browser-access.md#mechanisms) |
+| [`readJson`](../../src/server/http.ts#L72) | Function | request, limit | [Feature context](implementation/browser-access.md#mechanisms) |
+| [`HTTP_DIAGNOSTIC_CODES`](../../src/server/http.ts#L109) | Module value | Inferred from initializer | [Feature context](implementation/host-service.md#mechanisms) |
+| [`send`](../../src/server/http.ts#L133) | Function | response, status, body | [Feature context](implementation/browser-access.md#mechanisms) |
+| [`parseHistoryCursor`](../../src/server/http.ts#L148) | Function | query | [Feature context](implementation/browser-access.md#mechanisms) |
+| [`startHost`](../../src/server/http.ts#L179) | Function | options | [Feature context](implementation/host-service.md#mechanisms) |
+| [`startHost.openEventStream`](../../src/server/http.ts#L216) | Nested function | response, sessionId, cursor | [Feature context](implementation/host-service.md#mechanisms) |
+| [`startHost.handle`](../../src/server/http.ts#L242) | Nested function | request, response | [Feature context](implementation/host-service.md#execution) |
+| [`parseLibraryLatestQuery`](../../src/server/http.ts#L162) | Function | | [Feature context](implementation/library.md#mechanisms) |
+| [`readingPreparationIntervalMs`](../../src/server/http.ts#L35) | Module value |  | [Feature context](implementation/library.md#host-preparation) |
 
 ## src/server/session-discovery.ts
 
@@ -3023,7 +3031,7 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`registerReading`](../../src/reading/index.ts#L7) | Function | pi, root | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReading`](../../src/reading/index.ts#L7) | Function | pi, root, options | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/library/index.ts
 
@@ -3104,14 +3112,15 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`savedReferences`](../../src/reading/pi/tools.ts#L24) | Function | items | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools`](../../src/reading/pi/tools.ts#L28) | Function | pi, root | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute`](../../src/reading/pi/tools.ts#L93) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (2)`](../../src/reading/pi/tools.ts#L144) | Method | _toolCallId, params, signal, _onUpdate, ctx | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (3)`](../../src/reading/pi/tools.ts#L218) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (4)`](../../src/reading/pi/tools.ts#L257) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`registerReadingTools.execute (5)`](../../src/reading/pi/tools.ts#L287) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
-| [`safeError`](../../src/reading/pi/tools.ts#L303) | Function | error | [Feature context](implementation/library.md#domain-processing) |
+| [`savedReferences`](../../src/reading/pi/tools.ts#L27) | Function | items | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools`](../../src/reading/pi/tools.ts#L31) | Function | pi, root, options | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute`](../../src/reading/pi/tools.ts#L100) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (2)`](../../src/reading/pi/tools.ts#L167) | Method | _toolCallId, params, signal, _onUpdate, ctx | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (3)`](../../src/reading/pi/tools.ts#L243) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (4)`](../../src/reading/pi/tools.ts#L282) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`registerReadingTools.execute (5)`](../../src/reading/pi/tools.ts#L312) | Method | _toolCallId, params, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`safeError`](../../src/reading/pi/tools.ts#L328) | Function | error | [Feature context](implementation/library.md#domain-processing) |
+| [`ReadingOptions`](../../src/reading/pi/tools.ts#L25) | Type alias |  | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/pi/web-tools.ts
 
@@ -3163,10 +3172,10 @@ Indexed **52 source files** and **738 callable explanations**.
 | [`isRecord`](../../src/reading/reading/sources.ts#L22) | Function | | [Feature context](implementation/library.md#domain-processing) |
 | [`sourceList`](../../src/reading/reading/sources.ts#L26) | Function | | [Feature context](implementation/library.md#domain-processing) |
 | [`freshDefaults`](../../src/reading/reading/sources.ts#L68) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`readSources`](../../src/reading/reading/sources.ts#L73) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`readSources`](../../src/reading/reading/sources.ts#L73) | Function | root, signal | [Feature context](implementation/library.md#domain-processing) |
 | [`writeSources`](../../src/reading/reading/sources.ts#L93) | Function | | [Feature context](implementation/library.md#domain-processing) |
 | [`updateSources`](../../src/reading/reading/sources.ts#L118) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`addSource`](../../src/reading/reading/sources.ts#L145) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`addSource`](../../src/reading/reading/sources.ts#L145) | Function | root, input, signal, initialize | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/sources/feed-discovery.ts
 
@@ -3240,18 +3249,26 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`sourceError`](../../src/reading/sources/prepare.ts#L41) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`isCancellation`](../../src/reading/sources/prepare.ts#L45) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`cancel`](../../src/reading/sources/prepare.ts#L52) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`entryIssueStrings`](../../src/reading/sources/prepare.ts#L56) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`retryDelay`](../../src/reading/sources/prepare.ts#L60) | Function | stage | [Feature context](implementation/library.md#domain-processing) |
-| [`feedBackoff`](../../src/reading/sources/prepare.ts#L64) | Function | prepared | [Feature context](implementation/library.md#domain-processing) |
-| [`issuesAfterFailure`](../../src/reading/sources/prepare.ts#L74) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`previousSnapshotIssue`](../../src/reading/sources/prepare.ts#L85) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`partialSnapshotIssues`](../../src/reading/sources/prepare.ts#L89) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`saveRequest`](../../src/reading/sources/prepare.ts#L97) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`prepareOne`](../../src/reading/sources/prepare.ts#L118) | Function | | [Feature context](implementation/library.md#domain-processing) |
-| [`prepareSources`](../../src/reading/sources/prepare.ts#L274) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`sourceError`](../../src/reading/sources/prepare.ts#L45) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`isCancellation`](../../src/reading/sources/prepare.ts#L49) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`cancel`](../../src/reading/sources/prepare.ts#L56) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`entryIssueStrings`](../../src/reading/sources/prepare.ts#L60) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`retryDelay`](../../src/reading/sources/prepare.ts#L64) | Function | stage | [Feature context](implementation/library.md#domain-processing) |
+| [`feedBackoff`](../../src/reading/sources/prepare.ts#L68) | Function | prepared | [Feature context](implementation/library.md#domain-processing) |
+| [`issuesAfterFailure`](../../src/reading/sources/prepare.ts#L78) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`previousSnapshotIssue`](../../src/reading/sources/prepare.ts#L89) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`partialSnapshotIssues`](../../src/reading/sources/prepare.ts#L93) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`saveRequest`](../../src/reading/sources/prepare.ts#L101) | Function | | [Feature context](implementation/library.md#domain-processing) |
+| [`prepareOne`](../../src/reading/sources/prepare.ts#L164) | Function | library, source, attemptedAt, signal, ttlMs | [Feature context](implementation/library.md#domain-processing) |
+| [`prepareSources`](../../src/reading/sources/prepare.ts#L337) | Function | library, sources, signal, now | [Feature context](implementation/library.md#domain-processing) |
+| [`sourcePreparationTtlMs`](../../src/reading/sources/prepare.ts#L19) | Module value |  | [Feature context](implementation/library.md#host-preparation) |
+| [`FeedResult`](../../src/reading/sources/prepare.ts#L41) | Type alias |  | [Feature context](implementation/library.md#domain-processing) |
+| [`DuePreparationOptions`](../../src/reading/sources/prepare.ts#L43) | Type alias |  | [Feature context](implementation/library.md#host-preparation) |
+| [`savedFeed`](../../src/reading/sources/prepare.ts#L122) | Function | source, prepared | [Feature context](implementation/library.md#domain-processing) |
+| [`saveFetchedSource`](../../src/reading/sources/prepare.ts#L136) | Function | library, sourceId, url, fetched, attemptedAt, signal | [Feature context](implementation/library.md#domain-processing) |
+| [`collectPreparations`](../../src/reading/sources/prepare.ts#L300) | Function | sources, visit, signal | [Feature context](implementation/library.md#host-preparation) |
+| [`prepareDueSources`](../../src/reading/sources/prepare.ts#L354) | Function | library, sources, options, signal | [Feature context](implementation/library.md#host-preparation) |
+| [`readPreparedSources`](../../src/reading/sources/prepare.ts#L372) | Function | library, sources, signal | [Feature context](implementation/library.md#domain-processing) |
 
 ## src/reading/sources/types.ts
 

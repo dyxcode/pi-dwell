@@ -7,7 +7,11 @@ import { CurrentLibrary, CurrentLibraryError } from "../integrations/current.ts"
 import { type DistillStorage, openDistill } from "../integrations/distill.ts";
 import { type MemoryReader, MemoryReaderError, openMemoryReader } from "../integrations/memory.ts";
 import { prepareDataDirectory } from "../local/files.ts";
-import { dataDirectory, type HostMode } from "../local/paths.ts";
+import { dataDirectory, type HostMode, validateDataDirectory } from "../local/paths.ts";
+import { type ContentLibraryApi, openContentLibrary } from "../reading/library/index.ts";
+import { readSources } from "../reading/reading/sources.ts";
+import { prepareDueSources } from "../reading/sources/prepare.ts";
+import { BackgroundRunner } from "../scheduler/background.ts";
 import { SessionError, SessionService, type SessionServiceOptions } from "../sessions/service.ts";
 import type { LibraryLatestRequest } from "../shared/library.ts";
 import {
@@ -28,6 +32,8 @@ import { readBrowserOrigin, requestAccess } from "./access.ts";
 import { AccessError, LocalAuth } from "./auth.ts";
 import { createSseConnection, type SseConnection, SseStartError } from "./sse.ts";
 
+const readingPreparationIntervalMs = 15 * 60_000;
+
 export interface HostOptions {
   /** Internal embedding/test seam. The public CLI always uses DEFAULT_PORT. */
   port?: number;
@@ -42,6 +48,8 @@ export interface HostOptions {
     memory?: typeof openMemoryReader;
     library?: typeof CurrentLibrary.open;
   };
+  /** Internal embedding/test seam; disable or inject the Reading pass independently of Web reads. */
+  readingPreparation?: false | { intervalMs?: number; prepare?: typeof prepareDueSources };
 }
 export interface RunningHost {
   url: string;
@@ -176,6 +184,7 @@ export async function startHost({
   sessions: sessionOptions,
   eventHeartbeatMs,
   integrationOpeners,
+  readingPreparation,
 }: HostOptions = {}): Promise<RunningHost> {
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw new Error("Port must be an integer between 0 and 65535.");
@@ -193,6 +202,8 @@ export async function startHost({
   let sessions: SessionService | undefined;
   let distill: DistillStorage | undefined;
   let library: CurrentLibrary | undefined;
+  let readingStore: { root: string; api: ContentLibraryApi } | undefined;
+  let readingRunner: BackgroundRunner | undefined;
   let memory: MemoryReader | undefined;
   let memoryConfigured = false;
   let libraryConfigured = false;
@@ -761,6 +772,7 @@ export async function startHost({
       closing = (async () => {
         for (const stream of eventStreams) stream.close();
         server.closeAllConnections();
+        const stopReading = readingRunner?.stop();
         await Promise.all(active);
         try {
           await sessions?.shutdown();
@@ -774,10 +786,15 @@ export async function startHost({
               try {
                 await library?.close();
               } finally {
-                await new Promise<void>((resolve, reject) =>
-                  server.close((error) => (error ? reject(error) : resolve())),
-                );
-                server.closeAllConnections();
+                try {
+                  await stopReading;
+                  await readingStore?.api.close();
+                } finally {
+                  await new Promise<void>((resolve, reject) =>
+                    server.close((error) => (error ? reject(error) : resolve())),
+                  );
+                  server.closeAllConnections();
+                }
               }
             }
           }
@@ -823,6 +840,25 @@ export async function startHost({
         ...(library ? { reading: library.root } : {}),
       },
     });
+    if (integrations.current && readingPreparation !== false) {
+      const configuredRoot = integrations.current.root;
+      const projectedRoot = library?.root;
+      const prepare = readingPreparation?.prepare ?? prepareDueSources;
+      readingRunner = new BackgroundRunner(
+        readingPreparation?.intervalMs ?? readingPreparationIntervalMs,
+        async (signal) => {
+          if (!readingStore) {
+            const root = projectedRoot ?? (await validateDataDirectory(configuredRoot));
+            if (signal.aborted) return;
+            readingStore = { root, api: openContentLibrary({ root }) };
+          }
+          const sources = await readSources(readingStore.root, signal);
+          await prepare(readingStore.api, sources, { now: now() }, signal);
+        },
+        () => console.error(JSON.stringify({ event: "reading_preparation_failed" })),
+      );
+      readingRunner.start();
+    }
   } catch (error) {
     await close();
     throw error;

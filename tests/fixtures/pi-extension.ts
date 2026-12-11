@@ -41,6 +41,14 @@ const compositionTools = new Map<
     },
   ],
   [
+    "composition add reading source",
+    {
+      name: "current_source_add",
+      input: { name: "New fixture", url: "https://feeds.example.test/new.xml" },
+      search: "add subscribe rss atom feed source",
+    },
+  ],
+  [
     "composition web",
     {
       name: "current_web_read",

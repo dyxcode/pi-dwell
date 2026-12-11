@@ -618,7 +618,7 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 - [an unavailable configured Current store leaves Dwell running](../../tests/library-http.test.ts#L180)
 - [malformed integration configuration prevents host startup](../../tests/library-http.test.ts#L206)
 - [a Current close failure still closes the host listener](../../tests/library-http.test.ts#L222)
-- [Web Library reads a committed v5 snapshot while a feed writer holds a transaction](../../tests/library-http.test.ts#L261)
+- [Web Library reads a committed v5 snapshot while a feed writer holds a transaction](../../tests/library-http.test.ts#L262)
 
 ## tests/library-references.test.ts
 
@@ -678,12 +678,23 @@ Four configurations: standalone, Distill only, Current only, and both. Covers na
 - [ranking signals are a read-only view of v5 history, with one vote per item](../../tests/reading/library/store.test.mjs#L66)
 - [a shared adapter serves reads while its writers are queued on a SQLite lock](../../tests/reading/library/store.test.mjs#L663)
 
+## tests/reading-background.test.ts
+
+[Open source](../../tests/reading-background.test.ts)
+
+- [the configured Host prepares Reading with zero sessions and keeps fresh sources local on later ticks](../../tests/reading-background.test.ts#L135)
+- [a failed background tick leaves the Host alive; later ticks do not overlap and close aborts the feed](../../tests/reading-background.test.ts#L155)
+- [two hosted Pi sessions consume the shared prepared snapshot without fetching](../../tests/reading-background.test.ts#L202)
+
 ## tests/reading/sources/prepare.test.mjs
 
 [Open source](../../tests/reading/sources/prepare.test.mjs)
 
-- [failed refresh keeps the last successful snapshot](../../tests/reading/sources/prepare.test.mjs#L128)
-- [failure cooldown doubles to a one-hour cap without holding back a healthy source](../../tests/reading/sources/prepare.test.mjs#L232)
+- [failed refresh keeps the last successful snapshot](../../tests/reading/sources/prepare.test.mjs#L131)
+- [failure cooldown doubles to a one-hour cap without holding back a healthy source](../../tests/reading/sources/prepare.test.mjs#L235)
+- [due preparation refreshes enabled missing or stale sources and reuses fresh snapshots](../../tests/reading/sources/prepare.test.mjs#L283)
+- [due preparation honors cooldown independently of TTL and offline reads do not touch the database state](../../tests/reading/sources/prepare.test.mjs#L319)
+- [due preparation cancels a live group without recording failure or starting the next group](../../tests/reading/sources/prepare.test.mjs#L382)
 
 ## tests/reading/web/arxiv.test.mjs
 

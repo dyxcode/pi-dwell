@@ -99,6 +99,7 @@ try {
     "src/server/http.ts",
     "src/server/access.ts",
     "src/server/sse.ts",
+    "src/scheduler/background.ts",
     "src/runtime/pi-process.ts",
     "src/runtime/pi-rpc.ts",
     "src/runtime/pi-history.ts",

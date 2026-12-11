@@ -758,6 +758,18 @@
 
 四个配置组合：standalone、Distill only、Current only、both。覆盖 native turn、history、shared name、restart、exact-version reference、Pi context 保持独立，以及 source-read/child reservation 的释放。
 
+## tests/memory/integration/consolidation-store.test.mjs
+
+[打开源码](../../../../tests/memory/integration/consolidation-store.test.mjs)
+
+- [空库直接初始化为与生产一致的 v16 schema](../../../../tests/memory/integration/consolidation-store.test.mjs#L67)
+- [v16 初始化失败时，schema 和版本号一并回滚](../../../../tests/memory/integration/consolidation-store.test.mjs#L86)
+- [打开已有数据的 v16 库不改写文件，随后仍可写入](../../../../tests/memory/integration/consolidation-store.test.mjs#L103)
+- [拒绝所有非空旧库及所有未来版本，不写入原库](../../../../tests/memory/integration/consolidation-store.test.mjs#L122)
+- [拒绝包含未知对象的 v16 库并保留数据](../../../../tests/memory/integration/consolidation-store.test.mjs#L689)
+- [v16 的来源注册表补录可跨重开分批继续](../../../../tests/memory/integration/source-backfill.test.mjs#L53)
+- [v16 调度补录可跨重开继续，分批找全待处理工作](../../../../tests/memory/integration/distill-scheduling.test.mjs#L447)
+
 ## tests/memory/integration/memory-rpc-tools.test.mjs
 
 [查看源码](../../../../tests/memory/integration/memory-rpc-tools.test.mjs)

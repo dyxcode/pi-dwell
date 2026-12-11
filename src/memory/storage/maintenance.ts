@@ -427,7 +427,7 @@ export class MetadataMaintenance {
     );
   }
 
-  backfillInTransaction(limit: number): boolean {
+  private backfillInTransaction(limit: number): boolean {
     const state = this.connection.database
       .prepare("SELECT phase, cursor_row FROM source_backfill WHERE singleton = 1")
       .get();

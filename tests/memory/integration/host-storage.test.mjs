@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { openHostStorageV1 } from "../../../src/memory/host-storage.ts";
 import { SQLiteMemoryStore } from "../../../src/memory/storage/store.ts";
-import { SOURCE_COVERAGE_SCHEMAS } from "../../../src/memory/storage/coverage.ts";
 
-test("schema v13 migration preserves opening and attached host uses", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "pi-distill-host-storage-migration-"));
+test("reopening a v16 host store preserves opening and attached host uses", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "pi-distill-host-storage-reopen-"));
   const databasePath = join(directory, "memory.sqlite");
   t.after(() => rm(directory, { recursive: true, force: true }));
 
@@ -35,48 +33,9 @@ test("schema v13 migration preserves opening and attached host uses", async (t) 
   assert.deepEqual(before.find(({ id }) => id === attached.id)?.child, child);
   storage.close();
 
-  const database = new DatabaseSync(databasePath);
-  database.exec(
-    "DROP INDEX host_session_uses_by_file; " +
-      "DROP INDEX host_session_uses_by_session; " +
-      "ALTER TABLE host_session_uses RENAME TO host_session_uses_v14; " +
-      "CREATE TABLE host_session_uses (" +
-      "id TEXT PRIMARY KEY NOT NULL, " +
-      "session_id TEXT NOT NULL, " +
-      "session_file TEXT NOT NULL, " +
-      "cwd TEXT NOT NULL, " +
-      "source_generation TEXT, " +
-      "owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), " +
-      "created_at INTEGER NOT NULL CHECK (created_at >= 0), " +
-      "state TEXT NOT NULL CHECK (state IN ('opening', 'attached')), " +
-      "child_pid INTEGER CHECK (child_pid IS NULL OR child_pid > 0), " +
-      "child_token TEXT, " +
-      "CHECK ((state = 'opening' AND child_pid IS NULL AND child_token IS NULL) OR " +
-      "(state = 'attached' AND child_pid IS NOT NULL AND child_token IS NOT NULL))" +
-      ") STRICT; " +
-      "INSERT INTO host_session_uses " +
-      "SELECT id, session_id, session_file, cwd, source_generation, owner_pid, created_at, state, child_pid, child_token " +
-      "FROM host_session_uses_v14; " +
-      "DROP TABLE host_session_uses_v14; " +
-      "CREATE INDEX host_session_uses_by_file ON host_session_uses (session_file, id); " +
-      "CREATE INDEX host_session_uses_by_session ON host_session_uses (session_id, id); " +
-      SOURCE_COVERAGE_SCHEMAS.filter((s) => s.name.startsWith("source_fence_session_usages_"))
-        .map((s) => `DROP TRIGGER IF EXISTS ${s.name}; `)
-        .join("") +
-      "DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; CREATE INDEX usages_source ON session_usages (session_file); " +
-      SOURCE_COVERAGE_SCHEMAS.filter((s) => s.name.startsWith("source_fence_session_usages_"))
-        .map((s) => `${s.sql}; `)
-        .join("") +
-      "DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT; PRAGMA user_version = 13",
-  );
-  database.close();
-
-  const migrated = openHostStorageV1(databasePath);
-  t.after(() => migrated.close());
-  const version = new DatabaseSync(databasePath);
-  assert.equal(version.prepare("PRAGMA user_version").get().user_version, 16);
-  version.close();
-  assert.deepEqual([...migrated.listPendingHostUses()].sort(byId), before);
+  const reopened = openHostStorageV1(databasePath);
+  t.after(() => reopened.close());
+  assert.deepEqual([...reopened.listPendingHostUses()].sort(byId), before);
 });
 
 test("per-session source access isolates distinct sessions and allows shared reads", async (t) => {
@@ -272,46 +231,4 @@ test("durable host workspace holds survive restart, block retention and child sh
     true,
     "explicit close supersedes exited owners' interruption protection",
   );
-});
-
-test("schema v15 database migrates cleanly to v16 while preserving existing data", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "pi-distill-v15-migration-"));
-  const databasePath = join(directory, "memory.sqlite");
-  t.after(() => rm(directory, { recursive: true, force: true }));
-
-  const initial = new SQLiteMemoryStore(databasePath);
-  initial.save({
-    id: "v15-keep",
-    content: "Survives v15 to v16 migration.",
-    createdAt: "2026-11-25T00:00:00.000Z",
-  });
-  initial.close();
-
-  const raw = new DatabaseSync(databasePath);
-  raw.exec(
-    SOURCE_COVERAGE_SCHEMAS.filter((s) => s.name.startsWith("source_fence_session_usages_"))
-      .map((s) => `DROP TRIGGER IF EXISTS ${s.name}; `)
-      .join("") +
-      "DROP INDEX IF EXISTS usages_source; " +
-      "ALTER TABLE session_usages RENAME TO session_usages_v16; " +
-      "CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; " +
-      "INSERT INTO session_usages SELECT * FROM session_usages_v16; " +
-      "DROP TABLE session_usages_v16; " +
-      "CREATE INDEX usages_source ON session_usages (session_file); " +
-      SOURCE_COVERAGE_SCHEMAS.filter((s) => s.name.startsWith("source_fence_session_usages_"))
-        .map((s) => `${s.sql}; `)
-        .join("") +
-      "DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; " +
-      "PRAGMA user_version = 15",
-  );
-  raw.close();
-
-  const migrated = openHostStorageV1(databasePath);
-  t.after(() => migrated.close());
-  const check = new DatabaseSync(databasePath);
-  assert.equal(check.prepare("PRAGMA user_version").get().user_version, 16);
-  check.close();
-  const store = new SQLiteMemoryStore(databasePath);
-  t.after(() => store.close());
-  assert.equal(store.get("v15-keep")?.content, "Survives v15 to v16 migration.");
 });

@@ -109,48 +109,10 @@ test("metadata changes after intent prevent any filesystem mutation", async (t) 
   a.releaseSourceAccess(access);
 });
 
-test("v5 migration preserves pending work and memories while rebuilding source discovery", async (t) => {
-  const { a, b, task, path } = await fixture(t);
-  a.save({ id: "keep", content: "Keep this memory.", createdAt: "2026-10-23T00:00:00.000Z" });
-  const { DatabaseSync } = await import("node:sqlite");
-  a.close();
-  b.close();
-  const raw = new DatabaseSync(path);
-  raw.exec(`
-  PRAGMA foreign_keys = OFF;
-  DROP INDEX IF EXISTS memory_origins_evidence; DROP INDEX IF EXISTS session_deletions_generation;
-  DROP TABLE memory_origins; CREATE TABLE memory_origins (memory_id TEXT PRIMARY KEY NOT NULL, job_id TEXT NOT NULL, revision INTEGER NOT NULL) STRICT;
-  DROP TABLE consolidation_progress; CREATE TABLE consolidation_progress (source_key TEXT PRIMARY KEY NOT NULL, job_id TEXT NOT NULL, processed_at INTEGER NOT NULL) STRICT;
-  DROP TABLE session_deletions; CREATE TABLE session_deletions (session_file TEXT PRIMARY KEY NOT NULL, session_id TEXT NOT NULL, intent_id TEXT NOT NULL, file_version TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('deleting', 'complete'))) STRICT;
-  DROP TABLE memory_evidence; DROP TABLE metadata_gc_state; DROP TRIGGER source_fence_session_observations_insert; DROP TRIGGER source_fence_session_observations_update; DROP TRIGGER source_fence_session_observations_delete; DROP TRIGGER source_fence_session_usages_insert; DROP TRIGGER source_fence_session_usages_update; DROP TRIGGER source_fence_session_usages_delete; DROP TRIGGER source_fence_consolidation_jobs_insert; DROP TRIGGER source_fence_consolidation_jobs_update; DROP TRIGGER source_fence_consolidation_jobs_delete; DROP TRIGGER source_fence_distill_triggers_insert; DROP TRIGGER source_fence_distill_triggers_update; DROP TRIGGER source_fence_distill_triggers_delete; DROP TRIGGER source_fence_clean_tasks_insert; DROP TRIGGER source_fence_clean_tasks_update; DROP TRIGGER source_fence_clean_tasks_delete; DROP INDEX source_index_parents; DROP INDEX distill_schedule_probe; DROP INDEX jobs_session_status; DROP INDEX triggers_session_status; DROP TABLE distill_schedule; DROP TABLE distill_schedule_state; DROP TABLE source_coverage; DROP TABLE source_fences; DROP TABLE source_derived_gc; DROP TABLE source_view_parts; DROP TABLE source_view_edits; DROP TABLE source_view_entries; DROP TABLE source_preparation; DROP TABLE source_views; DROP TABLE source_index_entries; DROP TABLE source_index_files; DROP TABLE distill_failures; DROP TABLE host_session_uses;
-  DROP INDEX clean_source; DROP INDEX jobs_source_status; DROP INDEX observations_source;
-  DROP INDEX triggers_source_status; DROP INDEX trigger_links_job; DROP INDEX usages_source;
-  DROP INDEX managed_sources_header; DROP INDEX managed_sources_page; DROP INDEX managed_sources_parent;
-  DROP INDEX managed_sources_path_session; DROP INDEX managed_sources_physical; DROP INDEX managed_sources_session_id;
-  DROP TABLE source_backfill; DROP TABLE managed_sources;
-  DROP TABLE source_registry_cursors; DROP TABLE source_registry_state;
-  DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP TRIGGER IF EXISTS source_fence_session_usages_insert; DROP TRIGGER IF EXISTS source_fence_session_usages_update; DROP TRIGGER IF EXISTS source_fence_session_usages_delete; DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT;
-  PRAGMA user_version = 5;
- `);
-  raw.close();
-  const upgraded = new SQLiteMemoryStore(path);
-  try {
-    assert.equal(upgraded.get("keep").content, "Keep this memory.");
-    assert.equal(upgraded.listCleanTasks({ limit: 10 }).items[0].id, task.id);
-    assert.equal(upgraded.sources.get(task.sessionFile, task.sessionId).headerState, "unknown");
-    assert.deepEqual(upgraded.listKnownSessionFiles(), [task.sessionFile]);
-    const access = upgraded.acquireSourceAccess(task.sessionFile, "delete");
-    assert.ok(access);
-    upgraded.releaseSourceAccess(access);
-  } finally {
-    upgraded.close();
-  }
-});
-
-test("v6 migration binds a completed deletion receipt to its existing source generation", async (t) => {
+test("a completed deletion receipt retains its source generation on reopen", async (t) => {
   const { a, b, task, path } = await fixture(t);
   const expectedGeneration = a.sources.get(task.sessionFile, task.sessionId).generation;
-  const owner = "legacy-delete-owner";
+  const owner = "delete-owner";
   const access = a.acquireSourceAccess(task.sessionFile, "delete");
   assert.ok(access);
   assert.equal(a.claimCleanTask(task.id, owner, Date.now(), 60_000), true);
@@ -163,50 +125,18 @@ test("v6 migration binds a completed deletion receipt to its existing source gen
   a.close();
   b.close();
 
-  const { DatabaseSync } = await import("node:sqlite");
-  const raw = new DatabaseSync(path);
-  raw.exec("PRAGMA foreign_keys = OFF");
-  assert.equal(raw.prepare("SELECT COUNT(*) AS count FROM memory_origins").get().count, 0);
-  assert.equal(raw.prepare("SELECT COUNT(*) AS count FROM consolidation_progress").get().count, 0);
-  const receipts = raw
-    .prepare("SELECT session_file,session_id,intent_id,file_version,state FROM session_deletions")
-    .all();
-  raw.exec(`
-  DROP INDEX IF EXISTS memory_origins_evidence; DROP INDEX IF EXISTS session_deletions_generation;
-  DROP TABLE memory_origins; CREATE TABLE memory_origins (memory_id TEXT PRIMARY KEY NOT NULL, job_id TEXT NOT NULL, revision INTEGER NOT NULL) STRICT;
-  DROP TABLE consolidation_progress; CREATE TABLE consolidation_progress (source_key TEXT PRIMARY KEY NOT NULL, job_id TEXT NOT NULL, processed_at INTEGER NOT NULL) STRICT;
-  DROP TABLE session_deletions; CREATE TABLE session_deletions (session_file TEXT PRIMARY KEY NOT NULL, session_id TEXT NOT NULL, intent_id TEXT NOT NULL, file_version TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('deleting', 'complete'))) STRICT;
-  DROP TABLE memory_evidence; DROP TABLE metadata_gc_state; DROP TRIGGER source_fence_session_observations_insert; DROP TRIGGER source_fence_session_observations_update; DROP TRIGGER source_fence_session_observations_delete; DROP TRIGGER source_fence_session_usages_insert; DROP TRIGGER source_fence_session_usages_update; DROP TRIGGER source_fence_session_usages_delete; DROP TRIGGER source_fence_consolidation_jobs_insert; DROP TRIGGER source_fence_consolidation_jobs_update; DROP TRIGGER source_fence_consolidation_jobs_delete; DROP TRIGGER source_fence_distill_triggers_insert; DROP TRIGGER source_fence_distill_triggers_update; DROP TRIGGER source_fence_distill_triggers_delete; DROP TRIGGER source_fence_clean_tasks_insert; DROP TRIGGER source_fence_clean_tasks_update; DROP TRIGGER source_fence_clean_tasks_delete; DROP INDEX source_index_parents; DROP INDEX distill_schedule_probe; DROP INDEX jobs_session_status; DROP INDEX triggers_session_status; DROP TABLE distill_schedule; DROP TABLE distill_schedule_state; DROP TABLE source_coverage; DROP TABLE source_fences; DROP TABLE source_derived_gc; DROP TABLE source_view_parts; DROP TABLE source_view_edits; DROP TABLE source_view_entries; DROP TABLE source_preparation; DROP TABLE source_views; DROP TABLE source_index_entries; DROP TABLE source_index_files; DROP TABLE distill_failures; DROP TABLE host_session_uses;
-  DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP TRIGGER IF EXISTS source_fence_session_usages_insert; DROP TRIGGER IF EXISTS source_fence_session_usages_update; DROP TRIGGER IF EXISTS source_fence_session_usages_delete; DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; CREATE INDEX usages_source ON session_usages (session_file); DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT;
-  PRAGMA user_version = 6;
- `);
-  const insert = raw.prepare("INSERT INTO session_deletions VALUES (?, ?, ?, ?, ?)");
-  for (const receipt of receipts)
-    insert.run(
-      receipt.session_file,
-      receipt.session_id,
-      receipt.intent_id,
-      receipt.file_version,
-      receipt.state,
-    );
-  raw.close();
-
-  const upgraded = new SQLiteMemoryStore(path);
+  const reopened = new SQLiteMemoryStore(path);
   try {
-    const receipt = upgraded.getDeletion(task.sessionFile);
+    const receipt = reopened.getDeletion(task.sessionFile);
     assert.equal(receipt.state, "complete");
     assert.equal(receipt.sessionId, task.sessionId);
+    assert.equal(receipt.sourceGeneration, expectedGeneration);
     assert.equal(
-      receipt.sourceGeneration,
-      expectedGeneration,
-      "the migration resolves the existing generation before any metadata can be reclaimed",
-    );
-    assert.equal(
-      upgraded.sources.get(task.sessionFile, task.sessionId).generation,
+      reopened.sources.get(task.sessionFile, task.sessionId).generation,
       expectedGeneration,
     );
-    assert.equal(upgraded.sources.get(task.sessionFile, task.sessionId).deleted, true);
+    assert.equal(reopened.sources.get(task.sessionFile, task.sessionId).deleted, true);
   } finally {
-    upgraded.close();
+    reopened.close();
   }
 });

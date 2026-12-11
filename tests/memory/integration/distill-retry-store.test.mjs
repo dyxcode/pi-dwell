@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { SQLiteMemoryStore } from "../../../src/memory/storage/store.ts";
 
@@ -704,33 +703,4 @@ test("cancelling a failed unconfirmed candidate also removes its failure metadat
   assert.equal(store.cancelCompactionTrigger(source.id), true);
   assert.equal(store.readDistillFailure("trigger", source.id), undefined);
   assert.equal(store.readDistillTrigger(source.id), undefined);
-});
-
-test("opening a v7 database preserves memories and pending distillation work during migration to the current schema", async (t) => {
-  const f = await fixture(t);
-  const store = f.open();
-  const source = trigger("v7-pending");
-  store.save({
-    id: "preserved-memory",
-    content: "Synthetic retained memory.",
-    createdAt: "2026-10-23T00:00:00.000Z",
-  });
-  store.enqueueDistillTrigger(source);
-  store.close();
-
-  const raw = new DatabaseSync(f.path);
-  raw.exec(
-    "DROP TRIGGER source_fence_session_observations_insert; DROP TRIGGER source_fence_session_observations_update; DROP TRIGGER source_fence_session_observations_delete; DROP TRIGGER source_fence_session_usages_insert; DROP TRIGGER source_fence_session_usages_update; DROP TRIGGER source_fence_session_usages_delete; DROP TRIGGER source_fence_consolidation_jobs_insert; DROP TRIGGER source_fence_consolidation_jobs_update; DROP TRIGGER source_fence_consolidation_jobs_delete; DROP TRIGGER source_fence_distill_triggers_insert; DROP TRIGGER source_fence_distill_triggers_update; DROP TRIGGER source_fence_distill_triggers_delete; DROP TRIGGER source_fence_clean_tasks_insert; DROP TRIGGER source_fence_clean_tasks_update; DROP TRIGGER source_fence_clean_tasks_delete; DROP INDEX source_index_parents; DROP INDEX distill_schedule_probe; DROP INDEX jobs_session_status; DROP INDEX triggers_session_status; DROP TABLE distill_schedule; DROP TABLE distill_schedule_state; DROP TABLE source_coverage; DROP TABLE source_fences; DROP TABLE source_derived_gc; DROP TABLE source_view_parts; DROP TABLE source_view_edits; DROP TABLE source_view_entries; DROP TABLE source_preparation; DROP TABLE source_views; DROP TABLE source_index_entries; DROP TABLE source_index_files; DROP TABLE distill_failures; DROP TABLE host_session_uses; DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP TRIGGER IF EXISTS source_fence_session_usages_insert; DROP TRIGGER IF EXISTS source_fence_session_usages_update; DROP TRIGGER IF EXISTS source_fence_session_usages_delete; DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; CREATE INDEX usages_source ON session_usages (session_file); DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT; PRAGMA user_version = 7",
-  );
-  raw.close();
-
-  const migrated = f.open();
-  const check = new DatabaseSync(f.path);
-  try {
-    assert.equal(check.prepare("PRAGMA user_version").get().user_version, 16);
-  } finally {
-    check.close();
-  }
-  assert.equal(migrated.get("preserved-memory")?.content, "Synthetic retained memory.");
-  assert.equal(migrated.listDistillTriggers({ limit: 10 }).items[0]?.status, "pending");
 });

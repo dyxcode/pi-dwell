@@ -350,69 +350,26 @@ test("a newer clean intent fences a running assessment and waiting tasks can be 
   assert.equal(store.claimCleanTask(first.id, "next-owner", 21, 100), true);
 });
 
-test("legacy consolidation completion enqueues cleanup and v3 migration preserves existing records", async (t) => {
+test("v16 resumes an existing job lease and reconciles missing legacy cleanup after reopening", async (t) => {
   const f = await fixture(t);
-  const legacy = new DatabaseSync(f.path);
-  legacy.exec(`
-    CREATE TABLE memories (id TEXT PRIMARY KEY NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL, revision INTEGER NOT NULL, updated_at TEXT NOT NULL) STRICT;
-    CREATE TABLE consolidation_jobs (id TEXT PRIMARY KEY NOT NULL, job_json TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending', 'complete')), lease_owner TEXT, lease_until INTEGER, CHECK ((lease_owner IS NULL AND lease_until IS NULL) OR (lease_owner IS NOT NULL AND lease_until IS NOT NULL))) STRICT;
-    CREATE TABLE consolidation_progress (source_key TEXT PRIMARY KEY NOT NULL, job_id TEXT NOT NULL, processed_at INTEGER NOT NULL) STRICT;
-    CREATE TABLE memory_origins (memory_id TEXT PRIMARY KEY NOT NULL, job_id TEXT NOT NULL, revision INTEGER NOT NULL) STRICT;
-    CREATE TABLE session_observations (session_id TEXT PRIMARY KEY NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL, captured INTEGER NOT NULL DEFAULT 0 CHECK (captured IN (0, 1))) STRICT;
-    CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT;
-    PRAGMA user_version = 3;
-  `);
+  const initial = f.open();
   const completed = job("legacy-complete", "legacy:processed");
   const pending = job("legacy-pending", "legacy:pending");
-  legacy
-    .prepare("INSERT INTO memories VALUES (?, ?, ?, ?, ?)")
-    .run(
-      "legacy-memory",
-      "Preserved memory",
-      "2026-10-20T00:00:00.000Z",
-      1,
-      "2026-10-20T00:00:00.000Z",
-    );
-  legacy
-    .prepare("INSERT INTO consolidation_jobs VALUES (?, ?, 'complete', NULL, NULL)")
-    .run(completed.id, JSON.stringify(completed));
-  legacy
-    .prepare("INSERT INTO consolidation_jobs VALUES (?, ?, 'pending', ?, ?)")
-    .run(pending.id, JSON.stringify(pending), "old-owner", 9_999);
-  legacy
-    .prepare("INSERT INTO consolidation_progress VALUES (?, ?, ?)")
-    .run(completed.sourceKeys[0], completed.id, 123);
-  legacy
-    .prepare("INSERT INTO memory_origins VALUES (?, ?, ?)")
-    .run("legacy-memory", completed.id, 1);
-  legacy
-    .prepare("INSERT INTO session_observations VALUES (?, ?, ?, ?, ?, ?)")
-    .run("observed", join(f.root, "observed.jsonl"), f.root, "leaf", 99, 0);
-  legacy
-    .prepare("INSERT INTO session_usages VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(
-      "owner",
-      "process-token",
-      "observed",
-      join(f.root, "observed.jsonl"),
-      f.root,
-      "leaf",
-      99,
-      "active",
-    );
-  legacy.close();
-
+  initial.enqueueConsolidation(completed);
+  assert.equal(initial.claimConsolidation(completed.id, "worker", 90, 20), true);
+  assert.equal(initial.commitConsolidation(commit(completed.id, "worker")), true);
+  initial.enqueueConsolidation(pending);
+  assert.equal(initial.claimConsolidation(pending.id, "old-owner", 9_000, 999), true);
+  initial.close();
+  const raw = new DatabaseSync(f.path);
+  // Model an existing v16 store with a completed job whose clean intent is absent.
+  raw.exec("DELETE FROM clean_tasks");
+  raw.close();
   const store = f.open();
-  const version = new DatabaseSync(f.path);
-  assert.equal(version.prepare("PRAGMA user_version").get().user_version, 16);
-  version.close();
-  assert.equal(store.get("legacy-memory").content, "Preserved memory");
-  assert.deepEqual(store.memoryOrigin("legacy-memory").sourceKeys, completed.sourceKeys);
   assert.deepEqual(store.listConsolidationJobs(), [pending]);
   assert.deepEqual(store.processedSources(completed.sourceKeys), completed.sourceKeys);
-  assert.equal(store.listSessionUsages()[0].state, "active");
 
-  const newTrigger = trigger("new-after-v3-migration");
+  const newTrigger = trigger("new-after-reopen");
   store.enqueueDistillTrigger(newTrigger);
   assert.equal(
     store.claimDistillTrigger({ workerId: "new-worker", now: 9_998, leaseMs: 50 }),

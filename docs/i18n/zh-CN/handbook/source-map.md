@@ -2620,10 +2620,8 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | [`parseConsolidationCommit`](../../../../src/memory/storage/evidence-validation.ts#L74) | Function | | [功能说明](implementation/memory.md#domain-processing) |
 | [`parsePersistedJobRow`](../../../../src/memory/storage/evidence-validation.ts#L159) | Function | | [功能说明](implementation/memory.md#domain-processing) |
 | [`parseMemoryOriginRow`](../../../../src/memory/storage/evidence-validation.ts#L203) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseMemoryOriginRowV6`](../../../../src/memory/storage/evidence-validation.ts#L215) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseProgressRow`](../../../../src/memory/storage/evidence-validation.ts#L227) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseProgressRowV6`](../../../../src/memory/storage/evidence-validation.ts#L237) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseEvidenceRow`](../../../../src/memory/storage/evidence-validation.ts#L253) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseProgressRow`](../../../../src/memory/storage/evidence-validation.ts#L215) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseEvidenceRow`](../../../../src/memory/storage/evidence-validation.ts#L225) | Function | | [功能说明](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/host-use-validation.ts
 
@@ -2744,19 +2742,19 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | [`RetentionTasks.recoverHostUse`](../../../../src/memory/storage/retention.ts#L662) | Method | | [功能说明](implementation/memory.md#domain-processing) |
 | [`RetentionTasks.parseSourceAccessRow`](../../../../src/memory/storage/retention.ts#L685) | Method | | [功能说明](implementation/memory.md#domain-processing) |
 | [`RetentionTasks.hasDeleteAccess`](../../../../src/memory/storage/retention.ts#L702) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.sourceAccess`](../../../../src/memory/storage/retention.ts#L717) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.scopeFilter`](../../../../src/memory/storage/retention.ts#L745) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.sourceRetentionState`](../../../../src/memory/storage/retention.ts#L779) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.retentionVersion`](../../../../src/memory/storage/retention.ts#L816) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.reconcileExitedSessionOwners`](../../../../src/memory/storage/retention.ts#L837) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.getDeletion`](../../../../src/memory/storage/retention.ts#L857) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.getCompletedDeletionFor`](../../../../src/memory/storage/retention.ts#L880) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.parseDeletionRow`](../../../../src/memory/storage/retention.ts#L908) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.deletionTask`](../../../../src/memory/storage/retention.ts#L939) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.prepareDeletion`](../../../../src/memory/storage/retention.ts#L962) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.finishDeletion`](../../../../src/memory/storage/retention.ts#L998) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.enqueueCleanTaskInTransaction`](../../../../src/memory/storage/retention.ts#L1032) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.cleanTaskItem`](../../../../src/memory/storage/retention.ts#L1074) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.validateSourceAccess`](../../../../src/memory/storage/retention.ts#L717) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.scopeFilter`](../../../../src/memory/storage/retention.ts#L727) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.sourceRetentionState`](../../../../src/memory/storage/retention.ts#L761) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.retentionVersion`](../../../../src/memory/storage/retention.ts#L798) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.reconcileExitedSessionOwners`](../../../../src/memory/storage/retention.ts#L819) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.getDeletion`](../../../../src/memory/storage/retention.ts#L839) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.getCompletedDeletionFor`](../../../../src/memory/storage/retention.ts#L848) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.parseDeletionRow`](../../../../src/memory/storage/retention.ts#L876) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.deletionTask`](../../../../src/memory/storage/retention.ts#L907) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.prepareDeletion`](../../../../src/memory/storage/retention.ts#L930) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.finishDeletion`](../../../../src/memory/storage/retention.ts#L966) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.enqueueCleanTaskInTransaction`](../../../../src/memory/storage/retention.ts#L1000) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.cleanTaskItem`](../../../../src/memory/storage/retention.ts#L1042) | Method | | [功能说明](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/schedule.ts
 
@@ -2788,21 +2786,12 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`SchemaManager.constructor`](../../../../src/memory/storage/schema.ts#L105) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.initializeSchema`](../../../../src/memory/storage/schema.ts#L110) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV14ToV15`](../../../../src/memory/storage/schema.ts#L248) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV15ToV16`](../../../../src/memory/storage/schema.ts#L263) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV13ToV14`](../../../../src/memory/storage/schema.ts#L290) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV6ToV7`](../../../../src/memory/storage/schema.ts#L314) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV7ToV8`](../../../../src/memory/storage/schema.ts#L444) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV3ToV4`](../../../../src/memory/storage/schema.ts#L454) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.createAuxiliaryTables`](../../../../src/memory/storage/schema.ts#L472) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.createTaskTables`](../../../../src/memory/storage/schema.ts#L480) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateLatestSchema`](../../../../src/memory/storage/schema.ts#L493) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateSchema`](../../../../src/memory/storage/schema.ts#L497) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateTable`](../../../../src/memory/storage/schema.ts#L766) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateMemoryRows`](../../../../src/memory/storage/schema.ts#L805) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateAllRows`](../../../../src/memory/storage/schema.ts#L812) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.constructor`](../../../../src/memory/storage/schema.ts#L229) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.initializeSchema`](../../../../src/memory/storage/schema.ts#L234) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.createBaseline`](../../../../src/memory/storage/schema.ts#L262) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateSchema`](../../../../src/memory/storage/schema.ts#L277) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateTable`](../../../../src/memory/storage/schema.ts#L301) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateMemoryRows`](../../../../src/memory/storage/schema.ts#L340) | Method | | [功能说明](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/session-validation.ts
 
@@ -2868,57 +2857,57 @@ Feature context: [Search and read Memory](implementation/memory.md)
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`textColumn`](../../../../src/memory/storage/source-registry.ts#L149) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`initializeSourceRegistry`](../../../../src/memory/storage/source-registry.ts#L170) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.constructor`](../../../../src/memory/storage/source-registry.ts#L197) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.register`](../../../../src/memory/storage/source-registry.ts#L217) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.recordHeader`](../../../../src/memory/storage/source-registry.ts#L249) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.markUnknown`](../../../../src/memory/storage/source-registry.ts#L314) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.setReserved`](../../../../src/memory/storage/source-registry.ts#L323) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.get`](../../../../src/memory/storage/source-registry.ts#L345) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.highWater`](../../../../src/memory/storage/source-registry.ts#L367) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.listPage`](../../../../src/memory/storage/source-registry.ts#L374) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.reverseDependencies`](../../../../src/memory/storage/source-registry.ts#L389) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.hasDependents`](../../../../src/memory/storage/source-registry.ts#L442) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.isTopologyComplete`](../../../../src/memory/storage/source-registry.ts#L484) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.topologyVersion`](../../../../src/memory/storage/source-registry.ts#L504) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.setBackfillComplete`](../../../../src/memory/storage/source-registry.ts#L516) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.readCursor`](../../../../src/memory/storage/source-registry.ts#L534) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.writeCursor`](../../../../src/memory/storage/source-registry.ts#L544) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.markDeleted`](../../../../src/memory/storage/source-registry.ts#L556) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#find`](../../../../src/memory/storage/source-registry.ts#L569) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#getByRowId`](../../../../src/memory/storage/source-registry.ts#L588) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#getByGeneration`](../../../../src/memory/storage/source-registry.ts#L597) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#readSource`](../../../../src/memory/storage/source-registry.ts#L605) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#decodeRow`](../../../../src/memory/storage/source-registry.ts#L609) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#markUnknownRow`](../../../../src/memory/storage/source-registry.ts#L616) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#bumpTopologyVersion`](../../../../src/memory/storage/source-registry.ts#L627) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#atomic`](../../../../src/memory/storage/source-registry.ts#L638) | Method | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseRegistration`](../../../../src/memory/storage/source-registry.ts#L656) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseHeaderRecord`](../../../../src/memory/storage/source-registry.ts#L666) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseParentSession`](../../../../src/memory/storage/source-registry.ts#L678) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseUnknownRecord`](../../../../src/memory/storage/source-registry.ts#L684) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parsePageOptions`](../../../../src/memory/storage/source-registry.ts#L693) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseSource`](../../../../src/memory/storage/source-registry.ts#L719) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseState`](../../../../src/memory/storage/source-registry.ts#L763) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseCursorName`](../../../../src/memory/storage/source-registry.ts#L776) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`isCursorName`](../../../../src/memory/storage/source-registry.ts#L783) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseSessionFile`](../../../../src/memory/storage/source-registry.ts#L787) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseAbsolutePath`](../../../../src/memory/storage/source-registry.ts#L793) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`validateSessionId`](../../../../src/memory/storage/source-registry.ts#L800) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseFileVersion`](../../../../src/memory/storage/source-registry.ts#L806) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`physicalIdentity`](../../../../src/memory/storage/source-registry.ts#L816) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parsePhysicalIdentity`](../../../../src/memory/storage/source-registry.ts#L822) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseNullableText`](../../../../src/memory/storage/source-registry.ts#L828) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseText`](../../../../src/memory/storage/source-registry.ts#L834) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parsePathText`](../../../../src/memory/storage/source-registry.ts#L841) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`assertExactKeys`](../../../../src/memory/storage/source-registry.ts#L847) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`isRecord`](../../../../src/memory/storage/source-registry.ts#L854) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseBoolean`](../../../../src/memory/storage/source-registry.ts#L858) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parsePositiveInteger`](../../../../src/memory/storage/source-registry.ts#L864) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseNonnegativeInteger`](../../../../src/memory/storage/source-registry.ts#L870) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`validateNonnegativeInteger`](../../../../src/memory/storage/source-registry.ts#L876) | Function | | [功能说明](implementation/memory.md#domain-processing) |
-| [`parseSafeInteger`](../../../../src/memory/storage/source-registry.ts#L880) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`textColumn`](../../../../src/memory/storage/source-registry.ts#L146) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`initializeSourceRegistry`](../../../../src/memory/storage/source-registry.ts#L167) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.constructor`](../../../../src/memory/storage/source-registry.ts#L184) | Constructor | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.register`](../../../../src/memory/storage/source-registry.ts#L204) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.recordHeader`](../../../../src/memory/storage/source-registry.ts#L236) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.markUnknown`](../../../../src/memory/storage/source-registry.ts#L301) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.setReserved`](../../../../src/memory/storage/source-registry.ts#L310) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.get`](../../../../src/memory/storage/source-registry.ts#L332) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.highWater`](../../../../src/memory/storage/source-registry.ts#L354) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.listPage`](../../../../src/memory/storage/source-registry.ts#L361) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.reverseDependencies`](../../../../src/memory/storage/source-registry.ts#L376) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.hasDependents`](../../../../src/memory/storage/source-registry.ts#L429) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.isTopologyComplete`](../../../../src/memory/storage/source-registry.ts#L471) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.topologyVersion`](../../../../src/memory/storage/source-registry.ts#L491) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.setBackfillComplete`](../../../../src/memory/storage/source-registry.ts#L503) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.readCursor`](../../../../src/memory/storage/source-registry.ts#L521) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.writeCursor`](../../../../src/memory/storage/source-registry.ts#L531) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.markDeleted`](../../../../src/memory/storage/source-registry.ts#L543) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#find`](../../../../src/memory/storage/source-registry.ts#L556) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#getByRowId`](../../../../src/memory/storage/source-registry.ts#L575) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#getByGeneration`](../../../../src/memory/storage/source-registry.ts#L584) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#readSource`](../../../../src/memory/storage/source-registry.ts#L592) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#decodeRow`](../../../../src/memory/storage/source-registry.ts#L596) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#markUnknownRow`](../../../../src/memory/storage/source-registry.ts#L603) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#bumpTopologyVersion`](../../../../src/memory/storage/source-registry.ts#L614) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#atomic`](../../../../src/memory/storage/source-registry.ts#L625) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseRegistration`](../../../../src/memory/storage/source-registry.ts#L643) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseHeaderRecord`](../../../../src/memory/storage/source-registry.ts#L653) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseParentSession`](../../../../src/memory/storage/source-registry.ts#L665) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseUnknownRecord`](../../../../src/memory/storage/source-registry.ts#L671) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePageOptions`](../../../../src/memory/storage/source-registry.ts#L680) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSource`](../../../../src/memory/storage/source-registry.ts#L706) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseState`](../../../../src/memory/storage/source-registry.ts#L750) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseCursorName`](../../../../src/memory/storage/source-registry.ts#L763) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isCursorName`](../../../../src/memory/storage/source-registry.ts#L770) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSessionFile`](../../../../src/memory/storage/source-registry.ts#L774) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseAbsolutePath`](../../../../src/memory/storage/source-registry.ts#L780) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateSessionId`](../../../../src/memory/storage/source-registry.ts#L787) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseFileVersion`](../../../../src/memory/storage/source-registry.ts#L793) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`physicalIdentity`](../../../../src/memory/storage/source-registry.ts#L803) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePhysicalIdentity`](../../../../src/memory/storage/source-registry.ts#L809) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseNullableText`](../../../../src/memory/storage/source-registry.ts#L815) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseText`](../../../../src/memory/storage/source-registry.ts#L821) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePathText`](../../../../src/memory/storage/source-registry.ts#L828) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`assertExactKeys`](../../../../src/memory/storage/source-registry.ts#L834) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`isRecord`](../../../../src/memory/storage/source-registry.ts#L841) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseBoolean`](../../../../src/memory/storage/source-registry.ts#L845) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parsePositiveInteger`](../../../../src/memory/storage/source-registry.ts#L851) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseNonnegativeInteger`](../../../../src/memory/storage/source-registry.ts#L857) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`validateNonnegativeInteger`](../../../../src/memory/storage/source-registry.ts#L863) | Function | | [功能说明](implementation/memory.md#domain-processing) |
+| [`parseSafeInteger`](../../../../src/memory/storage/source-registry.ts#L867) | Function | | [功能说明](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/source-view.ts
 
@@ -2986,12 +2975,7 @@ Feature context: [Search and read Memory](implementation/memory.md)
 | [`SQLiteMemoryStore.constructor.retention (4)`](../../../../src/memory/storage/store.ts#L184) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
 | [`SQLiteMemoryStore.constructor.sources (4)`](../../../../src/memory/storage/store.ts#L187) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
 | [`SQLiteMemoryStore.constructor.distill (4)`](../../../../src/memory/storage/store.ts#L190) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.retention (5)`](../../../../src/memory/storage/store.ts#L195) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.maintenance`](../../../../src/memory/storage/store.ts#L198) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.commits`](../../../../src/memory/storage/store.ts#L201) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.sources (5)`](../../../../src/memory/storage/store.ts#L204) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.distill (5)`](../../../../src/memory/storage/store.ts#L207) | GetAccessor | | [功能说明](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.close`](../../../../src/memory/storage/store.ts#L292) | Method | | [功能说明](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.close`](../../../../src/memory/storage/store.ts#L276) | Method | | [功能说明](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/task-validation.ts
 

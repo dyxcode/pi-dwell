@@ -173,35 +173,6 @@ for (const encoding of ["UTF-8", "UTF-16le", "UTF-16be"]) {
       { ...observation, sessionId: "observed", leafId: null },
     ]);
   });
-
-  for (const version of [0, 1]) {
-    test(`${encoding}: schema ${version} upgrades without changing embedded NUL text`, async (t) => {
-      const f = await fixture(t, encoding);
-      const db = new DatabaseSync(f.path);
-      const extra = version === 0 ? "" : ", revision INTEGER NOT NULL, updated_at TEXT NOT NULL";
-      db.exec(
-        `CREATE TABLE memories (id TEXT PRIMARY KEY NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL${extra}) STRICT`,
-      );
-      db.exec(`PRAGMA user_version = ${version}`);
-      const record = { id: "legacy\0one", content: "\ufeffOld\0中文🧠END", createdAt: time };
-      const values =
-        version === 0
-          ? [record.id, record.content, time]
-          : [record.id, record.content, time, 3, updatedAt];
-      db.prepare(`INSERT INTO memories VALUES (${values.map(() => "?").join(",")})`).run(...values);
-      db.close();
-      const expected = {
-        ...record,
-        revision: version === 0 ? 1 : 3,
-        updatedAt: version === 0 ? time : updatedAt,
-      };
-      let store = f.open();
-      assert.deepEqual(store.get(record.id), expected);
-      store.close();
-      store = f.open();
-      assert.deepEqual(store.get(record.id), expected);
-    });
-  }
 }
 
 test("invalid stored UTF-8 is rejected instead of replaced with a plausible character", async (t) => {

@@ -191,23 +191,7 @@ export class SQLiteMemoryStore {
           return distill;
         },
       });
-      const schema = new SchemaManager(connection, {
-        get retention(): RetentionTasks {
-          return retention;
-        },
-        get maintenance(): MetadataMaintenance {
-          return maintenance;
-        },
-        get commits(): ConsolidationCommits {
-          return commits;
-        },
-        get sources(): SourceRegistry {
-          return store.sources;
-        },
-        get distill(): DistillQueue {
-          return distill;
-        },
-      });
+      const schema = new SchemaManager(connection, retention);
       connection.transaction(() => schema.initializeSchema());
       this.save = memories.save.bind(memories);
       this.update = memories.update.bind(memories);

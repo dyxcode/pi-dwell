@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { mkdtemp, writeFile, appendFile, readFile, rm, rename } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { SQLiteMemoryStore } from "../../../src/memory/storage/store.ts";
 import { scanSourcePage, readIndexedEntry } from "../../../src/memory/storage/source-index.ts";
 
@@ -177,7 +176,7 @@ test("single oversized records remain unsupported without acknowledging a partia
   assert.equal(store.sourceIndex.current(f.path).entries, 0);
 });
 
-test("v8 upgrade preserves memories and pending work while starting with a rebuildable empty index", async (t) => {
+test("pending work and memories survive reopening before the first source index build", async (t) => {
   const f = await fixture(t, [entry(0)]);
   const old = f.open();
   old.save({ id: "kept", content: "Preserved condition.", createdAt: header.timestamp });
@@ -191,14 +190,9 @@ test("v8 upgrade preserves memories and pending work while starting with a rebui
   };
   old.enqueueConsolidation(job);
   old.close();
-  const raw = new DatabaseSync(f.db);
-  raw.exec(
-    "DROP TRIGGER source_fence_session_observations_insert; DROP TRIGGER source_fence_session_observations_update; DROP TRIGGER source_fence_session_observations_delete; DROP TRIGGER source_fence_session_usages_insert; DROP TRIGGER source_fence_session_usages_update; DROP TRIGGER source_fence_session_usages_delete; DROP TRIGGER source_fence_consolidation_jobs_insert; DROP TRIGGER source_fence_consolidation_jobs_update; DROP TRIGGER source_fence_consolidation_jobs_delete; DROP TRIGGER source_fence_distill_triggers_insert; DROP TRIGGER source_fence_distill_triggers_update; DROP TRIGGER source_fence_distill_triggers_delete; DROP TRIGGER source_fence_clean_tasks_insert; DROP TRIGGER source_fence_clean_tasks_update; DROP TRIGGER source_fence_clean_tasks_delete; DROP INDEX source_index_parents; DROP INDEX distill_schedule_probe; DROP INDEX jobs_session_status; DROP INDEX triggers_session_status; DROP TABLE distill_schedule; DROP TABLE distill_schedule_state; DROP TABLE source_coverage; DROP TABLE source_fences; DROP TABLE source_derived_gc; DROP TABLE source_view_parts; DROP TABLE source_view_edits; DROP TABLE source_view_entries; DROP TABLE source_preparation; DROP TABLE source_views; DROP TABLE source_index_entries; DROP TABLE source_index_files; DROP TABLE host_session_uses; DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP TRIGGER IF EXISTS source_fence_session_usages_insert; DROP TRIGGER IF EXISTS source_fence_session_usages_update; DROP TRIGGER IF EXISTS source_fence_session_usages_delete; DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; CREATE INDEX usages_source ON session_usages (session_file); DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT; PRAGMA user_version=8",
-  );
-  raw.close();
-  const upgraded = f.open();
-  assert.equal(upgraded.get("kept").content, "Preserved condition.");
-  assert.deepEqual(upgraded.listConsolidationJobs(), [job]);
-  assert.equal(upgraded.sourceIndex.current(f.path), undefined);
-  assert.equal((await finish(f, upgraded)).entries, 1);
+  const reopened = f.open();
+  assert.equal(reopened.get("kept").content, "Preserved condition.");
+  assert.deepEqual(reopened.listConsolidationJobs(), [job]);
+  assert.equal(reopened.sourceIndex.current(f.path), undefined);
+  assert.equal((await finish(f, reopened)).entries, 1);
 });

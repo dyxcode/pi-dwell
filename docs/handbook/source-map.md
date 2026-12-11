@@ -2619,10 +2619,8 @@ Indexed **52 source files** and **738 callable explanations**.
 | [`parseConsolidationCommit`](../../src/memory/storage/evidence-validation.ts#L74) | Function | | [Feature context](implementation/memory.md#domain-processing) |
 | [`parsePersistedJobRow`](../../src/memory/storage/evidence-validation.ts#L159) | Function | | [Feature context](implementation/memory.md#domain-processing) |
 | [`parseMemoryOriginRow`](../../src/memory/storage/evidence-validation.ts#L203) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseMemoryOriginRowV6`](../../src/memory/storage/evidence-validation.ts#L215) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseProgressRow`](../../src/memory/storage/evidence-validation.ts#L227) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseProgressRowV6`](../../src/memory/storage/evidence-validation.ts#L237) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseEvidenceRow`](../../src/memory/storage/evidence-validation.ts#L253) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseProgressRow`](../../src/memory/storage/evidence-validation.ts#L215) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseEvidenceRow`](../../src/memory/storage/evidence-validation.ts#L225) | Function | | [Feature context](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/host-use-validation.ts
 
@@ -2743,19 +2741,19 @@ Indexed **52 source files** and **738 callable explanations**.
 | [`RetentionTasks.recoverHostUse`](../../src/memory/storage/retention.ts#L662) | Method | | [Feature context](implementation/memory.md#domain-processing) |
 | [`RetentionTasks.parseSourceAccessRow`](../../src/memory/storage/retention.ts#L685) | Method | | [Feature context](implementation/memory.md#domain-processing) |
 | [`RetentionTasks.hasDeleteAccess`](../../src/memory/storage/retention.ts#L702) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.sourceAccess`](../../src/memory/storage/retention.ts#L717) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.scopeFilter`](../../src/memory/storage/retention.ts#L745) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.sourceRetentionState`](../../src/memory/storage/retention.ts#L779) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.retentionVersion`](../../src/memory/storage/retention.ts#L816) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.reconcileExitedSessionOwners`](../../src/memory/storage/retention.ts#L837) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.getDeletion`](../../src/memory/storage/retention.ts#L857) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.getCompletedDeletionFor`](../../src/memory/storage/retention.ts#L880) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.parseDeletionRow`](../../src/memory/storage/retention.ts#L908) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.deletionTask`](../../src/memory/storage/retention.ts#L939) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.prepareDeletion`](../../src/memory/storage/retention.ts#L962) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.finishDeletion`](../../src/memory/storage/retention.ts#L998) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.enqueueCleanTaskInTransaction`](../../src/memory/storage/retention.ts#L1032) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`RetentionTasks.cleanTaskItem`](../../src/memory/storage/retention.ts#L1074) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.validateSourceAccess`](../../src/memory/storage/retention.ts#L717) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.scopeFilter`](../../src/memory/storage/retention.ts#L727) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.sourceRetentionState`](../../src/memory/storage/retention.ts#L761) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.retentionVersion`](../../src/memory/storage/retention.ts#L798) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.reconcileExitedSessionOwners`](../../src/memory/storage/retention.ts#L819) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.getDeletion`](../../src/memory/storage/retention.ts#L839) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.getCompletedDeletionFor`](../../src/memory/storage/retention.ts#L848) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.parseDeletionRow`](../../src/memory/storage/retention.ts#L876) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.deletionTask`](../../src/memory/storage/retention.ts#L907) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.prepareDeletion`](../../src/memory/storage/retention.ts#L930) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.finishDeletion`](../../src/memory/storage/retention.ts#L966) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.enqueueCleanTaskInTransaction`](../../src/memory/storage/retention.ts#L1000) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`RetentionTasks.cleanTaskItem`](../../src/memory/storage/retention.ts#L1042) | Method | | [Feature context](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/schedule.ts
 
@@ -2787,21 +2785,12 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`SchemaManager.constructor`](../../src/memory/storage/schema.ts#L105) | Constructor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.initializeSchema`](../../src/memory/storage/schema.ts#L110) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV14ToV15`](../../src/memory/storage/schema.ts#L248) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV15ToV16`](../../src/memory/storage/schema.ts#L263) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV13ToV14`](../../src/memory/storage/schema.ts#L290) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV6ToV7`](../../src/memory/storage/schema.ts#L314) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV7ToV8`](../../src/memory/storage/schema.ts#L444) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.migrateV3ToV4`](../../src/memory/storage/schema.ts#L454) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.createAuxiliaryTables`](../../src/memory/storage/schema.ts#L472) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.createTaskTables`](../../src/memory/storage/schema.ts#L480) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateLatestSchema`](../../src/memory/storage/schema.ts#L493) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateSchema`](../../src/memory/storage/schema.ts#L497) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateTable`](../../src/memory/storage/schema.ts#L766) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateMemoryRows`](../../src/memory/storage/schema.ts#L805) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SchemaManager.validateAllRows`](../../src/memory/storage/schema.ts#L812) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SchemaManager.constructor`](../../src/memory/storage/schema.ts#L229) | Constructor | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SchemaManager.initializeSchema`](../../src/memory/storage/schema.ts#L234) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SchemaManager.createBaseline`](../../src/memory/storage/schema.ts#L262) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateSchema`](../../src/memory/storage/schema.ts#L277) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateTable`](../../src/memory/storage/schema.ts#L301) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SchemaManager.validateMemoryRows`](../../src/memory/storage/schema.ts#L340) | Method | | [Feature context](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/session-validation.ts
 
@@ -2867,57 +2856,57 @@ Indexed **52 source files** and **738 callable explanations**.
 
 | Symbol | Kind | Parameters or type | Explanation |
 | --- | --- | --- | --- |
-| [`textColumn`](../../src/memory/storage/source-registry.ts#L149) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`initializeSourceRegistry`](../../src/memory/storage/source-registry.ts#L170) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.constructor`](../../src/memory/storage/source-registry.ts#L197) | Constructor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.register`](../../src/memory/storage/source-registry.ts#L217) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.recordHeader`](../../src/memory/storage/source-registry.ts#L249) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.markUnknown`](../../src/memory/storage/source-registry.ts#L314) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.setReserved`](../../src/memory/storage/source-registry.ts#L323) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.get`](../../src/memory/storage/source-registry.ts#L345) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.highWater`](../../src/memory/storage/source-registry.ts#L367) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.listPage`](../../src/memory/storage/source-registry.ts#L374) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.reverseDependencies`](../../src/memory/storage/source-registry.ts#L389) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.hasDependents`](../../src/memory/storage/source-registry.ts#L442) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.isTopologyComplete`](../../src/memory/storage/source-registry.ts#L484) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.topologyVersion`](../../src/memory/storage/source-registry.ts#L504) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.setBackfillComplete`](../../src/memory/storage/source-registry.ts#L516) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.readCursor`](../../src/memory/storage/source-registry.ts#L534) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.writeCursor`](../../src/memory/storage/source-registry.ts#L544) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.markDeleted`](../../src/memory/storage/source-registry.ts#L556) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#find`](../../src/memory/storage/source-registry.ts#L569) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#getByRowId`](../../src/memory/storage/source-registry.ts#L588) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#getByGeneration`](../../src/memory/storage/source-registry.ts#L597) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#readSource`](../../src/memory/storage/source-registry.ts#L605) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#decodeRow`](../../src/memory/storage/source-registry.ts#L609) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#markUnknownRow`](../../src/memory/storage/source-registry.ts#L616) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#bumpTopologyVersion`](../../src/memory/storage/source-registry.ts#L627) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SourceRegistry.#atomic`](../../src/memory/storage/source-registry.ts#L638) | Method | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseRegistration`](../../src/memory/storage/source-registry.ts#L656) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseHeaderRecord`](../../src/memory/storage/source-registry.ts#L666) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseParentSession`](../../src/memory/storage/source-registry.ts#L678) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseUnknownRecord`](../../src/memory/storage/source-registry.ts#L684) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parsePageOptions`](../../src/memory/storage/source-registry.ts#L693) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseSource`](../../src/memory/storage/source-registry.ts#L719) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseState`](../../src/memory/storage/source-registry.ts#L763) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseCursorName`](../../src/memory/storage/source-registry.ts#L776) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`isCursorName`](../../src/memory/storage/source-registry.ts#L783) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseSessionFile`](../../src/memory/storage/source-registry.ts#L787) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseAbsolutePath`](../../src/memory/storage/source-registry.ts#L793) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`validateSessionId`](../../src/memory/storage/source-registry.ts#L800) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseFileVersion`](../../src/memory/storage/source-registry.ts#L806) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`physicalIdentity`](../../src/memory/storage/source-registry.ts#L816) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parsePhysicalIdentity`](../../src/memory/storage/source-registry.ts#L822) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseNullableText`](../../src/memory/storage/source-registry.ts#L828) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseText`](../../src/memory/storage/source-registry.ts#L834) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parsePathText`](../../src/memory/storage/source-registry.ts#L841) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`assertExactKeys`](../../src/memory/storage/source-registry.ts#L847) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`isRecord`](../../src/memory/storage/source-registry.ts#L854) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseBoolean`](../../src/memory/storage/source-registry.ts#L858) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parsePositiveInteger`](../../src/memory/storage/source-registry.ts#L864) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseNonnegativeInteger`](../../src/memory/storage/source-registry.ts#L870) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`validateNonnegativeInteger`](../../src/memory/storage/source-registry.ts#L876) | Function | | [Feature context](implementation/memory.md#domain-processing) |
-| [`parseSafeInteger`](../../src/memory/storage/source-registry.ts#L880) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`textColumn`](../../src/memory/storage/source-registry.ts#L146) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`initializeSourceRegistry`](../../src/memory/storage/source-registry.ts#L167) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.constructor`](../../src/memory/storage/source-registry.ts#L184) | Constructor | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.register`](../../src/memory/storage/source-registry.ts#L204) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.recordHeader`](../../src/memory/storage/source-registry.ts#L236) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.markUnknown`](../../src/memory/storage/source-registry.ts#L301) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.setReserved`](../../src/memory/storage/source-registry.ts#L310) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.get`](../../src/memory/storage/source-registry.ts#L332) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.highWater`](../../src/memory/storage/source-registry.ts#L354) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.listPage`](../../src/memory/storage/source-registry.ts#L361) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.reverseDependencies`](../../src/memory/storage/source-registry.ts#L376) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.hasDependents`](../../src/memory/storage/source-registry.ts#L429) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.isTopologyComplete`](../../src/memory/storage/source-registry.ts#L471) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.topologyVersion`](../../src/memory/storage/source-registry.ts#L491) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.setBackfillComplete`](../../src/memory/storage/source-registry.ts#L503) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.readCursor`](../../src/memory/storage/source-registry.ts#L521) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.writeCursor`](../../src/memory/storage/source-registry.ts#L531) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.markDeleted`](../../src/memory/storage/source-registry.ts#L543) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#find`](../../src/memory/storage/source-registry.ts#L556) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#getByRowId`](../../src/memory/storage/source-registry.ts#L575) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#getByGeneration`](../../src/memory/storage/source-registry.ts#L584) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#readSource`](../../src/memory/storage/source-registry.ts#L592) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#decodeRow`](../../src/memory/storage/source-registry.ts#L596) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#markUnknownRow`](../../src/memory/storage/source-registry.ts#L603) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#bumpTopologyVersion`](../../src/memory/storage/source-registry.ts#L614) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SourceRegistry.#atomic`](../../src/memory/storage/source-registry.ts#L625) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseRegistration`](../../src/memory/storage/source-registry.ts#L643) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseHeaderRecord`](../../src/memory/storage/source-registry.ts#L653) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseParentSession`](../../src/memory/storage/source-registry.ts#L665) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseUnknownRecord`](../../src/memory/storage/source-registry.ts#L671) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parsePageOptions`](../../src/memory/storage/source-registry.ts#L680) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseSource`](../../src/memory/storage/source-registry.ts#L706) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseState`](../../src/memory/storage/source-registry.ts#L750) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseCursorName`](../../src/memory/storage/source-registry.ts#L763) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`isCursorName`](../../src/memory/storage/source-registry.ts#L770) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseSessionFile`](../../src/memory/storage/source-registry.ts#L774) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseAbsolutePath`](../../src/memory/storage/source-registry.ts#L780) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`validateSessionId`](../../src/memory/storage/source-registry.ts#L787) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseFileVersion`](../../src/memory/storage/source-registry.ts#L793) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`physicalIdentity`](../../src/memory/storage/source-registry.ts#L803) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parsePhysicalIdentity`](../../src/memory/storage/source-registry.ts#L809) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseNullableText`](../../src/memory/storage/source-registry.ts#L815) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseText`](../../src/memory/storage/source-registry.ts#L821) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parsePathText`](../../src/memory/storage/source-registry.ts#L828) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`assertExactKeys`](../../src/memory/storage/source-registry.ts#L834) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`isRecord`](../../src/memory/storage/source-registry.ts#L841) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseBoolean`](../../src/memory/storage/source-registry.ts#L845) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parsePositiveInteger`](../../src/memory/storage/source-registry.ts#L851) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseNonnegativeInteger`](../../src/memory/storage/source-registry.ts#L857) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`validateNonnegativeInteger`](../../src/memory/storage/source-registry.ts#L863) | Function | | [Feature context](implementation/memory.md#domain-processing) |
+| [`parseSafeInteger`](../../src/memory/storage/source-registry.ts#L867) | Function | | [Feature context](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/source-view.ts
 
@@ -2985,12 +2974,7 @@ Indexed **52 source files** and **738 callable explanations**.
 | [`SQLiteMemoryStore.constructor.retention (4)`](../../src/memory/storage/store.ts#L184) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
 | [`SQLiteMemoryStore.constructor.sources (4)`](../../src/memory/storage/store.ts#L187) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
 | [`SQLiteMemoryStore.constructor.distill (4)`](../../src/memory/storage/store.ts#L190) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.retention (5)`](../../src/memory/storage/store.ts#L195) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.maintenance`](../../src/memory/storage/store.ts#L198) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.commits`](../../src/memory/storage/store.ts#L201) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.sources (5)`](../../src/memory/storage/store.ts#L204) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.constructor.distill (5)`](../../src/memory/storage/store.ts#L207) | GetAccessor | | [Feature context](implementation/memory.md#domain-processing) |
-| [`SQLiteMemoryStore.close`](../../src/memory/storage/store.ts#L292) | Method | | [Feature context](implementation/memory.md#domain-processing) |
+| [`SQLiteMemoryStore.close`](../../src/memory/storage/store.ts#L276) | Method | | [Feature context](implementation/memory.md#domain-processing) |
 
 ## src/memory/storage/task-validation.ts
 

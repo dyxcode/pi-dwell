@@ -59,22 +59,6 @@ async function fixture(t) {
   return { path, open };
 }
 
-function legacyDatabase(path, records) {
-  const db = new DatabaseSync(path);
-  try {
-    // This is the historical format shipped in ada973e, not the new implementation layout.
-    db.exec(`CREATE TABLE memories (
-      id TEXT PRIMARY KEY NOT NULL,
-      content TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    ) STRICT`);
-    const insert = db.prepare("INSERT INTO memories VALUES (?, ?, ?)");
-    for (const record of records) insert.run(record.id, record.content, record.createdAt);
-  } finally {
-    db.close();
-  }
-}
-
 test("correction returns and persists the current record with stable identity and creation time", async (t) => {
   const f = await fixture(t);
   const store = f.open();
@@ -307,126 +291,21 @@ test("updating a closed store reports closure", async (t) => {
   assert.throws(() => store.update(correction(memory())), /closed/i);
 });
 
-test("legacy records upgrade exactly and remain correct after updating and reopening", async (t) => {
-  const f = await fixture(t);
-  const records = [memory(), memory({ content: "Synthetic 中文 context。🧠\u0000End." })];
-  legacyDatabase(f.path, records);
-  const store = f.open();
-  for (const record of records) assert.deepEqual(store.get(record.id), stored(record));
-  const current = store.update(correction(records[0]));
-  store.close();
-  const reopened = f.open();
-  assert.deepEqual(reopened.get(records[0].id), current);
-  assert.deepEqual(reopened.get(records[1].id), stored(records[1]));
-});
-
-test("an already-open legacy writer cannot insert records missing the new metadata", async (t) => {
-  const f = await fixture(t);
-  const original = memory();
-  legacyDatabase(f.path, [original]);
-  const legacy = new DatabaseSync(f.path);
-  try {
-    const insert = legacy.prepare(
-      "INSERT INTO memories (id, content, created_at) VALUES (?, ?, ?)",
-    );
-    const store = f.open();
-    const next = memory();
-    assert.throws(() => insert.run(next.id, next.content, next.createdAt));
-    assert.equal(store.get(next.id), undefined);
-    assert.deepEqual(store.get(original.id), stored(original));
-    store.save(next);
-    assert.deepEqual(store.get(next.id), stored(next));
-  } finally {
-    legacy.close();
-  }
-});
-
-test("invalid legacy data aborts upgrade without changing the original database", async (t) => {
-  const f = await fixture(t);
-  legacyDatabase(f.path, [memory(), memory({ createdAt: "invalid date" })]);
-  const before = await readFile(f.path);
-  assert.throws(() => f.open(), TypeError);
-  assert.deepEqual(await readFile(f.path), before);
-});
-
-test("a failed migration commit rolls back and leaves legacy data usable for a later upgrade", async (t) => {
-  const f = await fixture(t);
-  const original = memory();
-  legacyDatabase(f.path, [original]);
-  const before = await readFile(f.path);
-  const reader = new DatabaseSync(f.path);
-  try {
-    reader.exec("BEGIN");
-    reader.prepare("SELECT name FROM sqlite_schema").all();
-    assert.throws(() => f.open());
-    reader.exec("ROLLBACK");
-    assert.deepEqual(await readFile(f.path), before);
-    const store = f.open();
-    assert.deepEqual(store.get(original.id), stored(original));
-    const request = correction(original);
-    assert.deepEqual(store.update(request), corrected(original, request));
-  } finally {
-    reader.close();
-  }
-});
-
-test("a future schema version is rejected without resetting its contents or version", async (t) => {
-  const f = await fixture(t);
-  const original = memory();
-  legacyDatabase(f.path, [original]);
-  const db = new DatabaseSync(f.path);
-  db.exec("PRAGMA user_version = 999");
-  db.close();
-  const before = await readFile(f.path);
-  assert.throws(() => f.open(), /schema|version/i);
-  assert.deepEqual(await readFile(f.path), before);
-});
-
-test("an incompatible unversioned schema is rejected without modifying it", async (t) => {
-  const f = await fixture(t);
-  const db = new DatabaseSync(f.path);
-  db.exec("CREATE TABLE memories (id TEXT, content TEXT, created_at TEXT)");
-  db.close();
-  const before = await readFile(f.path);
-  assert.throws(() => f.open(), /schema/i);
-  assert.deepEqual(await readFile(f.path), before);
-});
-
-test("extra legacy constraints and defaults are rejected instead of silently removed by migration", async (t) => {
-  for (const declaration of [
-    "content TEXT NOT NULL CHECK (length(content) < 1000)",
-    "content TEXT NOT NULL UNIQUE",
-    "content TEXT NOT NULL DEFAULT 'unrecognized default'",
-    "content TEXT NOT NULL COLLATE NOCASE",
-  ]) {
-    const f = await fixture(t);
-    const db = new DatabaseSync(f.path);
-    db.exec(`CREATE TABLE memories (
-      id TEXT PRIMARY KEY NOT NULL,
-      ${declaration},
-      created_at TEXT NOT NULL
-    ) STRICT`);
-    db.close();
-    const before = await readFile(f.path);
-    assert.throws(() => f.open(), /schema/i);
-    assert.deepEqual(await readFile(f.path), before);
-  }
-});
-
 test("an incompatible current schema is rejected even when its column metadata matches", async (t) => {
   for (const revisionDeclaration of [
     "revision INTEGER NOT NULL CHECK (revision = 1)",
     "revision INTEGER NOT NULL DEFAULT 1",
   ]) {
     const f = await fixture(t);
+    f.open().close();
     const db = new DatabaseSync(f.path);
-    db.exec(`CREATE TABLE memories (
+    db.exec(`DROP TABLE memories; CREATE TABLE memories (
       id TEXT PRIMARY KEY NOT NULL,
       content TEXT NOT NULL,
       created_at TEXT NOT NULL,
       ${revisionDeclaration},
       updated_at TEXT NOT NULL
-    ) STRICT; PRAGMA user_version = 1`);
+    ) STRICT`);
     db.close();
     const before = await readFile(f.path);
     assert.throws(() => f.open(), /schema/i);

@@ -670,6 +670,18 @@ Fixture/helper module; inspect its exported setup or subprocess behavior in the 
 
 Four configurations: standalone, Distill only, Current only, and both. Covers native turns, history, shared names, restart, exact-version references, unchanged Pi context, and source-read/child reservation release.
 
+## tests/memory/integration/consolidation-store.test.mjs
+
+[Open source](../../tests/memory/integration/consolidation-store.test.mjs)
+
+- [an empty database initializes directly to the production v16 schema](../../tests/memory/integration/consolidation-store.test.mjs#L67)
+- [failed v16 initialization rolls back both the schema and the version](../../tests/memory/integration/consolidation-store.test.mjs#L86)
+- [opening a populated v16 database leaves it unchanged and permits subsequent writes](../../tests/memory/integration/consolidation-store.test.mjs#L103)
+- [every older nonempty database and every future version is rejected without writes](../../tests/memory/integration/consolidation-store.test.mjs#L122)
+- [a v16 database with an unrecognized object is rejected and preserved](../../tests/memory/integration/consolidation-store.test.mjs#L689)
+- [v16 source registry backfill resumes in bounded passes across reopen and preserves current work](../../tests/memory/integration/source-backfill.test.mjs#L53)
+- [v16 schedule backfill resumes after reopen and exposes work beyond its conversion budget](../../tests/memory/integration/distill-scheduling.test.mjs#L447)
+
 ## tests/memory/integration/memory-rpc-tools.test.mjs
 
 [Open source](../../tests/memory/integration/memory-rpc-tools.test.mjs)

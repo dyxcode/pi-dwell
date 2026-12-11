@@ -228,12 +228,14 @@ test("unknown headers block topology globally until repaired, without blessing a
 test("backfill readiness and durable maintenance cursors are validated and persisted", async (t) => {
   const f = await fixture(t);
   const registry = f.registry();
-  assert.equal(registry.isTopologyComplete(), false);
+  assert.equal(registry.isTopologyComplete(), true, "an empty registry has no backfill work");
+  registry.setBackfillComplete(false);
   for (const name of ["headers", "clean", "legacy", "gc"]) {
     assert.equal(registry.readCursor(name), null);
     registry.writeCursor(name, 27);
   }
   const reopened = f.reopen();
+  assert.equal(reopened.isTopologyComplete(), false);
   for (const name of ["headers", "clean", "legacy", "gc"]) {
     assert.equal(reopened.readCursor(name), 27);
     reopened.writeCursor(name, null);

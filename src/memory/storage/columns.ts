@@ -23,16 +23,6 @@ export const jobColumns = [
   "retry_at AS retryAt",
 ].join(", ");
 
-export const legacyJobColumns = [
-  textColumn("id"),
-  textColumn("job_json"),
-  textColumn("status"),
-  textColumn("lease_owner"),
-  "lease_until",
-  "NULL AS retryCategory",
-  "NULL AS retryAt",
-].join(", ");
-
 export const triggerColumns = [
   textColumn("id"),
   textColumn("trigger_json", "triggerJson"),
@@ -53,25 +43,7 @@ export const cleanTaskColumns = [
   "lease_until AS leaseUntil",
 ].join(", ");
 
-export const progressColumnsV6 = [
-  textColumn("source_key"),
-  textColumn("job_id"),
-  "processed_at",
-].join(", ");
-
 export const progressColumns = [textColumn("source_key"), "processed_at"].join(", ");
-
-export const originColumnsV6 = [
-  textColumn("memory_id", "memoryId"),
-  textColumn("job_id", "jobId"),
-  "revision",
-].join(", ");
-
-export const originColumns = [
-  textColumn("memory_id", "memoryId"),
-  textColumn("evidence_id", "evidenceId"),
-  "revision",
-].join(", ");
 
 export const evidenceColumns = [
   textColumn("evidence_id", "evidenceId"),

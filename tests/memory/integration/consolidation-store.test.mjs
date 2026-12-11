@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -62,6 +63,105 @@ async function fixture(t) {
 function database(path) {
   return new DatabaseSync(path);
 }
+
+test("an empty database initializes directly to the production v16 schema", async (t) => {
+  const { path, open } = await fixture(t);
+  const raw = database(path);
+  t.after(() => raw.close());
+  // No schema objects, even if an earlier SQLite client set a version header.
+  raw.exec("PRAGMA user_version = 15");
+  open().close();
+  assert.equal(raw.prepare("PRAGMA user_version").get().user_version, 16);
+  const schema = raw
+    .prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema ORDER BY type, name")
+    .all();
+  // Captured from production v16 and the pre-squash initializer. Includes autoindexes,
+  // constraints and trigger bodies, but not root pages or any stored data.
+  assert.equal(
+    createHash("sha256").update(JSON.stringify(schema)).digest("hex"),
+    "785856a5606bedfabc62f8507592cbe1f29162ec439dad24d51c2b17e8cbd634",
+  );
+});
+
+test("failed v16 initialization rolls back both the schema and the version", async (t) => {
+  const { path, open } = await fixture(t);
+  const reader = database(path);
+  try {
+    reader.exec("BEGIN");
+    reader.prepare("SELECT name FROM sqlite_schema").all();
+    assert.throws(() => open().close(), /database is locked/i);
+    reader.exec("ROLLBACK");
+    assert.deepEqual(reader.prepare("SELECT name FROM sqlite_schema").all(), []);
+    assert.equal(reader.prepare("PRAGMA user_version").get().user_version, 0);
+    open().close();
+    assert.equal(reader.prepare("PRAGMA user_version").get().user_version, 16);
+  } finally {
+    reader.close();
+  }
+});
+
+test("opening a populated v16 database leaves it unchanged and permits subsequent writes", async (t) => {
+  const { path, open } = await fixture(t);
+  const first = memory("existing-v16", { content: "Existing content. 漢字🧠\u0000end" });
+  const pending = job("existing-work");
+  const store = open();
+  store.save(first);
+  store.enqueueConsolidation(pending);
+  store.close();
+  const original = await readFile(path);
+  const reopened = open();
+  assert.deepEqual(reopened.get(first.id), { ...first, revision: 1, updatedAt: first.createdAt });
+  assert.deepEqual(reopened.listConsolidationJobs(), [pending]);
+  assert.deepEqual(await readFile(path), original);
+  const added = memory("new-v16");
+  reopened.save(added);
+  reopened.close();
+  assert.deepEqual(open().get(added.id), { ...added, revision: 1, updatedAt: added.createdAt });
+});
+
+test("every older nonempty database and every future version is rejected without writes", async (t) => {
+  const { root } = await fixture(t);
+  for (const version of [...Array.from({ length: 16 }, (_, i) => i), 17, 99]) {
+    // v0/v1 are real legacy layouts that the old initializer would have upgraded.
+    const path = join(root, `v${version}.sqlite`);
+    {
+      const db = database(path);
+      const revisionColumns =
+        version === 0 ? "" : ", revision INTEGER NOT NULL, updated_at TEXT NOT NULL";
+      db.exec(
+        `CREATE TABLE memories (id TEXT PRIMARY KEY NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL${revisionColumns}) STRICT; PRAGMA user_version = ${version}`,
+      );
+      const { id, content, createdAt } = memory("keep");
+      if (version === 0)
+        db.prepare("INSERT INTO memories VALUES (?, ?, ?)").run(id, content, createdAt);
+      else
+        db.prepare("INSERT INTO memories VALUES (?, ?, ?, ?, ?)").run(
+          id,
+          content,
+          createdAt,
+          3,
+          createdAt,
+        );
+      db.close();
+    }
+    const original = await readFile(path);
+    assert.throws(
+      () => new SQLiteMemoryStore(path).close(),
+      new RegExp(`Unsupported memory database schema version: ${version}\\. Expected 16\\.`),
+    );
+    assert.deepEqual(await readFile(path), original);
+  }
+  const path = join(root, "empty-future.sqlite");
+  const db = database(path);
+  db.exec("PRAGMA user_version = 17");
+  db.close();
+  const original = await readFile(path);
+  assert.throws(
+    () => new SQLiteMemoryStore(path),
+    /Unsupported memory database schema version: 17\. Expected 16\./,
+  );
+  assert.deepEqual(await readFile(path), original);
+});
 
 test("jobs enqueue idempotently, reject a changed payload, and list only pending records", async (t) => {
   const f = await fixture(t);
@@ -586,448 +686,7 @@ test("a failed SQLite COMMIT rolls back memory writes, progress, and job complet
   }
 });
 
-test("v6 migration preserves shared current origins and the deletion receipt for an already cleaned source", async (t) => {
-  const f = await fixture(t);
-  const store = f.open();
-  const source = job("deleted-origin-source", {
-    sessionId: "deleted-origin-session",
-    sessionFile: join(f.root, "deleted-origin-session.jsonl"),
-    cwd: f.root,
-    sourceKeys: ["deleted-origin:entry-1", "deleted-origin:entry-2"],
-    lineageSessionIds: ["root-session", "deleted-origin-session"],
-    sourceTime: "2026-10-22T07:30:00.000Z",
-    branchAnchor: "b".repeat(64),
-  });
-  const created = memory("origin-survives-v6-migration");
-  const shared = memory("shared-origin-survives-v6-migration");
-  store.enqueueConsolidation(source);
-  assert.equal(store.claimConsolidation(source.id, "origin-worker", 100, 100), true);
-  assert.equal(
-    store.commitConsolidation(commit(source.id, "origin-worker", { creates: [created, shared] })),
-    true,
-  );
-
-  const expectedMemory = { ...created, revision: 1, updatedAt: created.createdAt };
-  const expectedOrigin = {
-    sessionId: source.sessionId,
-    sourceKeys: source.sourceKeys,
-    lineageSessionIds: source.lineageSessionIds,
-    sourceTime: source.sourceTime,
-    branchAnchor: source.branchAnchor,
-  };
-  assert.deepEqual(store.get(created.id), expectedMemory);
-  assert.deepEqual(store.memoryOrigin(created.id), expectedOrigin);
-  const expectedGeneration = store.sources.get(source.sessionFile, source.sessionId)?.generation;
-  assert.ok(expectedGeneration);
-
-  const clean = store
-    .listCleanTasks({ limit: 128 })
-    .items.find((item) => item.sessionFile === source.sessionFile);
-  assert.ok(clean);
-  const owner = "origin-source-cleaner";
-  const deletionStartedAt = Date.now();
-  assert.equal(store.claimCleanTask(clean.id, owner, deletionStartedAt, 60_000), true);
-  const access = store.acquireSourceAccess(source.sessionFile, "delete");
-  assert.ok(access);
-  try {
-    assert.equal(
-      store.prepareDeletion(clean.id, owner, access, store.retentionVersion(), "1:2:3:4:5"),
-      true,
-    );
-    assert.equal(
-      store.finishDeletion(clean.id, owner, access, store.retentionVersion(), () => true),
-      true,
-    );
-  } finally {
-    store.releaseSourceAccess(access);
-  }
-  const expectedReceipt = store.getDeletion(source.sessionFile);
-  assert.ok(expectedReceipt);
-  assert.equal(expectedReceipt.state, "complete");
-  assert.equal(expectedReceipt.sourceGeneration, expectedGeneration);
-  store.close();
-
-  // Rebuild the actual v6 relation and receipt tables. The v6 database has no
-  // evidence table or GC cursor, and its origin/progress rows point to jobs.
-  let expectedProgress;
-  const legacy = database(f.path);
-  try {
-    legacy.exec("PRAGMA foreign_keys = OFF");
-    const origins = legacy
-      .prepare("SELECT memory_id, revision FROM memory_origins ORDER BY rowid")
-      .all();
-    const progress = legacy
-      .prepare("SELECT source_key, processed_at FROM consolidation_progress ORDER BY source_key")
-      .all();
-    const receipts = legacy
-      .prepare(
-        "SELECT session_file, session_id, intent_id, file_version, state FROM session_deletions ORDER BY rowid",
-      )
-      .all();
-    assert.deepEqual(
-      origins.map((row) => ({ ...row })),
-      [
-        { memory_id: created.id, revision: 1 },
-        { memory_id: shared.id, revision: 1 },
-      ],
-    );
-    assert.deepEqual(
-      progress.map((row) => row.source_key),
-      source.sourceKeys,
-    );
-    expectedProgress = progress.map((row) => ({
-      source_key: row.source_key,
-      processed_at: row.processed_at,
-    }));
-    assert.deepEqual(
-      receipts.map((row) => row.session_file),
-      [source.sessionFile],
-    );
-    assert.equal(
-      legacy.prepare("SELECT status FROM consolidation_jobs WHERE id = ?").get(source.id).status,
-      "complete",
-    );
-    legacy.exec(`
-      DROP INDEX IF EXISTS memory_origins_evidence;
-      DROP INDEX IF EXISTS session_deletions_generation;
-      DROP TABLE memory_origins;
-      CREATE TABLE memory_origins (
-        memory_id TEXT PRIMARY KEY NOT NULL,
-        job_id TEXT NOT NULL,
-        revision INTEGER NOT NULL
-      ) STRICT;
-      DROP TABLE consolidation_progress;
-      CREATE TABLE consolidation_progress (
-        source_key TEXT PRIMARY KEY NOT NULL,
-        job_id TEXT NOT NULL,
-        processed_at INTEGER NOT NULL
-      ) STRICT;
-      DROP TABLE session_deletions;
-      CREATE TABLE session_deletions (
-        session_file TEXT PRIMARY KEY NOT NULL,
-        session_id TEXT NOT NULL,
-        intent_id TEXT NOT NULL,
-        file_version TEXT NOT NULL,
-        state TEXT NOT NULL CHECK (state IN ('deleting', 'complete'))
-      ) STRICT;
-      DROP TABLE memory_evidence;
-      DROP TABLE metadata_gc_state;
-      DROP TRIGGER source_fence_session_observations_insert; DROP TRIGGER source_fence_session_observations_update; DROP TRIGGER source_fence_session_observations_delete; DROP TRIGGER source_fence_session_usages_insert; DROP TRIGGER source_fence_session_usages_update; DROP TRIGGER source_fence_session_usages_delete; DROP TRIGGER source_fence_consolidation_jobs_insert; DROP TRIGGER source_fence_consolidation_jobs_update; DROP TRIGGER source_fence_consolidation_jobs_delete; DROP TRIGGER source_fence_distill_triggers_insert; DROP TRIGGER source_fence_distill_triggers_update; DROP TRIGGER source_fence_distill_triggers_delete; DROP TRIGGER source_fence_clean_tasks_insert; DROP TRIGGER source_fence_clean_tasks_update; DROP TRIGGER source_fence_clean_tasks_delete; DROP INDEX source_index_parents; DROP INDEX distill_schedule_probe; DROP INDEX jobs_session_status; DROP INDEX triggers_session_status; DROP TABLE distill_schedule; DROP TABLE distill_schedule_state; DROP TABLE source_coverage; DROP TABLE source_fences; DROP TABLE source_derived_gc; DROP TABLE source_view_parts; DROP TABLE source_view_edits; DROP TABLE source_view_entries; DROP TABLE source_preparation; DROP TABLE source_views; DROP TABLE source_index_entries; DROP TABLE source_index_files; DROP TABLE distill_failures; DROP TABLE host_session_uses;
-    `);
-    const insertOrigin = legacy.prepare("INSERT INTO memory_origins VALUES (?, ?, ?)");
-    for (const origin of origins) insertOrigin.run(origin.memory_id, source.id, origin.revision);
-    const insertProgress = legacy.prepare("INSERT INTO consolidation_progress VALUES (?, ?, ?)");
-    for (const row of progress) insertProgress.run(row.source_key, source.id, row.processed_at);
-    const insertReceipt = legacy.prepare("INSERT INTO session_deletions VALUES (?, ?, ?, ?, ?)");
-    for (const row of receipts) {
-      insertReceipt.run(
-        row.session_file,
-        row.session_id,
-        row.intent_id,
-        row.file_version,
-        row.state,
-      );
-    }
-    legacy.exec(
-      "DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP TRIGGER IF EXISTS source_fence_session_usages_insert; DROP TRIGGER IF EXISTS source_fence_session_usages_update; DROP TRIGGER IF EXISTS source_fence_session_usages_delete; DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; CREATE INDEX usages_source ON session_usages (session_file); DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT; PRAGMA user_version = 6",
-    );
-  } finally {
-    legacy.close();
-  }
-
-  const upgraded = f.open();
-  assert.deepEqual(upgraded.get(created.id), expectedMemory);
-  assert.deepEqual(upgraded.memoryOrigin(created.id), expectedOrigin);
-  assert.deepEqual(upgraded.get(shared.id), {
-    ...shared,
-    revision: 1,
-    updatedAt: shared.createdAt,
-  });
-  assert.deepEqual(upgraded.memoryOrigin(shared.id), expectedOrigin);
-  assert.equal(upgraded.getDeletion(source.sessionFile)?.state, "complete");
-  assert.equal(upgraded.getDeletion(source.sessionFile)?.sourceGeneration, expectedGeneration);
-  assert.equal(
-    upgraded.sources.get(source.sessionFile, source.sessionId)?.generation,
-    expectedGeneration,
-  );
-  assert.equal(upgraded.sources.get(source.sessionFile, source.sessionId)?.deleted, true);
-  assert.equal(upgraded.listConsolidationJobs().length, 0);
-
-  const migrated = database(f.path);
-  try {
-    assert.equal(migrated.prepare("PRAGMA user_version").get().user_version, 16);
-    assert.deepEqual(
-      migrated
-        .prepare(
-          "SELECT o.memory_id AS memory_id, e.session_id AS session_id, e.source_keys AS source_keys " +
-            "FROM memory_origins AS o JOIN memory_evidence AS e ON e.evidence_id = o.evidence_id ORDER BY o.rowid",
-        )
-        .all()
-        .map((row) => ({ ...row })),
-      [
-        {
-          memory_id: created.id,
-          session_id: source.sessionId,
-          source_keys: JSON.stringify(source.sourceKeys),
-        },
-        {
-          memory_id: shared.id,
-          session_id: source.sessionId,
-          source_keys: JSON.stringify(source.sourceKeys),
-        },
-      ],
-    );
-    const evidence = migrated
-      .prepare(
-        "SELECT session_id, session_file, source_generation, cwd, leaf_id, source_keys, " +
-          "lineage_session_ids, source_time, branch_anchor FROM memory_evidence WHERE source_keys = ?",
-      )
-      .get(JSON.stringify(source.sourceKeys));
-    assert.deepEqual(
-      { ...evidence },
-      {
-        session_id: source.sessionId,
-        session_file: source.sessionFile,
-        source_generation: expectedGeneration,
-        cwd: source.cwd,
-        leaf_id: source.leafId,
-        source_keys: JSON.stringify(source.sourceKeys),
-        lineage_session_ids: JSON.stringify(source.lineageSessionIds),
-        source_time: source.sourceTime,
-        branch_anchor: source.branchAnchor,
-      },
-    );
-    assert.deepEqual(
-      migrated
-        .prepare("SELECT source_key, processed_at FROM consolidation_progress ORDER BY source_key")
-        .all()
-        .map((row) => ({ ...row })),
-      expectedProgress,
-    );
-    assert.equal(
-      migrated.prepare("SELECT status FROM consolidation_jobs WHERE id = ?").get(source.id).status,
-      "complete",
-      "migration preserves the completed v6 work record",
-    );
-    const receipt = migrated
-      .prepare("SELECT session_file, session_id, source_generation, state FROM session_deletions")
-      .get();
-    assert.deepEqual(
-      { ...receipt },
-      {
-        session_file: source.sessionFile,
-        session_id: source.sessionId,
-        source_generation: expectedGeneration,
-        state: "complete",
-      },
-    );
-  } finally {
-    migrated.close();
-  }
-});
-
-test("schema v0 and v1 migrations preserve memory fields and create the current store", async (t) => {
-  for (const version of [0, 1]) {
-    const f = await fixture(t);
-    const records = [
-      memory("v" + version + "-a"),
-      memory("v" + version + "-b", {
-        content: "Existing content stays byte-for-byte during the migration. 漢字🧠\u0000end",
-      }),
-    ];
-    const legacy = database(f.path);
-    try {
-      if (version === 0) {
-        legacy.exec(
-          "CREATE TABLE memories (" +
-            "id TEXT PRIMARY KEY NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL" +
-            ") STRICT",
-        );
-        const insert = legacy.prepare("INSERT INTO memories VALUES (?, ?, ?)");
-        for (const record of records) insert.run(record.id, record.content, record.createdAt);
-      } else {
-        legacy.exec(
-          "CREATE TABLE memories (" +
-            "id TEXT PRIMARY KEY NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL, " +
-            "revision INTEGER NOT NULL, updated_at TEXT NOT NULL) STRICT",
-        );
-        legacy.exec("PRAGMA user_version = 1");
-        const insert = legacy.prepare("INSERT INTO memories VALUES (?, ?, ?, ?, ?)");
-        for (const record of records) {
-          insert.run(record.id, record.content, record.createdAt, 3, "2026-10-21T09:00:00.000Z");
-        }
-      }
-    } finally {
-      legacy.close();
-    }
-
-    const store = f.open();
-    for (const record of records) {
-      const expected =
-        version === 0
-          ? { ...record, revision: 1, updatedAt: record.createdAt }
-          : { ...record, revision: 3, updatedAt: "2026-10-21T09:00:00.000Z" };
-      assert.deepEqual(store.get(record.id), expected);
-    }
-    const check = database(f.path);
-    try {
-      assert.equal(check.prepare("PRAGMA user_version").get()["user_version"], 16);
-      const names = check
-        .prepare("SELECT name FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name")
-        .all()
-        .map((row) => row["name"]);
-      assert.deepEqual(names, [
-        "clean_source",
-        "clean_tasks",
-        "consolidation_jobs",
-        "consolidation_progress",
-        "distill_failures",
-        "distill_lease",
-        "distill_schedule",
-        "distill_schedule_probe",
-        "distill_schedule_state",
-        "distill_trigger_jobs",
-        "distill_triggers",
-        "host_session_uses",
-        "host_session_uses_by_file",
-        "host_session_uses_by_session",
-        "host_workspace_holds",
-        "host_workspace_holds_by_file",
-        "jobs_session_status",
-        "jobs_source_status",
-        "managed_sources",
-        "managed_sources_header",
-        "managed_sources_page",
-        "managed_sources_parent",
-        "managed_sources_path_session",
-        "managed_sources_physical",
-        "managed_sources_session_id",
-        "memories",
-        "memory_evidence",
-        "memory_origins",
-        "memory_origins_evidence",
-        "metadata_gc_state",
-        "observations_source",
-        "session_deletions",
-        "session_deletions_generation",
-        "session_observations",
-        "session_usages",
-        "source_access",
-        "source_access_by_file",
-        "source_backfill",
-        "source_coverage",
-        "source_derived_gc",
-        "source_fence_clean_tasks_delete",
-        "source_fence_clean_tasks_insert",
-        "source_fence_clean_tasks_update",
-        "source_fence_consolidation_jobs_delete",
-        "source_fence_consolidation_jobs_insert",
-        "source_fence_consolidation_jobs_update",
-        "source_fence_distill_triggers_delete",
-        "source_fence_distill_triggers_insert",
-        "source_fence_distill_triggers_update",
-        "source_fence_session_observations_delete",
-        "source_fence_session_observations_insert",
-        "source_fence_session_observations_update",
-        "source_fence_session_usages_delete",
-        "source_fence_session_usages_insert",
-        "source_fence_session_usages_update",
-        "source_fences",
-        "source_index_compactions",
-        "source_index_entries",
-        "source_index_files",
-        "source_index_parents",
-        "source_preparation",
-        "source_registry_cursors",
-        "source_registry_state",
-        "source_view_anchors",
-        "source_view_edits",
-        "source_view_entries",
-        "source_view_origins",
-        "source_view_parts",
-        "source_views",
-        "trigger_links_job",
-        "triggers_session_status",
-        "triggers_source_status",
-        "usages_source",
-      ]);
-      assert.deepEqual(
-        check
-          .prepare("PRAGMA table_info(memory_origins)")
-          .all()
-          .map((row) => row["name"]),
-        ["memory_id", "evidence_id", "revision"],
-      );
-      assert.deepEqual(
-        check
-          .prepare("PRAGMA table_info(memory_evidence)")
-          .all()
-          .map((row) => row["name"]),
-        [
-          "evidence_id",
-          "session_id",
-          "session_file",
-          "source_generation",
-          "cwd",
-          "leaf_id",
-          "source_keys",
-          "lineage_session_ids",
-          "source_time",
-          "branch_anchor",
-        ],
-      );
-      assert.deepEqual(
-        check
-          .prepare("PRAGMA table_info(consolidation_progress)")
-          .all()
-          .map((row) => row["name"]),
-        ["source_key", "processed_at"],
-      );
-      assert.deepEqual(
-        check
-          .prepare("PRAGMA table_info(session_deletions)")
-          .all()
-          .map((row) => row["name"]),
-        ["session_file", "session_id", "intent_id", "file_version", "source_generation", "state"],
-      );
-      assert.deepEqual(
-        check
-          .prepare("PRAGMA table_info(metadata_gc_state)")
-          .all()
-          .map((row) => row["name"]),
-        ["singleton", "phase", "cursor_row"],
-      );
-      const observationColumns = check.prepare("PRAGMA table_info(session_observations)").all();
-      assert.deepEqual(
-        observationColumns.map((row) => row["name"]),
-        ["session_id", "session_file", "cwd", "leaf_id", "owner_pid", "captured"],
-      );
-      assert.equal(observationColumns[5]["notnull"], 1);
-      assert.equal(observationColumns[5]["dflt_value"], "0");
-    } finally {
-      check.close();
-    }
-  }
-});
-
-test("future and unknown schemas fail without being reset", async (t) => {
-  const f = await fixture(t);
-  const raw = database(f.path);
-  raw.exec("CREATE TABLE future_data (value TEXT NOT NULL) STRICT; PRAGMA user_version = 99");
-  raw.prepare("INSERT INTO future_data VALUES (?)").run("preserve");
-  raw.close();
-
-  assert.throws(() => new SQLiteMemoryStore(f.path), /unsupported.*schema version/i);
-  const verify = database(f.path);
-  try {
-    assert.equal(verify.prepare("PRAGMA user_version").get()["user_version"], 99);
-    assert.equal(verify.prepare("SELECT value FROM future_data").get()["value"], "preserve");
-  } finally {
-    verify.close();
-  }
-});
-
-test("a version-three database with an unrecognized object is rejected and preserved", async (t) => {
+test("a v16 database with an unrecognized object is rejected and preserved", async (t) => {
   const f = await fixture(t);
   const store = f.open();
   store.save(memory("preserve-current"));

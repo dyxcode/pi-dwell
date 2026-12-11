@@ -252,36 +252,22 @@ test("source fences scale beyond the prior metadata cap and detect other connect
   assert.notEqual(f.store.retentionVersion([f.file]), before);
 });
 
-test("v10 upgrade preserves an indexed source and pending work while adding incremental coverage", async (t) => {
+test("reopening preserves a source view and its pending clean work", async (t) => {
   const f = await fixture(t);
   const v = await f.view("left");
   const expected = (await v.page()).items.map((i) => i.part.key);
-  f.store.save({ id: "before-upgrade", content: "Retain this synthetic memory.", createdAt: at });
+  f.store.save({ id: "before-reopen", content: "Retain this synthetic memory.", createdAt: at });
   f.store.close();
-  const { SOURCE_COVERAGE_SCHEMAS } = await import("../../../src/memory/storage/coverage.ts");
-  const { DatabaseSync } = await import("node:sqlite");
-  const raw = new DatabaseSync(join(f.root, "memory.sqlite"));
-  for (const schema of [
-    ...SOURCE_COVERAGE_SCHEMAS,
-    ...(await import("../../../src/memory/storage/schedule.ts")).DISTILL_SCHEDULE_SCHEMAS,
-  ].reverse()) {
-    const type = schema.sql.split(" ")[1];
-    raw.exec(`DROP ${type} ${schema.name}`);
-  }
-  raw.exec(
-    "DROP TABLE host_session_uses; DROP INDEX IF EXISTS host_workspace_holds_by_file; DROP TABLE IF EXISTS host_workspace_holds; DROP TRIGGER IF EXISTS source_fence_session_usages_insert; DROP TRIGGER IF EXISTS source_fence_session_usages_update; DROP TRIGGER IF EXISTS source_fence_session_usages_delete; DROP INDEX IF EXISTS usages_source; ALTER TABLE session_usages RENAME TO session_usages_v16; CREATE TABLE session_usages (owner_id TEXT PRIMARY KEY NOT NULL, process_token TEXT NOT NULL, session_id TEXT NOT NULL, session_file TEXT NOT NULL, cwd TEXT NOT NULL, leaf_id TEXT, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0), state TEXT NOT NULL CHECK (state IN ('active', 'closing', 'released'))) STRICT; INSERT INTO session_usages SELECT * FROM session_usages_v16; DROP TABLE session_usages_v16; CREATE INDEX usages_source ON session_usages (session_file); DROP INDEX IF EXISTS source_access_by_file; DROP TABLE source_access; CREATE TABLE source_access (singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1), token TEXT NOT NULL, owner_pid INTEGER NOT NULL CHECK (owner_pid > 0)) STRICT; PRAGMA user_version=10",
-  );
-  raw.close();
-  const upgraded = f.open();
-  assert.equal(upgraded.get("before-upgrade").content, "Retain this synthetic memory.");
-  const result = await upgraded.sourceViews.advance(f.file, "left");
+  const reopened = f.open();
+  assert.equal(reopened.get("before-reopen").content, "Retain this synthetic memory.");
+  const result = await reopened.sourceViews.advance(f.file, "left");
   assert.ok(result.ready);
   assert.deepEqual(
     (await result.view.page()).items.map((i) => i.part.key),
     expected,
   );
-  assert.ok(upgraded.listCleanTasks({ limit: 10 }).items.length);
-  assert.doesNotThrow(() => upgraded.retentionVersion([f.file]));
+  assert.ok(reopened.listCleanTasks({ limit: 10 }).items.length);
+  assert.doesNotThrow(() => reopened.retentionVersion([f.file]));
 });
 
 async function coverage(store, file) {

@@ -38,7 +38,7 @@ import type { SessionRecords } from "./sessions.ts";
 import type { SourceRegistry } from "./source-registry.ts";
 import { fields, parseSourceKeys, validateText } from "./validation.ts";
 interface Dependencies {
-  readonly retention: Pick<RetentionTasks, "scopeFilter" | "getDeletion">;
+  readonly retention: Pick<RetentionTasks, "scopeFilter">;
   readonly distill: Pick<
     DistillQueue,
     | "distillTriggerItem"
@@ -468,13 +468,12 @@ export class ConsolidationCommits {
     });
   }
 
-  persistMemoryEvidence(
+  private persistMemoryEvidence(
     job: ConsolidationJob,
-    sourceKeys: readonly string[] = job.sourceKeys,
-    boundary: ConsolidationEvidenceBoundary = job,
-    allowDeletedSource = false,
+    sourceKeys: readonly string[],
+    boundary: ConsolidationEvidenceBoundary,
   ): MemoryEvidence {
-    if (job.sessionFile !== null && !allowDeletedSource) {
+    if (job.sessionFile !== null) {
       this.dependencies.sessions.assertSourceEnqueueAllowed(
         job.sessionId,
         job.sessionFile,
@@ -492,13 +491,7 @@ export class ConsolidationCommits {
         cwd: job.cwd,
       });
     }
-    if (allowDeletedSource && job.sessionFile !== null) {
-      const receipt = this.dependencies.retention.getDeletion(job.sessionFile);
-      if (receipt?.state === "complete" && receipt.sessionId === job.sessionId) {
-        this.dependencies.sources.markDeleted(job.sessionFile, job.sessionId);
-        source = this.dependencies.sources.get(job.sessionFile, job.sessionId);
-      }
-    } else if (source?.deleted) {
+    if (source?.deleted) {
       throw new ConsolidationConflictError(job.id, "belongs to a deleted source generation");
     }
     const evidence: MemoryEvidence = {

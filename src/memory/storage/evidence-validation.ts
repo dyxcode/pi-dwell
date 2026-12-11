@@ -212,18 +212,6 @@ export function parseMemoryOriginRow(value: unknown): {
   return { memoryId, evidenceId, revision };
 }
 
-export function parseMemoryOriginRowV6(value: unknown): {
-  readonly memoryId: string;
-  readonly jobId: string;
-  readonly revision: number;
-} {
-  const { memoryId, jobId, revision } = fields(value, ["memoryId", "jobId", "revision"]);
-  validateText(memoryId, "memory origin ID");
-  validateText(jobId, "memory origin job ID");
-  validateRevision(revision);
-  return { memoryId, jobId, revision };
-}
-
 export function parseProgressRow(value: unknown): {
   readonly sourceKey: string;
   readonly processedAt: number;
@@ -232,22 +220,6 @@ export function parseProgressRow(value: unknown): {
   validateText(source_key, "processed source key");
   validateNow(processed_at, "Stored source processing time");
   return { sourceKey: source_key, processedAt: processed_at };
-}
-
-export function parseProgressRowV6(value: unknown): {
-  readonly sourceKey: string;
-  readonly jobId: string;
-  readonly processedAt: number;
-} {
-  const { source_key, job_id, processed_at } = fields(value, [
-    "source_key",
-    "job_id",
-    "processed_at",
-  ]);
-  validateText(source_key, "processed source key");
-  validateText(job_id, "processed source job ID");
-  validateNow(processed_at, "Stored source processing time");
-  return { sourceKey: source_key, jobId: job_id, processedAt: processed_at };
 }
 
 export function parseEvidenceRow(value: unknown): MemoryEvidence {

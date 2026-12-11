@@ -714,32 +714,14 @@ export class RetentionTasks {
     );
   }
 
-  sourceAccess(): { token: string; pid: number } | undefined {
-    const schemaVersion = this.connection.database.prepare("PRAGMA user_version").get()?.[
-      "user_version"
-    ];
-    if (typeof schemaVersion === "number" && schemaVersion < 15) {
-      const raw = this.connection.database
-        .prepare(`SELECT ${textColumn("token")}, owner_pid FROM source_access`)
-        .get();
-      if (!raw) return undefined;
-      const row = this.connection.decodeRow(raw);
-      validateText(row["token"], "Stored source token");
-      const pid = row["owner_pid"];
-      if (typeof pid !== "number" || !Number.isSafeInteger(pid) || pid <= 0)
-        throw new TypeError("Invalid source owner PID.");
-      return { token: row["token"], pid };
-    }
-    let first: { token: string; pid: number } | undefined;
+  validateSourceAccess(): void {
     for (const raw of this.connection.database
       .prepare(
         `SELECT ${textColumn("token")}, ${textColumn("session_file", "sessionFile")}, ${textColumn("mode")}, owner_pid FROM source_access`,
       )
       .iterate()) {
-      const parsed = this.parseSourceAccessRow(this.connection.decodeRow(raw));
-      first ??= { token: parsed.token, pid: parsed.pid };
+      this.parseSourceAccessRow(this.connection.decodeRow(raw));
     }
-    return first;
   }
 
   scopeFilter(scope?: readonly string[]): { values: string[]; sql: (column: string) => string } {
@@ -856,22 +838,8 @@ export class RetentionTasks {
 
   getDeletion(path: string): SessionDeletion | undefined {
     validateAbsolutePath(path, "Deletion path");
-    const schemaVersion = this.connection.database.prepare("PRAGMA user_version").get()?.[
-      "user_version"
-    ];
-    const columns =
-      typeof schemaVersion === "number" && schemaVersion >= 7
-        ? deletionColumns
-        : [
-            textColumn("session_file", "sessionFile"),
-            textColumn("session_id", "sessionId"),
-            textColumn("intent_id", "intentId"),
-            textColumn("file_version", "fileVersion"),
-            "NULL AS sourceGeneration",
-            textColumn("state"),
-          ].join(", ");
     const raw = this.connection.database
-      .prepare(`SELECT ${columns} FROM session_deletions WHERE session_file = ?`)
+      .prepare(`SELECT ${deletionColumns} FROM session_deletions WHERE session_file = ?`)
       .get(path);
     if (!raw) return undefined;
     return this.parseDeletionRow(this.connection.decodeRow(raw));

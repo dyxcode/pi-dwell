@@ -135,9 +135,6 @@ export const SOURCE_REGISTRY_SCHEMAS: readonly SourceRegistrySchema[] = [
       ") STRICT",
   },
 ] as const;
-export const SOURCE_REGISTRY_SCHEMA_SQL: readonly string[] = SOURCE_REGISTRY_SCHEMAS.map(
-  (schema) => schema.sql,
-);
 
 const validUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const validFileVersion = /^(\d+):(\d+):(\d+):(\d+):(\d+)$/;
@@ -166,22 +163,12 @@ const managedSourceColumns = [
   "deleted",
 ].join(", ");
 
-/** Create registry tables during a memory-store schema migration or in tests. */
+/** Create the registry in an empty schema; there are no existing sources to backfill. */
 export function initializeSourceRegistry(database: DatabaseSync): void {
-  for (const schema of SOURCE_REGISTRY_SCHEMAS) {
-    const present = database
-      .prepare("SELECT 1 AS present FROM sqlite_master WHERE type = ? AND name = ?")
-      .get(schema.type, schema.name);
-    if (present === undefined) database.exec(schema.sql);
-  }
-  database
-    .prepare(
-      "INSERT OR IGNORE INTO source_registry_state (singleton, topology_version, backfill_complete) " +
-        "VALUES (1, 0, 0)",
-    )
-    .run();
+  database.exec(SOURCE_REGISTRY_SCHEMAS.map(({ sql }) => sql).join(";\n"));
+  database.exec("INSERT INTO source_registry_state VALUES (1, 1, 1)");
   const insertCursor = database.prepare(
-    "INSERT OR IGNORE INTO source_registry_cursors (name, cursor_row) VALUES (?, NULL)",
+    "INSERT INTO source_registry_cursors (name, cursor_row) VALUES (?, NULL)",
   );
   for (const name of cursorNames) insertCursor.run(name);
 }

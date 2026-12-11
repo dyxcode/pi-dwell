@@ -279,26 +279,17 @@ test("a failed delete commit rolls back the corrected record and allows retry", 
   }
 });
 
-test("legacy records remain correctable and forgettable after the existing upgrade", async (t) => {
+test("a saved v16 memory can be corrected and forgotten after reopening without affecting another record", async (t) => {
   const f = await fixture(t);
   const target = memory();
   const other = memory();
-  const legacy = new DatabaseSync(f.path);
-  try {
-    // Historical three-column format; this fixture deliberately encodes the shipped schema.
-    legacy.exec(`CREATE TABLE IF NOT EXISTS memories (
-      id TEXT PRIMARY KEY NOT NULL,
-      content TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    ) STRICT`);
-    const insert = legacy.prepare("INSERT INTO memories VALUES (?, ?, ?)");
-    for (const record of [target, other]) insert.run(record.id, record.content, record.createdAt);
-  } finally {
-    legacy.close();
-  }
+  const original = f.open();
+  original.save(target);
+  original.save(other);
+  const neighbor = original.get(other.id);
+  original.close();
   const store = f.open();
   const current = store.update(correction(target));
-  const neighbor = store.get(other.id);
   store.forget({ id: target.id, expectedRevision: current.revision });
   store.close();
   const reopened = f.open();
